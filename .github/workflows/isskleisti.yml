@@ -1,0 +1,26 @@
+name: Isskleisti zip
+on:
+  push:
+    paths: ["*.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isskleisti ir issaugoti
+        run: |
+          set -e
+          Z=$(ls *.zip | head -1)
+          unzip -q -o "$Z" -d /tmp/x
+          SRC=/tmp/x; [ -d /tmp/x/pagalba-salia ] && SRC=/tmp/x/pagalba-salia
+          cp -a "$SRC"/. .
+          git rm -q "$Z"
+          if [ -f prototype/pagalba-salia.html ]; then git rm -q --ignore-unmatch pagalba-salia.html; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Programos failai is zip"
+          git push
