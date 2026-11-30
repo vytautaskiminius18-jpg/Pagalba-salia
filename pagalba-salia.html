@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagalba šalia</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--mut:#66726b;--acc:#2f7d5b;--accink:#fff;--line:#e3ded3;--warn:#c4571f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151a17;--card:#1f2622;--ink:#eef2ee;--mut:#9aa7a0;--acc:#4fb98a;--accink:#0c1a13;--line:#2e3832;--warn:#f08a50;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151a17;--card:#1f2622;--ink:#eef2ee;--mut:#9aa7a0;--acc:#4fb98a;--accink:#0c1a13;--line:#2e3832;--warn:#f08a50;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{padding:14px 18px 6px}
+h1{font-size:20px;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+main{flex:1;overflow-y:auto;padding:10px 18px 20px}
+h2{font-size:22px;margin:8px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:12px;font:inherit;resize:vertical}
+label.s{font-size:13px;color:var(--mut);display:block;margin-top:4px}
+.btn{width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accink);font:600 17px system-ui;padding:15px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.sm{width:auto;font-size:15px;padding:10px 16px}
+.meta{display:flex;gap:10px;color:var(--mut);font-size:13px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:8px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
+.now{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:12px 4px 14px;font:inherit;font-size:13px;cursor:pointer}
+nav button.on{color:var(--acc);font-weight:700}
+nav span{display:block;font-size:20px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.note{font-size:14px;color:var(--mut);background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.map{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block;margin:8px 0}
+.mbg{fill:var(--bg)}.mst path{stroke:var(--line);stroke-width:6;fill:none;stroke-linecap:round}
+.mring{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4;opacity:.7}.mlab{font:11px system-ui,sans-serif;fill:var(--mut)}
+.mhl{fill:var(--acc);fill-opacity:.15;stroke:var(--acc);stroke-width:1.5}
+.mbn{fill:var(--warn);fill-opacity:.25}.mbl{fill:var(--acc);fill-opacity:.25}.mdn{fill:var(--warn)}.mdl{fill:var(--acc)}
+.msel{stroke:var(--ink);stroke-width:3}.mme{fill:var(--ink);stroke:var(--bg);stroke-width:2}.mtxt{font:600 11px system-ui,sans-serif;fill:var(--ink)}
+</style>
+</head>
+<body>
+<header><h1>Pagalba šalia</h1><p>Kaimynai padeda kaimynams</p></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="sheet"></div>
+<script>
+var CATS={shop:"Parduotuvė",car:"Automobilis",fix:"Remontas / siuvimas",carry:"Nunešti / atnešti",other:"Kita"};
+var KIDSAFE=["shop","carry"];
+var URG={now:"Dabar",today:"Šiandien",week:"Šią savaitę"};
+var RAD={500:'Maža · 500 m',1000:'Vidutinė · 1 km',2000:'Didelė · 2 km'};
+function mapSVG(list,R,sel,hl){var c=150,k=130/R,s=`<svg viewBox='0 0 300 300' class='map' role='img' aria-label='Schematinis žemėlapis'><rect width='300' height='300' class='mbg'/><g class='mst'><path d='M0 95 L300 70 M0 215 L300 235 M80 0 L100 300 M210 0 L190 300 M0 150 L300 150 M150 0 L150 300'/></g>`;
+if(hl)s+=`<circle cx='150' cy='150' r='${hl*k}' class='mhl'/>`;
+[500,1000,2000].filter(function(m){return m<=R}).forEach(function(m){s+=`<circle cx='150' cy='150' r='${m*k}' class='mring'/><text x='156' y='${c-m*k-3}' class='mlab'>${m<1000?m+' m':(m/1000)+' km'}</text>`});
+list.forEach(function(r){var ax=r.x+((r.id*53)%7-3)*40,ay=r.y+((r.id*29)%7-3)*40,px=c+ax*k,py=c-ay*k,br=Math.max(150*k,12),n=r.urg==='now';s+=`<g data-pin='${r.id}' style='cursor:pointer'><circle cx='${px}' cy='${py}' r='${br}' class='${n?'mbn':'mbl'}'/><circle cx='${px}' cy='${py}' r='6' class='${n?'mdn':'mdl'}${sel===r.id?' msel':''}'/></g>`});
+s+=`<circle cx='150' cy='150' r='6' class='mme'/><text x='160' y='168' class='mtxt'>Jūs</text></svg>`;return s}
+var S={tab:"need",cat:"shop",urg:"today",rad:"1000",sel:null,minor:false,skills:["shop","carry"],
+reqs:[
+{id:1,text:"Susilaužiau koją, prireikė duonos ir pieno iš parduotuvės.",cat:"shop",urg:"now",x:110,y:-100,rad:1000,ago:5,by:"Ona, 78 m.",mine:false,helper:null},
+{id:2,text:"Ryte nepaleidžia automobilio, nusėdo akumuliatorius. Reikia kabelių užvedimui.",cat:"car",urg:"now",x:-250,y:170,rad:2000,ago:12,by:"Jonas",mine:false,helper:null},
+{id:3,text:"Rytoj šventė, o suknelė suplyso siūlėje. Gal kas gali susiūti?",cat:"fix",urg:"today",x:330,y:-300,rad:1000,ago:40,by:"Rūta",mine:false,helper:null},
+{id:4,text:"Padėkite pernešti pirkinius į 4 aukštą, sunku vienai.",cat:"carry",urg:"today",x:-60,y:50,rad:500,ago:55,by:"Elena",mine:false,helper:null},
+{id:5,text:"Reikia vaistų iš vaistinės kitame miestelio gale, pati nepasiekiu.",cat:"shop",urg:"today",x:1300,y:-1250,rad:2000,ago:70,by:"Birutė, 81 m.",mine:false,helper:null}
+]};
+S.reqs.forEach(function(r){r.dist=Math.round(Math.hypot(r.x,r.y))});
+try{var sv=JSON.parse(localStorage.getItem("ps_prefs")||"null");if(sv){S.minor=!!sv.minor;S.skills=sv.skills||S.skills}}catch(e){}
+function save(){try{localStorage.setItem("ps_prefs",JSON.stringify({minor:S.minor,skills:S.skills}))}catch(e){}}
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function ago(m){return m<60?"prieš "+m+" min.":"prieš "+Math.round(m/60)+" val."}
+function dist(m){return m<1000?m+" m":(m/1000).toFixed(1)+" km"}
+function nav(){var t=[["need","🙋","Man reikia"],["help","🤝","Galiu padėti"],["mine","👤","Mano"]];
+document.getElementById("nav").innerHTML=t.map(function(x){return '<button class="'+(S.tab===x[0]?"on":"")+'" data-t="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){S.tab=b.dataset.t;render()}})}
+function chips(obj,cur,key,only){return '<div class="chips">'+Object.keys(obj).filter(function(k){return !only||only.indexOf(k)>-1}).map(function(k){return '<button class="chip '+(cur===k?"on":"")+'" data-k="'+key+'" data-v="'+k+'">'+obj[k]+'</button>'}).join("")+'</div>'}
+function vNeed(){return '<h2>Kuo galime padėti?</h2><label class="s">Kategorija</label>'+chips(CATS,S.cat,"cat")+
+'<textarea id="txt" placeholder="Trumpai aprašykite, kas nutiko ir ko reikia…"></textarea><label class="s" style="margin-top:12px">Kada reikia?</label>'+chips(URG,S.urg,"urg")+
+'<label class="s">Kaip toli ieškoti pagalbos? Rinkitės pagal problemos dydį</label>'+chips(RAD,S.rad,"rad")+mapSVG([],2000,null,+S.rad)+'<p class="note">Žemėlapyje matote, kokią sritį pasieks prašymas. Smulkiai problemai užtenka mažos srities, o jei reikia specifinio meistro, rinkitės didesnę. Tikslus adresas rodomas tik tam, kas sutiko padėti.</p><button class="btn" id="send">Paprašyti pagalbos</button>'}
+function vHelp(){var list=S.reqs.filter(function(r){return !r.mine&&!r.helper&&(!S.minor||KIDSAFE.indexOf(r.cat)>-1)&&r.dist<=r.rad}).sort(function(a,b){return a.dist-b.dist});
+var h='<h2>Kam reikia pagalbos šalia</h2>';
+if(S.minor)h+='<p class="note">Rodomi tik paprasti darbai (parduotuvė, nunešti), saugūs ir jaunesniems nei 18 m.</p>';
+h+='<p class="note" style="margin-top:0">Žemėlapyje rodoma apytikslė vieta, ne tikslus adresas. Matote tik tuos prašymus, kurių autorius pasirinko jums pasiekiamą atstumą.</p>'+mapSVG(list,2000,S.sel);
+if(!list.length)return h+'<div class="empty">Šiuo metu šalia niekam nereikia pagalbos. 🌿</div>';
+return h+list.map(function(r){return '<div class="card" id="c'+r.id+'" style="'+(S.sel===r.id?'border-color:var(--acc);border-width:2px':'')+'"><div>'+esc(r.text)+'</div><div class="meta"><span class="tag '+(r.urg==="now"?"now":"")+'">'+URG[r.urg]+'</span><span class="tag">'+CATS[r.cat]+'</span><span>📍 ~'+dist(Math.round(r.dist/50)*50)+'</span><span>'+ago(r.ago)+'</span></div><div class="row"><span style="color:var(--mut);font-size:14px">'+esc(r.by)+'</span><button class="btn sm" data-help="'+r.id+'">Galiu padėti</button></div></div>'}).join("")}
+function vMine(){var mine=S.reqs.filter(function(r){return r.mine});
+var h='<h2>Mano prašymai</h2>';
+h+=mine.length?mine.map(function(r){return '<div class="card"><div>'+esc(r.text)+'</div><div class="meta"><span class="tag">'+CATS[r.cat]+'</span><span class="tag">'+URG[r.urg]+'</span></div><div class="note">'+(r.done?"✅ Išspręsta":r.helper?"🤝 Padeda: <b>"+esc(r.helper)+"</b>":"⏳ Ieškome kaimyno iki "+dist(r.rad)+" atstumu…")+'</div>'+(r.helper&&!r.done?'<button class="btn sec" data-done="'+r.id+'">Pagalba gauta, padėkoti</button>':'')+(!r.helper&&!r.done?'<button class="btn sec" data-sim="'+r.id+'">Parodyti, kaip atsilieps kaimynas</button>':'')+'</div>'}).join(""):'<div class="empty">Dar nieko neprašėte.</div>';
+h+='<h2 style="margin-top:20px">Mano profilis</h2><div class="card"><div class="sw"><div><b>Man iki 18 metų</b><div style="color:var(--mut);font-size:14px">Rodysime tik paprastus ir saugius darbus</div></div><input type="checkbox" id="minor" '+(S.minor?"checked":"")+' style="width:24px;height:24px"></div></div>';
+h+='<div class="card"><b>Ką galiu padaryti kaimynui</b><div style="color:var(--mut);font-size:14px">Pamatysite pirmiausia tai, kuo galite padėti</div>'+chips(CATS,null,"skill",S.minor?KIDSAFE:null).replace(/class="chip "/g,'class="chip"')+'</div>';
+return h}
+function render(){nav();var m=document.getElementById("main");m.innerHTML=S.tab==="need"?vNeed():S.tab==="help"?vHelp():vMine();
+if(S.tab==="mine")document.querySelectorAll('[data-k="skill"]').forEach(function(b){if(S.skills.indexOf(b.dataset.v)>-1)b.classList.add("on");b.onclick=function(){var v=b.dataset.v,i=S.skills.indexOf(v);if(i>-1)S.skills.splice(i,1);else S.skills.push(v);save();b.classList.toggle("on")}});
+document.querySelectorAll('[data-k="cat"],[data-k="urg"],[data-k="rad"]').forEach(function(b){b.onclick=function(){var t=document.getElementById("txt");S._t=t?t.value:"";S[b.dataset.k]=b.dataset.v;render();var t2=document.getElementById("txt");if(t2)t2.value=S._t}});
+var s=document.getElementById("send");if(s)s.onclick=function(){var t=document.getElementById("txt").value.trim();if(!t){document.getElementById("txt").focus();return}
+S.reqs.unshift({id:Date.now(),text:t,cat:S.cat,urg:S.urg,x:0,y:0,rad:+S.rad,dist:0,ago:0,by:"Jūs",mine:true,helper:null});S.tab="mine";render()};
+var mi=document.getElementById("minor");if(mi)mi.onchange=function(){S.minor=mi.checked;if(S.minor)S.skills=S.skills.filter(function(k){return KIDSAFE.indexOf(k)>-1});save();render()};
+document.querySelectorAll("[data-pin]").forEach(function(g){g.onclick=function(){S.sel=+g.dataset.pin;render();var e=document.getElementById("c"+S.sel);if(e)e.scrollIntoView({behavior:"smooth",block:"center"})}});
+document.querySelectorAll("[data-help]").forEach(function(b){b.onclick=function(){confirmHelp(+b.dataset.help)}});
+document.querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){var r=S.reqs.find(function(x){return x.id===+b.dataset.sim});r.helper="Marius iš gretimo namo (120 m)";render()}});
+document.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){var r=S.reqs.find(function(x){return x.id===+b.dataset.done});r.done=true;render()}})}
+function confirmHelp(id){var r=S.reqs.find(function(x){return x.id===id});var sh=document.getElementById("sheet");
+sh.innerHTML='<div class="sheet"><div><h2 style="margin-top:0">Padėti: '+esc(r.by)+'?</h2><div>'+esc(r.text)+'</div><div class="note">'+(S.minor?'Prieš eidami pasakykite tėvams. Į butą neikite: pagalbą palikite prie durų ar viešoje vietoje.':'Susitikite prie durų ar viešoje vietoje. Už pirkinius atsiskaitoma pagal čekį.')+'</div><button class="btn" id="yes">Taip, padedu</button><button class="btn sec" id="no" style="margin-top:8px">Atšaukti</button></div></div>';
+document.getElementById("no").onclick=function(){sh.innerHTML=""};
+document.getElementById("yes").onclick=function(){r.helper="Jūs";sh.innerHTML='<div class="sheet"><div><h2 style="margin-top:0">Ačiū! 💚</h2><div class="note">'+esc(r.by)+' gavo pranešimą, kad einate padėti. Dabar atsidarytų trumpas pokalbis ir adresas.</div><button class="btn" id="ok">Gerai</button></div></div>';document.getElementById("ok").onclick=function(){sh.innerHTML="";render()}}}
+render();
+</script>
+</body>
+</html>
