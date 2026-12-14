@@ -1,3 +1,54 @@
+# schema.sql: 3 versija (pagalbos eiga, laikmačiai, kelionės, platesnė paieška)
+
+Visos CLAUDE.md saugumo taisyklės išliko. Tikslus adresas dabar pasiekia padėjėją **tik autoriui jį
+patvirtinus**. Patikrinta: `supabase/tests/security_test.sql` (visos patikros sėkmingos su Postgres 16 + PostGIS 3).
+
+## Nauja pagalbos eiga
+
+`open` → `offered` → `accepted` → `delivered` → `done`
+
+| Būsena | Kas vyksta |
+|---|---|
+| `offered` | Padėjėjas paspaudė „Galiu padėti“ (`accept_request`). Prašymas dingsta kitiems, galima rašyti pokalbyje, **adreso padėjėjas nemato**. |
+| `accepted` | Autorius patvirtino padėjėją (`confirm_helper`). Tik dabar padėjėjas mato adresą ir pastabą. |
+| `delivered` | Padėjėjas pažymėjo „Pagalba suteikta“ (`mark_delivered`). Autoriaus klausiama „Ar gavote pagalbą?“. |
+| `done` | Autorius patvirtino (`complete_request`) arba praėjo 24 val. (be padėkos ir be `helped_count`). |
+
+- `decline_helper`: autorius atsisako padėjėjo (ar padėjėjas neatėjo). Prašymas vėl ieško kito, o tas pats padėjėjas jo nebemato (`declined_helpers`).
+- `release_request`: padėjėjas atšaukia pasiūlymą arba nebegali padėti.
+- `tick_requests()` (kas 5 min., tik service role): nepatvirtintas pasiūlymas atšaukiamas po 1 val. (skubu) arba 3 val. (kiti);
+  2 val. po patvirtinimo užpildomas `check_asked_at` (pranešimas „Ar padėjėjas atėjo?“); `delivered` uždaromas po 24 val.;
+  suplanuoti prašymai paskelbiami (`published_at`).
+
+## Kelionės ir suplanuoti prašymai
+
+- Naujos kategorijos `pharmacy` (vaistinė) ir `ride` (nuvežti). Nauja skuba `planned` su data `needed_on`.
+- Suplanuotas prašymas paskelbiamas `p_publish_lead_days` (0–7) dienomis anksčiau, 8:00 Vilniaus laiku.
+- Kelionei: miestas, miesto dalis, laikas, „parvežti atgal“. Tikslus kelionės tikslo adresas (`dest_address`) saugomas `request_private` ir matomas tik patvirtintam vairuotojui.
+- Kelionės iš karto gali pasiekti 5 arba 10 km.
+- `on_behalf`: prašymas paskelbtas už kitą žmogų.
+
+## Platesnė paieška kaime
+
+- `expand_radius(id, 2000|5000|10000)`: tik autorius, tik didinti, tik kol prašymas atviras.
+- Kai atstumas didesnis nei 2 km, viešas taškas yra **artimiausios gyvenvietės centras** (lentelė `settlements`, iki 5 km).
+  Jei gyvenviečių duomenų nėra, naudojamas 2 km tinklelis su didesniu poslinkiu. Atstumas tokiems prašymams apvalinamas iki 500 m.
+- `settlements` reikia užpildyti operatoriui (pvz., iš OpenStreetMap `place=village|town|city|hamlet`).
+
+## Pranešimų nustatymai
+
+- Lentelė `notification_prefs` ir `set_notification_prefs(...)`: garsas, vibracija, nakties tyla (Vilniaus laiku), „nauji prašymai šalia“, „žinutės“.
+- `push_targets_for_request` praleidžia tuos, kurie išjungė „šalia“ pranešimus arba turi nakties tylą; grąžina `sound` ir `vibrate`.
+- Nauja `push_targets_for_user(user, kind)` (tik service role): žinios apie savo prašymą (`own`) siunčiamos visada.
+
+## Pasikeitė funkcijų parašai
+
+- `create_request(..., p_address_note, p_on_behalf, p_needed_on, p_publish_lead_days, p_trip_city, p_trip_area, p_trip_time, p_return_trip, p_dest_address)`
+- `nearby_requests` grąžina ir `approx_m`, `place_name`, `on_behalf`, `needed_on`, kelionės laukus.
+- `request_location` grąžina ir `dest_address`.
+
+---
+
 # schema.sql: 2 versija (saugumas ir BDAR)
 
 Visos CLAUDE.md „Security invariants“ taisyklės išliko arba sugriežtintos.

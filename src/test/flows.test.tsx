@@ -51,19 +51,41 @@ describe("onboarding", () => {
 });
 
 describe("Man reikia", () => {
-  it("creates a request and opens it", async () => {
+  it("creates a request in two steps and opens it", async () => {
     nav.path = "/reikia";
     const api = await demoApi({ birth: "1970-01-01" });
     renderWith(api, <NeedPage />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /Automobilis/ }));
-    await user.type(screen.getByLabelText("Ko reikia?"), "Nusėdo akumuliatorius, reikia kabelių");
+    await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Nusėdo akumuliatorius, reikia kabelių");
+    await user.click(screen.getByRole("button", { name: /Toliau/ }));
+    expect(await screen.findByText("2 iš 2")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "2 km" }));
     await screen.findByRole("img", { name: /Sritis, kurią pasieks/ });
-    await user.click(screen.getByRole("button", { name: /Paprašyti pagalbos/ }));
+    await user.click(screen.getByRole("button", { name: /Paskelbti prašymą/ }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/prasymas\//)));
     const [r] = await api.myRequests();
     expect(r).toMatchObject({ category: "car", radius: 2000, status: "open" });
+  });
+
+  it("a trip asks where to go and is planned for a date", async () => {
+    nav.path = "/reikia";
+    const api = await demoApi({ birth: "1950-01-01" });
+    renderWith(api, <NeedPage />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Nuvežti/ }));
+    await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Reikia nuvežti ir parvežti");
+    await user.click(screen.getByRole("button", { name: /Toliau/ }));
+    await user.click(await screen.findByRole("button", { name: /Toliau/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("į kurį miestą");
+    await user.type(screen.getByLabelText("Miestas"), "Šiauliai");
+    await user.click(screen.getByLabelText("Reikės ir parvežti atgal"));
+    await user.click(screen.getByRole("button", { name: /Toliau/ }));
+    await user.click(await screen.findByRole("button", { name: /Suplanuoti prašymą/ }));
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    const [r] = await api.myRequests();
+    expect(r).toMatchObject({ category: "ride", urgency: "planned", radius: 10000, published: false });
+    expect(r.trip).toMatchObject({ city: "Šiauliai", returnTrip: true });
   });
 
   it("tells minors they cannot post", async () => {
@@ -74,7 +96,7 @@ describe("Man reikia", () => {
 });
 
 describe("Galiu padėti", () => {
-  it("shows nearby requests and accepts after the safety sheet", async () => {
+  it("shows nearby requests and offers help after the safety sheet", async () => {
     nav.path = "/padeti";
     const api = await demoApi({ birth: "1990-01-01" });
     renderWith(api, <HelpPage />);
@@ -84,7 +106,8 @@ describe("Galiu padėti", () => {
     await user.click(buttons[0]);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/prie durų ar viešoje vietoje/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: /Taip, padedu/ }));
+    expect(within(dialog).getByText(/Adresą pamatysite, kai/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: /Pasiūlyti pagalbą/ }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/prasymas\//)));
   });
 

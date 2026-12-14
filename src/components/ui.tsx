@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Loader2, type LucideIcon } from "lucide-react";
+import { CalendarDays, CarFront, Loader2, type LucideIcon } from "lucide-react";
+import { dayLabel } from "@/lib/format";
 import type { Category, Status, Urgency } from "@/lib/types";
 import { CATEGORIES, URGENCY } from "@/lib/constants";
 import { CategoryIcon } from "./icons";
@@ -34,12 +35,18 @@ export function Note({ icon: Icon, children, tone = "neutral" }: { icon: LucideI
   );
 }
 
-export function UrgencyTag({ u }: { u: Urgency }) {
+export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
+  if (u === "planned")
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
+        <CalendarDays size={14} aria-hidden /> {date ? dayLabel(date) : URGENCY[u]}
+      </span>
+    );
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
         u === "now" ? "bg-urgent-soft text-urgent" : "bg-surface-2 text-muted"
-      }`}
+      } text-[14px] font-bold`}
     >
       {u === "now" && <span className="h-2 w-2 animate-pulse rounded-full bg-urgent" />}
       {URGENCY[u]}
@@ -57,12 +64,47 @@ export function CategoryTag({ c }: { c: Category }) {
 
 const STATUS: Record<Status, { text: string; cls: string }> = {
   open: { text: "Ieškome kaimyno", cls: "bg-surface-2 text-muted" },
+  offered: { text: "Laukiama patvirtinimo", cls: "bg-wait text-ink" },
   accepted: { text: "Kaimynas padeda", cls: "bg-brand-soft text-brand" },
-  done: { text: "Išspręsta", cls: "bg-brand-soft text-brand" },
+  delivered: { text: "Laukiama, ar gauta", cls: "bg-wait text-ink" },
+  done: { text: "Išspręsta", cls: "bg-ok-soft text-ok" },
   cancelled: { text: "Atšaukta", cls: "bg-surface-2 text-muted" },
 };
 export function StatusTag({ s }: { s: Status }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS[s].cls}`}>{STATUS[s].text}</span>;
+}
+
+export function TransportTag() {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
+      <CarFront size={14} aria-hidden /> Reikės transporto
+    </span>
+  );
+}
+
+/** Big step list used on the author's status card. */
+export function Steps({ items }: { items: { label: ReactNode; state: "done" | "now" | "todo" }[] }) {
+  return (
+    <ol className="grid gap-2.5 text-[18px]">
+      {items.map((it, i) => (
+        <li key={i} aria-current={it.state === "now" ? "step" : undefined} className={`flex items-center gap-3 ${it.state === "todo" ? "text-muted" : ""} ${it.state === "now" ? "font-bold" : ""}`}>
+          <span
+            aria-hidden
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${
+              it.state === "done" ? "bg-ok text-on-brand" : it.state === "now" ? "border-[7px] border-brand" : "border-2 border-line"
+            }`}
+          >
+            {it.state === "done" && (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            )}
+          </span>
+          <span>{it.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {

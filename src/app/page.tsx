@@ -23,7 +23,7 @@ export default function Landing() {
   return (
     <div className="min-h-dvh">
       <TopBar>
-        <Link href={inApp ? "/padeti" : "/prisijungti"} className="btn-secondary min-h-11 px-4 py-2 text-[16px]">
+        <Link href={inApp ? "/namai" : "/prisijungti"} className="btn-secondary min-h-11 px-4 py-2 text-[16px]">
           {inApp ? "Atidaryti" : "Prisijungti"}
         </Link>
       </TopBar>
@@ -73,7 +73,7 @@ export default function Landing() {
               </div>
               <p className="mt-2 text-[16px] leading-snug">Susilaužiau koją, prireikė duonos ir pieno iš parduotuvės.</p>
               <div className="mt-3 flex items-center justify-between text-[14px] text-muted">
-                <span>Ona · ~300 m</span>
+                <span>Ona · ~1,7 km</span>
                 <span className="rounded-full bg-brand px-3.5 py-1.5 font-semibold text-on-brand">Galiu padėti</span>
               </div>
             </div>
@@ -87,9 +87,9 @@ export default function Landing() {
           </h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {[
-              { icon: MessageCircle, t: "Parašykite, ko reikia", d: "Trumpai, savais žodžiais. Pasirinkite, kaip skubiai ir kaip toli ieškoti: 500 m, 1 km ar 2 km." },
+              { icon: MessageCircle, t: "Parašykite, ko reikia", d: "Trumpai, savais žodžiais. Pasirinkite, kaip skubiai ir kaip toli ieškoti. Kaime galima ieškoti ir toliau." },
               { icon: BellRing, t: "Kaimynai pamato", d: "Prašymą mato tik žmonės toje srityje. Žemėlapyje rodoma tik apytikslė vieta, ne jūsų namai." },
-              { icon: HandHeart, t: "Kas nors ateina padėti", d: "Kai kaimynas sutinka, tik jis pamato adresą. Susirašote programėlėje, o po to padėkojate." },
+              { icon: HandHeart, t: "Kas nors ateina padėti", d: "Pasikalbate programėlėje. Kai patvirtinate kaimyną, tik jis pamato adresą. Po to padėkojate." },
             ].map((s, i) => (
               <li key={s.t} className="card">
                 <div className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export default function Landing() {
             </div>
             <div className="mt-8 grid gap-7 md:grid-cols-2">
               {[
-                { icon: MapPin, t: "Adresas paslėptas", d: "Kiti mato tik apytikslę ~300 m sritį. Tikslią vietą sužino tik tas, kuris sutiko padėti, ir tik kol padeda." },
+                { icon: MapPin, t: "Adresas paslėptas", d: "Kiti mato tik apytikslę ~300 m sritį. Tikslią vietą sužino tik tas, kurį jūs patvirtinote, ir tik kol padeda." },
                 { icon: UsersRound, t: "Tik jūsų kaimynystė", d: "Prašymas rodomas tik tiems, kurie yra jūsų pasirinktu atstumu. Po 3 dienų jis savaime išnyksta." },
                 { icon: Flag, t: "Užblokuoti ir pranešti", d: "Kiekviename prašyme ir pokalbyje galite užblokuoti žmogų ar pranešti apie netinkamą elgesį. Pranešimus peržiūrime." },
                 { icon: HeartHandshake, t: "Jauniems padėjėjams papildoma apsauga", d: "Nuo 14 m. su tėvų sutikimu. Tik paprasti darbai, tik iš anksto parašytos žinutės, pagalba paliekama prie durų." },
@@ -145,8 +145,8 @@ export default function Landing() {
           </h2>
           <div className="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
             {[
-              ["Ar tai kainuoja?", "Ne. Programėlė nemokama ir be reklamų. Jei kaimynas nuperka produktų, už juos atsiskaitote pagal čekį."],
-              ["Kas matys mano adresą?", "Niekas, kol kas nors nesutinka padėti. Tada adresą mato tik tas vienas žmogus. Kai pagalba baigta, tiksli vieta ištrinama."],
+              ["Ar tai kainuoja?", "Ne. Programėlė nemokama ir be reklamų, tokia ir liks. Jei kaimynas nuperka produktų, už juos atsiskaitote pagal čekį."],
+              ["Kas matys mano adresą?", "Niekas, kol pats nepatvirtinate padėjėjo. Tada adresą mato tik tas vienas žmogus. Kai pagalba baigta, tiksli vieta ištrinama."],
               ["Ar reikia ką nors įsidiegti?", "Ne. Atsidarykite svetainę telefone ir, jei norite, pasirinkite „Pridėti į pagrindinį ekraną“. Veiks kaip programėlė."],
               ["Ar gali naudotis vaikai?", "Nuo 14 metų, tik su tėvų ar globėjo sutikimu el. paštu. Jie gali tik padėti paprastais darbais, o ne prašyti pagalbos."],
               ["Ką daryti nelaimės atveju?", "Skambinkite 112. Ši programėlė skirta kasdienei kaimynų pagalbai, ne skubiai medicininei ar policijos pagalbai."],
@@ -161,7 +161,7 @@ export default function Landing() {
             ))}
           </div>
           <div className="mt-12 text-center">
-            <Link href={go("/padeti")} className="btn-primary px-8 text-[18px]">
+            <Link href={go("/namai")} className="btn-primary px-8 text-[18px]">
               Pradėti <ArrowRight size={20} aria-hidden />
             </Link>
           </div>

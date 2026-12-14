@@ -1,60 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, BellOff, ChevronRight, Download, FileText, HandHeart, Inbox, LogOut, MailCheck, Plus, Save, Smartphone, Trash2 } from "lucide-react";
+import { ChevronRight, Download, HandHeart, LogOut, MailCheck, Save, Smartphone, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { SkillPicker } from "@/components/SkillPicker";
 import { Sheet } from "@/components/Sheet";
-import { Avatar, CategoryTag, Empty, Note, Spinner, StatusTag } from "@/components/ui";
+import { Avatar, Spinner } from "@/components/ui";
 import { asDemo } from "@/lib/api";
 import { PRIVACY_VERSION, TERMS_VERSION, errorText } from "@/lib/constants";
-import { agoLabel, firstName } from "@/lib/format";
-import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push";
-import type { Category, MyRequest } from "@/lib/types";
-
-function RequestRow({ r }: { r: MyRequest }) {
-  return (
-    <li className="min-w-0">
-      <Link href={`/prasymas/${r.id}`} className="card flex items-center gap-4 p-4 transition hover:border-brand/50">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap gap-2">
-            <StatusTag s={r.status} />
-            <CategoryTag c={r.category} />
-          </div>
-          <p className="mt-2 truncate text-[16px]">{r.body}</p>
-          <p className="mt-0.5 text-[14px] text-muted">
-            {r.role === "helper" ? `Padedate: ${firstName(r.authorName)}` : r.helperName ? `Padeda: ${firstName(r.helperName)}` : agoLabel(r.createdAt)}
-          </p>
-        </div>
-        <ChevronRight className="shrink-0 text-muted" aria-hidden />
-      </Link>
-    </li>
-  );
-}
+import { firstName } from "@/lib/format";
+import type { Category } from "@/lib/types";
 
 function Mine() {
   const { api, me, refreshMe, toast } = useApp();
   const router = useRouter();
-  const [list, setList] = useState<MyRequest[] | null>(null);
   const [name, setName] = useState(me?.name ?? "");
   const [skills, setSkills] = useState<Category[]>(me?.skills ?? []);
-  const [push, setPush] = useState<boolean | null>(null);
   const [install, setInstall] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
   const [sheet, setSheet] = useState<null | "delete">(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    api.myRequests().then(setList, (e) => {
-      setList([]);
-      toast(errorText(e), "error");
-    });
-  }, [api, toast]);
-  useEffect(load, [load]);
   useEffect(() => {
-    currentSubscription().then((s) => setPush(!!s), () => setPush(false));
     const h = (e: Event) => {
       e.preventDefault();
       setInstall(e as Event & { prompt: () => Promise<void> });
@@ -64,8 +33,6 @@ function Mine() {
   }, []);
 
   if (!me) return <Spinner />;
-  const active = list?.filter((r) => r.status === "open" || r.status === "accepted") ?? [];
-  const past = list?.filter((r) => r.status === "done" || r.status === "cancelled") ?? [];
   const demo = asDemo(api);
   const dirty = name.trim() !== me.name || skills.slice().sort().join() !== me.skills.slice().sort().join();
   const docsOutdated = me.acceptedTerms !== TERMS_VERSION || me.acceptedPrivacy !== PRIVACY_VERSION;
@@ -88,21 +55,6 @@ function Mine() {
       await api.completeOnboarding({ name: name.trim(), birthDate: me.birthDate, skills, guardianEmail: me.guardianEmail, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION });
       await refreshMe();
     }, "Išsaugota.");
-
-  const togglePush = () =>
-    run(async () => {
-      if (push) {
-        await disablePush(api);
-        setPush(false);
-        return;
-      }
-      const area = await new Promise<{ lat: number; lng: number } | null>((res) =>
-        navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => res(null), { timeout: 15000 }) : res(null),
-      );
-      const ok = await enablePush(api, area);
-      setPush(ok);
-      if (!ok) throw new Error("Pranešimai neleisti naršyklės nustatymuose.");
-    }, push ? "Pranešimai išjungti." : "Pranešimai įjungti.");
 
   const download = () =>
     run(async () => {
@@ -177,43 +129,6 @@ function Mine() {
         </div>
       )}
 
-      {/* Requests */}
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[22px] font-bold">Dabar</h2>
-          {!me.isMinor && (
-            <Link href="/reikia" className="btn-ghost min-h-10 px-3 py-1.5 text-[16px] text-brand">
-              <Plus size={18} aria-hidden /> Naujas prašymas
-            </Link>
-          )}
-        </div>
-        {!list ? (
-          <Spinner />
-        ) : !active.length ? (
-          <div className="card">
-            <Empty icon={Inbox} title="Aktyvių prašymų nėra">
-              {me.isMinor ? "Pažiūrėkite, gal kam nors reikia pagalbos." : "Kai paprašysite pagalbos ar kam nors padėsite, tai bus matoma čia."}
-            </Empty>
-          </div>
-        ) : (
-          <ul className="grid gap-3">
-            {active.map((r) => (
-              <RequestRow key={r.id} r={r} />
-            ))}
-          </ul>
-        )}
-        {past.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer font-semibold text-muted">Ankstesni ({past.length})</summary>
-            <ul className="mt-3 grid gap-3">
-              {past.map((r) => (
-                <RequestRow key={r.id} r={r} />
-              ))}
-            </ul>
-          </details>
-        )}
-      </section>
-
       {/* Profile */}
       <section className="card space-y-5">
         <h2 className="text-[22px] font-bold">Profilis</h2>
@@ -232,39 +147,23 @@ function Mine() {
         </button>
       </section>
 
-      {/* Notifications & app */}
-      <section className="card space-y-4">
-        <h2 className="text-[22px] font-bold">Pranešimai</h2>
-        {pushSupported() ? (
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold">Pranešti telefone</p>
-              <p className="hint">Kai kam nors šalia reikia pagalbos, kai kas nors atsiliepia į jūsų prašymą ar parašo žinutę.</p>
-            </div>
-            <button
-              role="switch"
-              aria-checked={!!push}
-              aria-label="Pranešimai"
-              disabled={busy || push === null}
-              onClick={togglePush}
-              className={`relative h-8 w-14 shrink-0 rounded-full transition ${push ? "bg-brand" : "bg-line"}`}
-            >
-              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${push ? "left-7" : "left-1"}`} />
-            </button>
-          </div>
-        ) : (
-          <Note icon={push ? Bell : BellOff}>
-            {api.mode === "demo"
-              ? "Demonstracinėje versijoje pranešimai neveikia."
-              : "Šioje naršyklėje pranešimai nepalaikomi. iPhone telefone pirmiausia pridėkite programėlę į pagrindinį ekraną."}
-          </Note>
-        )}
-        {install && (
-          <button className="btn-secondary w-full" onClick={() => install.prompt().then(() => setInstall(null))}>
-            <Smartphone size={19} aria-hidden /> Įdiegti programėlę telefone
-          </button>
-        )}
-      </section>
+      {/* Settings */}
+      <nav aria-label="Nustatymai" className="overflow-hidden rounded-3xl border-2 border-line bg-surface">
+        {[
+          { href: "/mano/pranesimai", label: "Pranešimai" },
+          { href: "/saugumas", label: "Saugumo patarimai" },
+          { href: "/privatumas", label: "Privatumas ir taisyklės" },
+        ].map((l, i) => (
+          <Link key={l.href} href={l.href} className={`flex min-h-16 items-center justify-between px-5 text-[19px] font-bold ${i ? "border-t border-line" : ""} hover:bg-surface-2`}>
+            {l.label} <ChevronRight className="text-muted" aria-hidden />
+          </Link>
+        ))}
+      </nav>
+      {install && (
+        <button className="btn-secondary w-full" onClick={() => install.prompt().then(() => setInstall(null))}>
+          <Smartphone size={19} aria-hidden /> Įdiegti programėlę telefone
+        </button>
+      )}
 
       {/* Data & account */}
       <section className="card space-y-2.5">
@@ -272,9 +171,6 @@ function Mine() {
         <button className="btn-ghost w-full justify-start" onClick={download} disabled={busy}>
           <Download size={19} aria-hidden /> Atsisiųsti mano duomenis
         </button>
-        <Link href="/privatumas" className="btn-ghost w-full justify-start">
-          <FileText size={19} aria-hidden /> Privatumo politika
-        </Link>
         <button className="btn-ghost w-full justify-start" onClick={() => api.signOut().then(() => router.replace("/"))}>
           <LogOut size={19} aria-hidden /> Atsijungti
         </button>
@@ -287,6 +183,13 @@ function Mine() {
           </button>
         )}
       </section>
+
+      <div className="pt-4 text-center text-[16px] text-muted">
+        <p>„Pagalba šalia“ nemokama ir be reklamų.</p>
+        <Link href="/apie" className="inline-flex min-h-11 items-center underline">
+          Apie programėlę ir dovanas
+        </Link>
+      </div>
 
       <Sheet open={sheet === "delete"} onClose={() => setSheet(null)} title="Ištrinti paskyrą?">
         <p className="text-muted">
@@ -314,7 +217,7 @@ function Mine() {
 
 export default function MinePage() {
   return (
-    <AppShell>
+    <AppShell back={{ href: "/namai", label: "Pradžia" }}>
       <Mine />
     </AppShell>
   );
