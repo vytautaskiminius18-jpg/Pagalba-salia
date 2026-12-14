@@ -1,8 +1,10 @@
 -- Pagalba šalia: Supabase schema (Postgres + PostGIS). Run once in Supabase SQL Editor.
 -- Principle: clients NEVER read open requests directly. Everything goes through the RPC functions below.
 --
--- Revision 2 (security + GDPR/BDAR hardening). Summary of changes vs. revision 1 is in
--- supabase/SCHEMA_CHANGES.md. Every security invariant from CLAUDE.md is kept or strengthened.
+-- Revision 3 (help flow: offer -> author confirms -> delivered -> done; timeouts; planned trips;
+-- radius expansion with coarse location; notification preferences). Revision 2 = security + GDPR/BDAR.
+-- Summary of changes is in supabase/SCHEMA_CHANGES.md. Every security invariant from CLAUDE.md is kept
+-- or strengthened; the exact address now reaches a helper only after the AUTHOR confirms that helper.
 --
 -- Legal parameters (CONFIRM WITH A LAWYER before launch):
 --   * Minimum age 14 = Lithuanian age of digital consent (ADTAĮ art. 6, GDPR art. 8).
@@ -16,9 +18,13 @@ create extension if not exists postgis with schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;  -- Supabase default, made explicit
 set search_path = public, extensions;
 
-create type request_category as enum ('shop','car','fix','carry','other');
-create type request_urgency  as enum ('now','today','week');
-create type request_status   as enum ('open','accepted','done','cancelled');
+create type request_category as enum ('shop','pharmacy','ride','car','fix','carry','other');
+-- 'planned' = a specific date (needed_on); the request is published automatically a few days before.
+create type request_urgency  as enum ('now','today','week','planned');
+-- open -> offered (a helper offered; hidden from others; chat, NO address)
+--      -> accepted (author confirmed this helper; helper sees the address)
+--      -> delivered (helper says it is done) -> done (author confirms; or auto after 24 h)
+create type request_status   as enum ('open','offered','accepted','delivered','done','cancelled');
 create type consent_kind     as enum ('terms','privacy','guardian');
 
 -- ---------------------------------------------------------------------------------------------
@@ -64,13 +70,26 @@ create table requests (
   category request_category not null,
   urgency request_urgency not null,
   body text not null check (char_length(body) between 5 and 500),
-  radius_m int not null check (radius_m in (500,1000,2000)),
-  public_location geography(point,4326) not null, -- FUZZED location only
+  radius_m int not null check (radius_m in (500,1000,2000,5000,10000)),
+  public_location geography(point,4326) not null, -- FUZZED location only (coarser above 2 km)
+  place_name text,                                -- settlement name when the location is coarse
   status request_status not null default 'open',
   helper_id uuid references profiles(id) on delete set null,
+  declined_helpers uuid[] not null default '{}',  -- helpers the author turned down (cannot re-offer)
+  on_behalf boolean not null default false,       -- posted for someone else (e.g. a grandparent)
+  needed_on date,                                 -- planned requests only
+  publish_at timestamptz not null default now(),  -- planned requests become visible at this time
+  published_at timestamptz,                       -- set when visible to helpers (drives notifications)
+  trip_city text check (char_length(trip_city) <= 60),
+  trip_area text check (char_length(trip_area) <= 60),
+  trip_time text check (trip_time ~ '^([01]?[0-9]|2[0-3]):[0-5][0-9]$'),
+  return_trip boolean not null default false,
   thanks_note text,
   created_at timestamptz not null default now(),
+  offered_at timestamptz,
   accepted_at timestamptz,
+  check_asked_at timestamptz,                     -- "did the helper come?" asked (2 h after accept)
+  delivered_at timestamptz,
   done_at timestamptz,
   closed_at timestamptz                           -- set on done/cancel, drives retention
 );
@@ -78,12 +97,37 @@ create index requests_loc_idx on requests using gist (public_location);
 create index requests_status_idx on requests (status, created_at desc);
 create index requests_author_idx on requests (author_id);
 create index requests_helper_idx on requests (helper_id);
+create index requests_publish_idx on requests (publish_at) where published_at is null;
 
 -- Exact location: visible only to the author and the CURRENTLY accepted helper
 create table request_private (
   request_id uuid primary key references requests(id) on delete cascade,
   exact_location geography(point,4326) not null,
-  address_note text check (char_length(address_note) <= 300)
+  address_note text check (char_length(address_note) <= 300),
+  dest_address text check (char_length(dest_address) <= 200)   -- trips: exact destination
+);
+
+-- Settlement centres (villages, towns). Optional public reference data imported by the operator
+-- (e.g. from OpenStreetMap place=village/town/city/hamlet). When a request is shown further than
+-- 2 km away, its public point is the nearest settlement centre, so a single farmstead is never pinned.
+create table settlements (
+  id bigint generated always as identity primary key,
+  name text not null,
+  location geography(point,4326) not null
+);
+create index settlements_loc_idx on settlements using gist (location);
+
+-- Notification preferences. Sound/vibration are applied by the service worker from the payload;
+-- quiet hours apply to "help needed nearby" alerts only (news about the user's own request always goes).
+create table notification_prefs (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  sound boolean not null default true,
+  vibrate boolean not null default true,
+  quiet boolean not null default true,
+  quiet_from time not null default '22:00',
+  quiet_to time not null default '07:00',
+  notify_nearby boolean not null default true,
+  notify_messages boolean not null default true
 );
 
 create table preset_messages (code text primary key, text_lt text not null unique);
@@ -201,17 +245,52 @@ $$;
 -- Rev. 1 used only the stable offset: a helper who saw one exact + public pair could compute the
 -- offset and recover the exact address of every later request by that author. With the grid
 -- snap, knowing the offset reveals at most a 250 m cell.
-create or replace function _fuzz_point(p_lat double precision, p_lng double precision,
+create or replace function _fuzz_point_cell(p_lat double precision, p_lng double precision, cell double precision,
   p_fuzz_m int, p_fuzz_az double precision) returns geography
 language plpgsql immutable set search_path = public, extensions as $$
-declare cell constant double precision := 250;
-        dlat double precision := cell / 111320.0;
+declare dlat double precision := cell / 111320.0;
         slat double precision := round(p_lat / dlat) * dlat;
         dlng double precision := cell / (111320.0 * greatest(cos(radians(slat)), 0.01));
         slng double precision := round(p_lng / dlng) * dlng;
 begin
   return ST_Project(ST_SetSRID(ST_MakePoint(slng, slat), 4326)::geography, p_fuzz_m, p_fuzz_az)::geography;
 end $$;
+
+create or replace function _fuzz_point(p_lat double precision, p_lng double precision,
+  p_fuzz_m int, p_fuzz_az double precision) returns geography
+language sql immutable set search_path = public, extensions as $$
+  select _fuzz_point_cell(p_lat, p_lng, 250, p_fuzz_m, p_fuzz_az)
+$$;
+
+
+-- Public location for a request. Up to 2 km: the ~250 m grid + stable offset above. Further away
+-- (the author chose to reach more people, e.g. in the countryside): the nearest settlement centre
+-- within 5 km, or a 2 km grid cell with a larger offset when no settlement data is loaded.
+create or replace function _public_location(p_lat double precision, p_lng double precision, p_radius int,
+  p_fuzz_m int, p_fuzz_az double precision, out pt geography, out place text)
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare exact geography := ST_SetSRID(ST_MakePoint(p_lng, p_lat), 4326)::geography;
+begin
+  place := null;
+  if p_radius <= 2000 then
+    pt := _fuzz_point(p_lat, p_lng, p_fuzz_m, p_fuzz_az);
+    return;
+  end if;
+  select s.location, s.name into pt, place from settlements s
+  where ST_DWithin(s.location, exact, 5000) order by ST_Distance(s.location, exact) limit 1;
+  if pt is null then
+    pt := _fuzz_point_cell(p_lat, p_lng, 2000, p_fuzz_m * 3, p_fuzz_az);
+  end if;
+end $$;
+
+-- Quiet hours (Europe/Vilnius local time), wrapping past midnight.
+create or replace function _in_quiet(np notification_prefs) returns boolean
+language sql stable set search_path = public, extensions as $$
+  select coalesce(np.quiet, false) and (
+    case when np.quiet_from <= np.quiet_to
+         then (now() at time zone 'Europe/Vilnius')::time >= np.quiet_from and (now() at time zone 'Europe/Vilnius')::time < np.quiet_to
+         else (now() at time zone 'Europe/Vilnius')::time >= np.quiet_from or (now() at time zone 'Europe/Vilnius')::time < np.quiet_to end)
+$$;
 
 -- Messages: stamp the current helper on insert (clients cannot choose it).
 create or replace function _messages_set_helper() returns trigger
@@ -239,11 +318,11 @@ language sql stable security definer set search_path = public, extensions as $$
 $$;
 
 -- Used by the messages_send policy and by the UI. Answers only about the caller's own chats:
--- caller is a participant, request accepted, nobody blocked, caller not suspended, and the message
--- is a preset or free text is allowed (no minor participates).
+-- caller is a participant, a helper is attached (offered/accepted/delivered), nobody blocked, caller
+-- not suspended, and the message is a preset or free text is allowed (no minor participates).
 create or replace function can_send_message(p_request uuid, p_kind text, p_body text) returns boolean
 language sql stable security definer set search_path = public, extensions as $$
-  select exists (select 1 from requests r where r.id = p_request and r.status = 'accepted'
+  select exists (select 1 from requests r where r.id = p_request and r.status in ('offered','accepted','delivered')
                  and auth.uid() in (r.author_id, r.helper_id)
                  and not _is_blocked(r.author_id, r.helper_id))
      and not exists (select 1 from profile_private pp where pp.id = auth.uid()
@@ -266,6 +345,8 @@ alter table blocks             enable row level security;
 alter table reports            enable row level security;
 alter table push_subscriptions enable row level security;
 alter table guardian_tokens    enable row level security;  -- no policies: service role only
+alter table settlements        enable row level security;  -- no policies: read by definer functions only
+alter table notification_prefs enable row level security;
 alter table rate_limits        enable row level security;  -- no policies: service role only
 
 create policy profiles_read on profiles for select to authenticated
@@ -277,9 +358,11 @@ create policy consents_own on consents for select to authenticated using (user_i
 -- requests: only own requests or those you are helping (open ones only via nearby_requests)
 create policy requests_participants on requests for select to authenticated
   using (author_id = auth.uid() or helper_id = auth.uid());
+-- The helper sees the exact location only after the author CONFIRMED them (not while 'offered').
 create policy request_private_participants on request_private for select to authenticated
   using (exists (select 1 from requests r where r.id = request_id and (
-    r.author_id = auth.uid() or (r.helper_id = auth.uid() and r.status = 'accepted'))));
+    r.author_id = auth.uid() or (r.helper_id = auth.uid() and r.status in ('accepted','delivered')))));
+create policy notification_prefs_own on notification_prefs for select to authenticated using (user_id = auth.uid());
 create policy presets_read on preset_messages for select to authenticated using (true);
 -- author sees all threads of own request; a helper sees only the thread from their own helping
 create policy messages_read on messages for select to authenticated
@@ -379,8 +462,8 @@ begin
     insert into consents(user_id, kind, version, evidence) values (t.user_id, 'guardian', p_version, t.guardian_email);
   else
     -- withdrawal: release anything the minor is currently helping with
-    update requests set status = 'open', helper_id = null, accepted_at = null
-    where helper_id = t.user_id and status = 'accepted';
+    update requests set status = 'open', helper_id = null, offered_at = null, accepted_at = null, check_asked_at = null
+    where helper_id = t.user_id and status in ('offered','accepted','delivered');
   end if;
 end $$;
 
@@ -388,36 +471,61 @@ end $$;
 -- RPC: requests
 -- ---------------------------------------------------------------------------------------------
 
--- Create a request (minors cannot post requests; max 3 active; location is fuzzed here)
+-- Create a request (minors cannot post requests; max 3 active; location is fuzzed here).
+-- Trips ('ride') may reach 5 or 10 km; planned requests ('planned' + needed_on) are published
+-- p_publish_lead_days before the date at 08:00 Vilnius time.
 create or replace function create_request(p_category request_category, p_urgency request_urgency, p_body text,
-  p_radius int, p_lat double precision, p_lng double precision, p_address_note text default null)
+  p_radius int, p_lat double precision, p_lng double precision, p_address_note text default null,
+  p_on_behalf boolean default false, p_needed_on date default null, p_publish_lead_days int default 0,
+  p_trip_city text default null, p_trip_area text default null, p_trip_time text default null,
+  p_return_trip boolean default false, p_dest_address text default null)
 returns uuid language plpgsql security definer set search_path = public, extensions as $$
-declare pp profile_private := _active_profile(); uid uuid := auth.uid(); rid uuid;
+declare pp profile_private := _active_profile(); uid uuid := auth.uid(); rid uuid; loc record;
+        pub timestamptz := now(); city text := nullif(trim(p_trip_city), ''); area text := nullif(trim(p_trip_area), '');
+        tt text := nullif(trim(p_trip_time), '');
 begin
   if _age_years(pp.birth_date) < 18 then raise exception 'minors_cannot_request'; end if;
   perform _rate_limit('create_request', 10, interval '1 day');
-  if p_radius not in (500,1000,2000) then raise exception 'bad_radius'; end if;
+  if not (p_radius in (500,1000,2000) or (p_radius in (5000,10000) and p_category = 'ride')) then
+    raise exception 'bad_radius';
+  end if;
   if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
     raise exception 'bad_location';
   end if;
-  if (select count(*) from requests where author_id = uid and status in ('open','accepted')) >= 3 then
+  if p_urgency = 'planned' then
+    if p_needed_on is null or p_needed_on < current_date or p_needed_on > current_date + 90 then raise exception 'bad_date'; end if;
+    if coalesce(p_publish_lead_days, 0) not between 0 and 7 then raise exception 'bad_date'; end if;
+    pub := greatest(now(), ((p_needed_on - coalesce(p_publish_lead_days, 0))::timestamp + time '08:00') at time zone 'Europe/Vilnius');
+  elsif p_needed_on is not null then
+    raise exception 'bad_date';
+  end if;
+  if p_category = 'ride' and (city is null or char_length(city) < 2) then raise exception 'trip_city_required'; end if;
+  if tt is not null and tt !~ '^([01]?[0-9]|2[0-3]):[0-5][0-9]$' then raise exception 'bad_time'; end if;
+  if (select count(*) from requests where author_id = uid and status in ('open','offered','accepted','delivered')) >= 3 then
     raise exception 'too_many_open';
   end if;
-  insert into requests(author_id, category, urgency, body, radius_m, public_location)
-  values (uid, p_category, p_urgency, trim(p_body), p_radius, _fuzz_point(p_lat, p_lng, pp.fuzz_m, pp.fuzz_az))
+  select * into loc from _public_location(p_lat, p_lng, p_radius, pp.fuzz_m, pp.fuzz_az);
+  insert into requests(author_id, category, urgency, body, radius_m, public_location, place_name, on_behalf,
+    needed_on, publish_at, published_at, trip_city, trip_area, trip_time, return_trip)
+  values (uid, p_category, p_urgency, trim(p_body), p_radius, loc.pt, loc.place, coalesce(p_on_behalf, false),
+    p_needed_on, pub, case when pub <= now() then now() end,
+    case when p_category = 'ride' then left(city, 60) end, case when p_category = 'ride' then left(area, 60) end,
+    case when p_category = 'ride' then tt end, p_category = 'ride' and coalesce(p_return_trip, false))
   returning id into rid;
-  insert into request_private(request_id, exact_location, address_note)
-  values (rid, ST_SetSRID(ST_MakePoint(p_lng, p_lat), 4326)::geography, nullif(trim(p_address_note), ''));
+  insert into request_private(request_id, exact_location, address_note, dest_address)
+  values (rid, ST_SetSRID(ST_MakePoint(p_lng, p_lat), 4326)::geography, nullif(trim(p_address_note), ''),
+          case when p_category = 'ride' then left(nullif(trim(p_dest_address), ''), 200) end);
   return rid;
 end $$;
 
--- Open requests whose author-chosen radius reaches the caller. Uses FUZZED location only
+-- Open, published requests whose author-chosen radius reaches the caller. Uses FUZZED location only
 -- (spoofing the caller position can therefore never reveal an exact address). Rate limited to make
 -- scanning a whole city by spoofing positions slow. VOLATILE because it writes the rate limit counter.
 create or replace function nearby_requests(p_lat double precision, p_lng double precision)
 returns table(id uuid, category request_category, urgency request_urgency, body text, radius_m int,
-  approx_distance_m int, public_lat double precision, public_lng double precision,
-  created_at timestamptz, author_name text)
+  approx_distance_m int, public_lat double precision, public_lng double precision, approx_m int, place_name text,
+  created_at timestamptz, author_name text, on_behalf boolean, needed_on date,
+  trip_city text, trip_area text, trip_time text, return_trip boolean)
 language plpgsql security definer set search_path = public, extensions as $$
 declare pp profile_private := _active_profile(); uid uuid := auth.uid(); me geography; minor boolean;
 begin
@@ -431,46 +539,85 @@ begin
   me := ST_SetSRID(ST_MakePoint(p_lng, p_lat), 4326)::geography;
   return query
     select r.id, r.category, r.urgency, r.body, r.radius_m,
-           (round(ST_Distance(r.public_location, me) / 50) * 50)::int,
+           (round(ST_Distance(r.public_location, me) / case when r.radius_m > 2000 then 500 else 50 end)
+             * case when r.radius_m > 2000 then 500 else 50 end)::int,
            ST_Y(r.public_location::geometry), ST_X(r.public_location::geometry),
-           r.created_at, p.display_name
+           case when r.radius_m > 2000 then 1500 else 350 end, r.place_name,
+           r.created_at, p.display_name, r.on_behalf, r.needed_on,
+           r.trip_city, r.trip_area, r.trip_time, r.return_trip
     from requests r join profiles p on p.id = r.author_id
     left join profile_private ap on ap.id = r.author_id
-    where r.status = 'open' and r.author_id <> uid
-      and r.created_at > now() - interval '3 days'
+    where r.status = 'open' and r.author_id <> uid and r.published_at is not null
+      and ((r.needed_on is null and r.published_at > now() - interval '3 days') or r.needed_on >= current_date)
+      and not (uid = any(r.declined_helpers))
       and ST_DWithin(r.public_location, me, r.radius_m)
       and (not minor or r.category in ('shop','carry'))
       and (ap.suspended_until is null or ap.suspended_until <= now())
       and not _is_blocked(uid, r.author_id)
-    order by (r.urgency = 'now') desc, (r.urgency = 'today') desc, ST_Distance(r.public_location, me);
+    order by (r.urgency = 'now') desc, (r.urgency = 'today') desc, r.needed_on nulls first, ST_Distance(r.public_location, me);
 end $$;
 
--- Accept a request (atomic; minors need guardian confirmation and only shop/carry; blocks respected)
+-- Offer help (atomic; first come first served). The request disappears for everyone else, the
+-- author is notified and must CONFIRM the helper before the helper sees the address.
+-- Minors need guardian confirmation and only shop/carry; blocks respected.
 create or replace function accept_request(p_request uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 declare pp profile_private := _active_profile(); uid uuid := auth.uid(); r requests;
 begin
   perform _rate_limit('accept_request', 20, interval '1 day');
   select * into r from requests where requests.id = p_request for update;
-  if not found or r.status <> 'open' or r.created_at <= now() - interval '3 days' then
+  if not found or r.status <> 'open' or r.published_at is null
+     or (r.needed_on is null and r.published_at <= now() - interval '3 days')
+     or (r.needed_on is not null and r.needed_on < current_date) then
     raise exception 'not_available';
   end if;
   if r.author_id = uid then raise exception 'own_request'; end if;
-  if _is_blocked(uid, r.author_id) then raise exception 'not_available'; end if;
+  if _is_blocked(uid, r.author_id) or uid = any(r.declined_helpers) then raise exception 'not_available'; end if;
   if _age_years(pp.birth_date) < 18 then
     if not pp.guardian_confirmed then raise exception 'guardian_required'; end if;
     if r.category not in ('shop','carry') then raise exception 'not_allowed_for_minor'; end if;
   end if;
-  update requests set status = 'accepted', helper_id = uid, accepted_at = now() where id = p_request;
+  update requests set status = 'offered', helper_id = uid, offered_at = now() where id = p_request;
 end $$;
 
--- Author marks done and says thanks. Exact location is no longer needed and is deleted.
+-- Author confirms the helper who offered: only now the helper may read the exact location.
+create or replace function confirm_helper(p_request uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _active_profile();
+  update requests set status = 'accepted', accepted_at = now()
+  where id = p_request and author_id = auth.uid() and status = 'offered' and helper_id is not null
+    and not _is_blocked(author_id, helper_id);
+  if not found then raise exception 'not_allowed'; end if;
+end $$;
+
+-- Author turns down the helper (or says the helper did not come): the request is searched again,
+-- and that helper cannot offer again on this request.
+create or replace function decline_helper(p_request uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update requests set status = 'open', declined_helpers = array_append(declined_helpers, helper_id),
+         helper_id = null, offered_at = null, accepted_at = null, check_asked_at = null, delivered_at = null
+  where id = p_request and author_id = auth.uid() and status in ('offered','accepted','delivered') and helper_id is not null;
+  if not found then raise exception 'not_allowed'; end if;
+end $$;
+
+-- Helper says the help was given; the author is asked to confirm (auto-closed after 24 h).
+create or replace function mark_delivered(p_request uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update requests set status = 'delivered', delivered_at = now()
+  where id = p_request and helper_id = auth.uid() and status = 'accepted';
+  if not found then raise exception 'not_allowed'; end if;
+end $$;
+
+-- Author confirms the help was received and says thanks. Exact location is no longer needed and is deleted.
 create or replace function complete_request(p_request uuid, p_thanks text default null) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 declare r requests;
 begin
   select * into r from requests where requests.id = p_request for update;
-  if not found or r.author_id <> auth.uid() or r.status <> 'accepted' then raise exception 'not_allowed'; end if;
+  if not found or r.author_id <> auth.uid() or r.status not in ('accepted','delivered') then raise exception 'not_allowed'; end if;
   update requests set status = 'done', done_at = now(), closed_at = now(),
          thanks_note = left(nullif(trim(p_thanks), ''), 300) where id = p_request;
   update profiles set helped_count = helped_count + 1 where id = r.helper_id;
@@ -482,18 +629,65 @@ create or replace function cancel_request(p_request uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   update requests set status = 'cancelled', closed_at = now()
-  where id = p_request and author_id = auth.uid() and status in ('open','accepted');
+  where id = p_request and author_id = auth.uid() and status in ('open','offered','accepted','delivered');
   if not found then raise exception 'not_allowed'; end if;
   delete from request_private where request_id = p_request;
 end $$;
 
--- Helper backs out, request becomes open again
+-- Helper withdraws the offer or backs out; the request becomes open again
 create or replace function release_request(p_request uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  update requests set status = 'open', helper_id = null, accepted_at = null
-  where id = p_request and helper_id = auth.uid() and status = 'accepted';
+  update requests set status = 'open', helper_id = null, offered_at = null, accepted_at = null, check_asked_at = null
+  where id = p_request and helper_id = auth.uid() and status in ('offered','accepted');
   if not found then raise exception 'not_allowed'; end if;
+end $$;
+
+-- Nobody answered: the author agrees to reach further (2 -> 5 -> 10 km). Above 2 km the public point
+-- becomes coarse (nearest settlement), so the wider audience never sees a precise area.
+create or replace function expand_radius(p_request uuid, p_radius int) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare pp profile_private := _active_profile(); r requests; ex geography; loc record;
+begin
+  perform _rate_limit('expand_radius', 10, interval '1 day');
+  select * into r from requests where id = p_request and author_id = auth.uid() for update;
+  if not found or r.status <> 'open' then raise exception 'not_allowed'; end if;
+  if p_radius not in (2000,5000,10000) or p_radius <= r.radius_m then raise exception 'bad_radius'; end if;
+  select exact_location into ex from request_private where request_id = p_request;
+  if ex is null then raise exception 'not_allowed'; end if;
+  select * into loc from _public_location(ST_Y(ex::geometry), ST_X(ex::geometry), p_radius, pp.fuzz_m, pp.fuzz_az);
+  update requests set radius_m = p_radius, public_location = loc.pt, place_name = loc.place where id = p_request;
+end $$;
+
+-- Notification preferences of the caller.
+create or replace function set_notification_prefs(p_sound boolean, p_vibrate boolean, p_quiet boolean,
+  p_quiet_from time, p_quiet_to time, p_nearby boolean, p_messages boolean) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _active_profile();
+  insert into notification_prefs(user_id, sound, vibrate, quiet, quiet_from, quiet_to, notify_nearby, notify_messages)
+  values (auth.uid(), p_sound, p_vibrate, p_quiet, coalesce(p_quiet_from, '22:00'), coalesce(p_quiet_to, '07:00'), p_nearby, p_messages)
+  on conflict (user_id) do update set sound = excluded.sound, vibrate = excluded.vibrate, quiet = excluded.quiet,
+    quiet_from = excluded.quiet_from, quiet_to = excluded.quiet_to, notify_nearby = excluded.notify_nearby,
+    notify_messages = excluded.notify_messages;
+end $$;
+
+-- SERVICE ROLE ONLY: timers. Run every 5 minutes (pg_cron below).
+--  * planned requests become visible (published_at set -> webhook notifies helpers nearby)
+--  * an offer not confirmed in 1 h (urgent) / 3 h (others) is withdrawn and the request reopened
+--  * 2 h after confirmation without "delivered": ask the author whether the helper came (once)
+--  * "delivered" not confirmed by the author within 24 h: closed (no helped_count, no thanks)
+create or replace function tick_requests() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update requests set published_at = now() where published_at is null and publish_at <= now() and status = 'open';
+  update requests set status = 'open', helper_id = null, offered_at = null
+  where status = 'offered' and offered_at < now() - case when urgency = 'now' then interval '1 hour' else interval '3 hours' end;
+  update requests set check_asked_at = now()
+  where status = 'accepted' and check_asked_at is null and accepted_at < now() - interval '2 hours';
+  update requests set status = 'done', done_at = now(), closed_at = now()
+  where status = 'delivered' and delivered_at < now() - interval '24 hours';
+  delete from request_private rp using requests r where r.id = rp.request_id and r.status in ('done','cancelled');
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -512,8 +706,10 @@ begin
     raise exception 'bad_user';
   end if;
   insert into blocks(blocker_id, blocked_id) values (uid, p_user) on conflict do nothing;
-  update requests set status = 'open', helper_id = null, accepted_at = null
-  where status = 'accepted' and ((author_id = uid and helper_id = p_user) or (author_id = p_user and helper_id = uid));
+  update requests set status = 'open', helper_id = null, offered_at = null, accepted_at = null, check_asked_at = null,
+         delivered_at = null
+  where status in ('offered','accepted','delivered')
+    and ((author_id = uid and helper_id = p_user) or (author_id = p_user and helper_id = uid));
 end $$;
 
 create or replace function unblock_user(p_user uuid) returns void
@@ -565,27 +761,41 @@ begin
 end $$;
 
 -- SERVICE ROLE ONLY (notify Edge Function): subscriptions of people who would see this request in
--- nearby_requests (same radius, minor and block rules).
+-- nearby_requests (same radius, minor and block rules), minus those who turned "nearby" alerts off
+-- or are in their quiet hours.
 create or replace function push_targets_for_request(p_request uuid)
-returns table(endpoint text, p256dh text, auth text)
+returns table(endpoint text, p256dh text, auth text, sound boolean, vibrate boolean)
 language sql stable security definer set search_path = public, extensions as $$
-  select s.endpoint, s.p256dh, s.auth
+  select s.endpoint, s.p256dh, s.auth, coalesce(np.sound, true), coalesce(np.vibrate, true)
   from requests r
   join push_subscriptions s on s.notify_area is not null
        and ST_DWithin(s.notify_area, r.public_location, r.radius_m)
   join profile_private pp on pp.id = s.user_id
-  where r.id = p_request and r.status = 'open' and s.user_id <> r.author_id
+  left join notification_prefs np on np.user_id = s.user_id
+  where r.id = p_request and r.status = 'open' and r.published_at is not null and s.user_id <> r.author_id
+    and not (s.user_id = any(r.declined_helpers))
     and (pp.suspended_until is null or pp.suspended_until <= now())
     and (_age_years(pp.birth_date) >= 18 or (pp.guardian_confirmed and r.category in ('shop','carry')))
     and not _is_blocked(s.user_id, r.author_id)
+    and coalesce(np.notify_nearby, true) and not coalesce(_in_quiet(np), false)
+$$;
+
+-- SERVICE ROLE ONLY: devices of one user. p_kind 'message' respects the "messages" switch;
+-- 'own' (news about the user's own request or help) always goes.
+create or replace function push_targets_for_user(p_user uuid, p_kind text)
+returns table(endpoint text, p256dh text, auth text, sound boolean, vibrate boolean)
+language sql stable security definer set search_path = public, extensions as $$
+  select s.endpoint, s.p256dh, s.auth, coalesce(np.sound, true), coalesce(np.vibrate, true)
+  from push_subscriptions s left join notification_prefs np on np.user_id = s.user_id
+  where s.user_id = p_user and (p_kind <> 'message' or coalesce(np.notify_messages, true))
 $$;
 
 -- Exact location + note of a request, for the author and the current accepted helper only.
 -- SECURITY INVOKER: the request_private RLS policy decides who gets a row.
 create or replace function request_location(p_request uuid)
-returns table(lat double precision, lng double precision, address_note text)
+returns table(lat double precision, lng double precision, address_note text, dest_address text)
 language sql stable security invoker set search_path = public, extensions as $$
-  select ST_Y(exact_location::geometry), ST_X(exact_location::geometry), address_note
+  select ST_Y(exact_location::geometry), ST_X(exact_location::geometry), address_note, dest_address
   from request_private where request_id = p_request
 $$;
 
@@ -617,6 +827,8 @@ begin
     'my_requests', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'category', r.category,
                   'urgency', r.urgency, 'body', r.body, 'radius_m', r.radius_m, 'status', r.status,
                   'created_at', r.created_at, 'done_at', r.done_at, 'thanks_note', r.thanks_note,
+                  'on_behalf', r.on_behalf, 'needed_on', r.needed_on, 'trip_city', r.trip_city,
+                  'trip_area', r.trip_area, 'trip_time', r.trip_time, 'dest_address', rp.dest_address,
                   'exact_lat', ST_Y(rp.exact_location::geometry), 'exact_lng', ST_X(rp.exact_location::geometry),
                   'address_note', rp.address_note) order by r.created_at), '[]')
                 from requests r left join request_private rp on rp.request_id = r.id where r.author_id = uid),
@@ -630,7 +842,8 @@ begin
                 from blocks where blocker_id = uid),
     'reports_made', (select coalesce(jsonb_agg(jsonb_build_object('reason', reason, 'status', status,
                   'created_at', created_at)), '[]') from reports where reporter_id = uid),
-    'push_subscriptions', (select count(*) from push_subscriptions where user_id = uid)
+    'push_subscriptions', (select count(*) from push_subscriptions where user_id = uid),
+    'notification_prefs', (select to_jsonb(np) - 'user_id' from notification_prefs np where user_id = uid)
   );
 end $$;
 
@@ -642,8 +855,9 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
-  update requests set status = 'open', helper_id = null, accepted_at = null
-  where helper_id = uid and status = 'accepted';
+  update requests set status = 'open', helper_id = null, offered_at = null, accepted_at = null, check_asked_at = null,
+         delivered_at = null
+  where helper_id = uid and status in ('offered','accepted','delivered');
   delete from auth.users where id = uid;  -- cascades to profiles and everything below it
 end $$;
 
@@ -654,12 +868,13 @@ end $$;
 create or replace function purge_old_data() returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  -- open requests expire after 3 days
+  -- open requests expire 3 days after publication; planned ones once their date has passed
   update requests set status = 'cancelled', closed_at = now()
-  where status = 'open' and created_at < now() - interval '3 days';
-  -- accepted but never finished: close after 14 days
+  where status = 'open' and ((needed_on is null and coalesce(published_at, created_at) < now() - interval '3 days')
+                             or (needed_on is not null and needed_on < current_date));
+  -- offered/accepted/delivered but never finished: close after 14 days
   update requests set status = 'cancelled', closed_at = now()
-  where status = 'accepted' and accepted_at < now() - interval '14 days';
+  where status in ('offered','accepted','delivered') and coalesce(accepted_at, offered_at, created_at) < now() - interval '14 days';
   -- exact locations of closed requests (normally already deleted on close)
   delete from request_private rp using requests r
   where r.id = rp.request_id and r.status in ('done','cancelled');
@@ -697,40 +912,46 @@ grant insert on table messages to authenticated;  -- still constrained by the me
 
 revoke execute on function
   _age_years(date), _active_profile(), _rate_limit(text,int,interval), _is_blocked(uuid,uuid),
-  _fuzz_point(double precision,double precision,int,double precision), _messages_set_helper(),
+  _fuzz_point(double precision,double precision,int,double precision),
+  _fuzz_point_cell(double precision,double precision,double precision,int,double precision),
+  _public_location(double precision,double precision,int,int,double precision), _in_quiet(notification_prefs),
+  _messages_set_helper(),
   free_text_allowed(uuid), can_send_message(uuid,text,text),
   complete_onboarding(text,date,request_category[],text,text,text), accept_document(consent_kind,text),
   issue_guardian_token(uuid), confirm_guardian(text,boolean,text),
-  create_request(request_category,request_urgency,text,int,double precision,double precision,text),
+  create_request(request_category,request_urgency,text,int,double precision,double precision,text,boolean,date,int,text,text,text,boolean,text),
   nearby_requests(double precision,double precision), accept_request(uuid), complete_request(uuid,text),
-  cancel_request(uuid), release_request(uuid), block_user(uuid), unblock_user(uuid),
-  report(text,uuid,uuid,bigint),
+  cancel_request(uuid), release_request(uuid), confirm_helper(uuid), decline_helper(uuid), mark_delivered(uuid),
+  expand_radius(uuid,int), set_notification_prefs(boolean,boolean,boolean,time,time,boolean,boolean),
+  block_user(uuid), unblock_user(uuid), report(text,uuid,uuid,bigint),
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
-  push_targets_for_request(uuid), request_location(uuid),
-  export_my_data(), delete_my_account(), purge_old_data()
+  push_targets_for_request(uuid), push_targets_for_user(uuid,text), request_location(uuid),
+  export_my_data(), delete_my_account(), purge_old_data(), tick_requests()
 from public, anon, authenticated;
 
 grant execute on function
   free_text_allowed(uuid), can_send_message(uuid,text,text),
   complete_onboarding(text,date,request_category[],text,text,text), accept_document(consent_kind,text),
-  create_request(request_category,request_urgency,text,int,double precision,double precision,text),
+  create_request(request_category,request_urgency,text,int,double precision,double precision,text,boolean,date,int,text,text,text,boolean,text),
   nearby_requests(double precision,double precision), accept_request(uuid), complete_request(uuid,text),
-  cancel_request(uuid), release_request(uuid), block_user(uuid), unblock_user(uuid),
-  report(text,uuid,uuid,bigint),
+  cancel_request(uuid), release_request(uuid), confirm_helper(uuid), decline_helper(uuid), mark_delivered(uuid),
+  expand_radius(uuid,int), set_notification_prefs(boolean,boolean,boolean,time,time,boolean,boolean),
+  block_user(uuid), unblock_user(uuid), report(text,uuid,uuid,bigint),
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
   request_location(uuid), export_my_data(), delete_my_account()
 to authenticated;
 
 grant execute on function issue_guardian_token(uuid), confirm_guardian(text,boolean,text), purge_old_data(),
-  push_targets_for_request(uuid)
+  push_targets_for_request(uuid), push_targets_for_user(uuid,text), tick_requests()
 to service_role;
 
 -- Realtime (respects RLS)
 alter publication supabase_realtime add table requests, messages;
 
--- Daily retention job, if pg_cron is enabled (Database > Extensions > pg_cron).
+-- Daily retention job and the 5-minute timer job, if pg_cron is enabled (Database > Extensions > pg_cron).
 do $$ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('purge-old-data', '17 3 * * *', 'select public.purge_old_data()');
+    perform cron.schedule('tick-requests', '*/5 * * * *', 'select public.tick_requests()');
   end if;
 end $$;

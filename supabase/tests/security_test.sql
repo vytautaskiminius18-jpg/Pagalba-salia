@@ -26,7 +26,8 @@ insert into auth.users(id, email) values
  ('00000000-0000-0000-0000-00000000000d','d@x.lt'),  -- minor (16)
  ('00000000-0000-0000-0000-00000000000e','e@x.lt'),  -- stranger
  ('00000000-0000-0000-0000-00000000000f','f@x.lt'),  -- will be blocked
- ('00000000-0000-0000-0000-000000000010','g@x.lt');  -- 13 years old
+ ('00000000-0000-0000-0000-000000000010','g@x.lt'),  -- 13 years old
+ ('00000000-0000-0000-0000-000000000011','h@x.lt');  -- driver for the trip tests
 
 set role authenticated;
 
@@ -45,6 +46,7 @@ select tests.login('00000000-0000-0000-0000-00000000000b'); select complete_onbo
 select tests.login('00000000-0000-0000-0000-00000000000c'); select complete_onboarding('Cezaris', '1985-01-01', '{shop}', 't1', 'p1');
 select tests.login('00000000-0000-0000-0000-00000000000e'); select complete_onboarding('Eglė', '1970-01-01', '{}', 't1', 'p1');
 select tests.login('00000000-0000-0000-0000-00000000000f'); select complete_onboarding('Feliksas', '1975-01-01', '{}', 't1', 'p1');
+select tests.login('00000000-0000-0000-0000-000000000011'); select complete_onboarding('Henrikas', '1972-01-01', '{}', 't1', 'p1');
 select tests.login('00000000-0000-0000-0000-00000000000a');
 select complete_onboarding('Algis', '2010-01-01', '{car,fix}', 't1', 'p1');
 select tests.ok((select birth_date from profile_private where id = auth.uid()) = '1980-01-01', 'birth date cannot be changed');
@@ -113,10 +115,21 @@ select tests.ok((select not guardian_confirmed from profile_private where id = a
 select tests.ok((select count(*) from nearby_requests(54.6890, 25.2800)) = 0, 'minor with new unconfirmed guardian sees nothing again');
 reset role; update profile_private set guardian_confirmed = true where id = '00000000-0000-0000-0000-00000000000d'; set role authenticated;
 
--- Accept, exact location, chat ------------------------------------------------------------------
+-- Offer, author confirms, exact location, chat ------------------------------------------------------
 select tests.login('00000000-0000-0000-0000-00000000000b');
 select accept_request((select id from ids where category = 'car'));
-select tests.ok((select count(*) from request_private) = 1, 'accepted helper reads exact location');
+select tests.ok((select status = 'offered' from requests where id = (select id from ids where category = 'car')), 'offering sets status offered');
+select tests.ok((select count(*) from request_private) = 0, 'offered helper does NOT see exact location yet');
+select tests.ok((select count(*) from request_location((select id from ids where category = 'car'))) = 0, 'request_location empty before confirmation');
+insert into messages(request_id, sender_id, kind, body) values ((select id from ids where category = 'car'), auth.uid(), 'preset', 'Einu padėti');
+select tests.throws(format('select confirm_helper(%L)', (select id from ids where category = 'car')), 'not_allowed', 'helper cannot confirm themselves');
+select tests.login('00000000-0000-0000-0000-00000000000c');
+select tests.ok((select count(*) from nearby_requests(54.6890, 25.2800) where category = 'car') = 0, 'offered request hidden from other helpers');
+select tests.throws(format('select accept_request(%L)', (select id from ids where category = 'car')), 'not_available', 'second helper cannot offer on an offered request');
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select confirm_helper((select id from ids where category = 'car'));
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select tests.ok((select count(*) from request_private) = 1, 'confirmed helper reads exact location');
 select tests.ok((select count(*) from request_location((select id from ids where category = 'car'))) = 1, 'request_location works for the helper');
 select tests.ok((select count(*) from profiles) = 2, 'helper sees author profile');
 select tests.throws(format('select accept_request(%L)', (select id from ids where category = 'car')), 'not_available', 'cannot accept twice');
@@ -135,7 +148,9 @@ select tests.login('00000000-0000-0000-0000-00000000000c');
 select accept_request((select id from ids where category = 'car'));
 select tests.ok((select count(*) from messages) = 0, 'new helper cannot read previous helper chat');
 select tests.login('00000000-0000-0000-0000-00000000000a');
-select tests.ok((select count(*) from messages) = 1, 'author still sees the old thread');
+select confirm_helper((select id from ids where category = 'car'));
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.ok((select count(*) from messages) = 2, 'author still sees the old thread');
 
 -- Minor chat: presets only
 select tests.login('00000000-0000-0000-0000-00000000000d');
@@ -185,10 +200,95 @@ set role authenticated;
 select tests.login('00000000-0000-0000-0000-00000000000e');
 select tests.throws($q$do $d$ begin for i in 1..11 loop perform * from nearby_requests(54.6890, 25.2800 + i * 0.0001); end loop; end $d$$q$, 'rate_limited', 'nearby_requests is rate limited');
 
+-- Decline, deliver, timers, planned trips, wider search -----------------------------------------------
+select tests.login('00000000-0000-0000-0000-00000000000e');
+select accept_request((select id from r3));
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.throws(format('select complete_request(%L)', (select id from r3)), 'not_allowed', 'cannot complete before confirming a helper');
+select decline_helper((select id from r3));
+select tests.ok((select status = 'open' and helper_id is null from requests where id = (select id from r3)), 'declining reopens the request');
+select tests.login('00000000-0000-0000-0000-00000000000e');
+select tests.ok((select count(*) from nearby_requests(54.6891, 25.2801) where id = (select id from r3)) = 0, 'declined helper no longer sees the request');
+select tests.throws(format('select accept_request(%L)', (select id from r3)), 'not_available', 'declined helper cannot offer again');
+-- an unconfirmed offer expires (1 h urgent / 3 h otherwise)
+select tests.login('00000000-0000-0000-0000-00000000000f');
+select tests.throws(format('select accept_request(%L)', (select id from r3)), 'not_available', 'blocked user still cannot offer');
+reset role;
+update requests set status = 'offered', helper_id = '00000000-0000-0000-0000-00000000000e', offered_at = now() - interval '4 hours' where id = (select id from r3);
+set role service_role; select tests.login(null);
+select tick_requests();
+reset role;
+select tests.ok((select status = 'open' and helper_id is null from requests where id = (select id from r3)), 'stale offer is withdrawn by tick_requests');
+set role authenticated;
+-- planned trip: published 3 days before the date, may reach 10 km, destination is private
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select cancel_request((select id from r3));  -- max 3 active requests per author
+select tests.throws($$select create_request('shop', 'today', 'Reikia duonos ir pieno', 10000, 54.6872, 25.2797)$$, 'bad_radius', 'only trips may reach 10 km');
+select tests.throws($$select create_request('ride', 'planned', 'Nuvežti į Šiaulius', 10000, 54.6872, 25.2797, p_needed_on => current_date - 1, p_trip_city => 'Šiauliai')$$, 'bad_date', 'planned date cannot be in the past');
+select tests.throws($$select create_request('ride', 'planned', 'Nuvežti į Šiaulius', 10000, 54.6872, 25.2797, p_needed_on => current_date + 10)$$, 'trip_city_required', 'trip needs a city');
+create temp table trip as select create_request('ride', 'planned', 'Nuvežti į Šiaulius ir parvežti', 10000, 54.6872, 25.2797,
+  p_needed_on => current_date + 10, p_publish_lead_days => 3, p_trip_city => 'Šiauliai', p_trip_area => 'Centras',
+  p_trip_time => '10:00', p_return_trip => true, p_dest_address => 'Vilniaus g. 1') id;
+select tests.login('00000000-0000-0000-0000-000000000011');
+select tests.ok((select count(*) from nearby_requests(54.6890, 25.2800) where id = (select id from trip)) = 0, 'planned request is not visible before its publish time');
+reset role;
+update requests set publish_at = now() - interval '1 minute' where id = (select id from trip);
+set role service_role; select tests.login(null);
+select tick_requests();
+reset role;
+select tests.ok((select published_at is not null from requests where id = (select id from trip)), 'tick_requests publishes planned requests');
+set role authenticated;
+select tests.login('00000000-0000-0000-0000-000000000011');
+select tests.ok((select trip_city = 'Šiauliai' and return_trip and approx_m = 1500 from nearby_requests(54.7300, 25.2800) where id = (select id from trip)), 'trip ~5 km away visible with coarse area');
+select tests.ok((select count(*) from nearby_requests(54.6890, 25.2800) where id = (select id from trip) and approx_distance_m % 500 = 0) = 1, 'distance to coarse requests rounded to 500 m');
+select accept_request((select id from trip));
+select tests.ok((select count(*) from request_location((select id from trip))) = 0, 'destination hidden before confirmation');
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select confirm_helper((select id from trip));
+select tests.login('00000000-0000-0000-0000-000000000011');
+select tests.ok((select dest_address = 'Vilniaus g. 1' from request_location((select id from trip))), 'confirmed driver sees the destination');
+select mark_delivered((select id from trip));
+select tests.throws(format('select mark_delivered(%L)', (select id from trip)), 'not_allowed', 'cannot mark delivered twice');
+reset role;
+update requests set delivered_at = now() - interval '25 hours' where id = (select id from trip);
+set role service_role; select tests.login(null);
+select tick_requests();
+reset role;
+select tests.ok((select status = 'done' from requests where id = (select id from trip)), 'delivered request auto-closes after 24 h');
+select tests.ok((select count(*) from request_private where request_id = (select id from trip)) = 0, 'auto-closed request loses exact location');
+select tests.ok((select helped_count from profiles where id = '00000000-0000-0000-0000-000000000011') = 0, 'auto-close does not count as confirmed help');
+-- wider search: only the author, only bigger, coarse point = nearest settlement
+insert into settlements(name, location) values ('Pavyzdžių k.', ST_SetSRID(ST_MakePoint(25.30, 54.70), 4326)::geography);
+set role authenticated;
+select tests.login('00000000-0000-0000-0000-00000000000a');
+create temp table wide as select create_request('fix', 'week', 'Reikia nukirsti medį sode', 2000, 54.6872, 25.2797) id;
+select tests.throws(format('select expand_radius(%L, 1000)', (select id from wide)), 'bad_radius', 'radius can only grow');
+select tests.login('00000000-0000-0000-0000-00000000000e');
+select tests.throws(format('select expand_radius(%L, 5000)', (select id from wide)), 'not_allowed', 'only the author can widen the search');
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select expand_radius((select id from wide), 5000);
+reset role;
+select tests.ok((select radius_m = 5000 and place_name = 'Pavyzdžių k.' and ST_Distance(public_location, ST_SetSRID(ST_MakePoint(25.30, 54.70), 4326)::geography) < 1
+  from requests where id = (select id from wide)), 'wider search shows only the settlement centre');
+set role authenticated;
+-- notification preferences: quiet hours and the "nearby" switch
+select tests.login('00000000-0000-0000-0000-00000000000e');
+select set_notification_prefs(true, false, true, ((now() at time zone 'Europe/Vilnius')::time - interval '1 hour')::time,
+  ((now() at time zone 'Europe/Vilnius')::time + interval '1 hour')::time, true, true);
+select tests.ok((select not vibrate from notification_prefs), 'own prefs readable');
+reset role;
+select tests.ok((select count(*) from push_targets_for_request((select id from wide)) where endpoint = 'https://push.example/e') = 0, 'quiet hours suppress nearby alerts');
+select tests.ok((select count(*) from push_targets_for_user('00000000-0000-0000-0000-00000000000e', 'own')) = 1, 'own-request news ignore quiet hours');
+set role authenticated;
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select tests.ok((select count(*) from notification_prefs) = 0, 'other users'' prefs not readable');
+select tests.throws($$select tick_requests()$$, 'permission denied', 'tick_requests is service-only');
+
 -- Complete, data rights -------------------------------------------------------------------------
 select tests.login('00000000-0000-0000-0000-00000000000b');
 select accept_request((select id from ids where category = 'shop'));
 select tests.login('00000000-0000-0000-0000-00000000000a');
+select confirm_helper((select id from ids where category = 'shop'));
 select complete_request((select id from ids where category = 'shop'), 'Ačiū labai!');
 select tests.ok((select count(*) from request_private where request_id = (select id from ids where category = 'shop')) = 0, 'exact location deleted after completion');
 select tests.ok((select export_my_data() -> 'my_requests' ->> 0) is not null, 'export_my_data returns own data');
