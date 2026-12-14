@@ -1,15 +1,22 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Api, ChatMessage, Me, MyRequest, NearbyRequest, RequestDetail } from "../types";
+import type { Api, ChatMessage, Me, MyRequest, NearbyRequest, RequestDetail, Trip } from "../types";
 import { ageYears } from "../format";
+import { DEFAULT_PREFS } from "../constants";
 
 const REQUEST_COLUMNS =
-  "id, category, urgency, body, radius_m, status, created_at, accepted_at, done_at, thanks_note, author_id, helper_id, " +
-  "author:profiles!requests_author_id_fkey(display_name), helper:profiles!requests_helper_id_fkey(display_name)";
+  "id, category, urgency, body, radius_m, status, created_at, offered_at, accepted_at, check_asked_at, delivered_at, done_at, thanks_note, " +
+  "author_id, helper_id, on_behalf, needed_on, publish_at, published_at, place_name, trip_city, trip_area, trip_time, return_trip, " +
+  "author:profiles!requests_author_id_fkey(display_name), helper:profiles!requests_helper_id_fkey(display_name, helped_count)";
 
 type Row = Record<string, unknown> & {
   author?: { display_name: string } | null;
-  helper?: { display_name: string } | null;
+  helper?: { display_name: string; helped_count?: number } | null;
 };
+
+function toTrip(r: Row): Trip | null {
+  if (!r.trip_city) return null;
+  return { city: r.trip_city as string, area: (r.trip_area as string) ?? null, time: (r.trip_time as string) ?? null, returnTrip: Boolean(r.return_trip) };
+}
 
 function toMyRequest(r: Row, uid: string): MyRequest {
   return {
@@ -21,13 +28,23 @@ function toMyRequest(r: Row, uid: string): MyRequest {
     radius: r.radius_m as MyRequest["radius"],
     status: r.status as MyRequest["status"],
     createdAt: r.created_at as string,
+    offeredAt: (r.offered_at as string) ?? null,
     acceptedAt: (r.accepted_at as string) ?? null,
+    checkAskedAt: (r.check_asked_at as string) ?? null,
+    deliveredAt: (r.delivered_at as string) ?? null,
     doneAt: (r.done_at as string) ?? null,
     thanksNote: (r.thanks_note as string) ?? null,
     authorId: r.author_id as string,
     authorName: r.author?.display_name ?? "Kaimynas",
     helperId: (r.helper_id as string) ?? null,
     helperName: r.helper?.display_name ?? null,
+    helperHelpedCount: r.helper?.helped_count ?? null,
+    onBehalf: Boolean(r.on_behalf),
+    neededOn: (r.needed_on as string) ?? null,
+    publishAt: r.publish_at as string,
+    published: Boolean(r.published_at),
+    placeName: (r.place_name as string) ?? null,
+    trip: toTrip(r),
   };
 }
 
@@ -121,6 +138,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
           p_lat: i.location.lat,
           p_lng: i.location.lng,
           p_address_note: i.addressNote || null,
+          p_on_behalf: !!i.onBehalf,
+          p_needed_on: i.urgency === "planned" ? i.neededOn ?? null : null,
+          p_publish_lead_days: i.publishLeadDays ?? 0,
+          p_trip_city: i.trip?.city ?? null,
+          p_trip_area: i.trip?.area ?? null,
+          p_trip_time: i.trip?.time ?? null,
+          p_return_trip: !!i.trip?.returnTrip,
+          p_dest_address: i.trip?.destAddress ?? null,
         }),
       ) as string;
     },
@@ -134,12 +159,29 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         radius: r.radius_m as NearbyRequest["radius"],
         approxDistance: r.approx_distance_m as number,
         approx: { lat: r.public_lat as number, lng: r.public_lng as number },
+        approxM: (r.approx_m as number) ?? 350,
+        placeName: (r.place_name as string) ?? null,
         createdAt: r.created_at as string,
         authorName: r.author_name as string,
+        onBehalf: Boolean(r.on_behalf),
+        neededOn: (r.needed_on as string) ?? null,
+        trip: toTrip(r),
       }));
     },
     async accept(id) {
       check(await sb.rpc("accept_request", { p_request: id }));
+    },
+    async confirmHelper(id) {
+      check(await sb.rpc("confirm_helper", { p_request: id }));
+    },
+    async declineHelper(id) {
+      check(await sb.rpc("decline_helper", { p_request: id }));
+    },
+    async markDelivered(id) {
+      check(await sb.rpc("mark_delivered", { p_request: id }));
+    },
+    async expandRadius(id, radius) {
+      check(await sb.rpc("expand_radius", { p_request: id, p_radius: radius }));
     },
     async release(id) {
       check(await sb.rpc("release_request", { p_request: id }));
@@ -159,9 +201,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const me = await requireUid();
       const row = check(await sb.from("requests").select(REQUEST_COLUMNS).eq("id", id).maybeSingle()) as unknown as Row | null;
       if (!row) return null;
-      const loc = check(await sb.rpc("request_location", { p_request: id })) as { lat: number; lng: number; address_note: string | null }[];
+      const loc = check(await sb.rpc("request_location", { p_request: id })) as { lat: number; lng: number; address_note: string | null; dest_address: string | null }[];
       const l = loc?.[0];
-      return { ...toMyRequest(row, me), exact: l ? { lat: l.lat, lng: l.lng } : null, addressNote: l?.address_note ?? null };
+      return { ...toMyRequest(row, me), exact: l ? { lat: l.lat, lng: l.lng } : null, addressNote: l?.address_note ?? null, destAddress: l?.dest_address ?? null };
     },
 
     async messages(requestId): Promise<ChatMessage[]> {
@@ -206,6 +248,24 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       );
     },
 
+    async getNotificationPrefs() {
+      const row = check(await sb.from("notification_prefs").select("*").maybeSingle()) as Record<string, unknown> | null;
+      if (!row) return { ...DEFAULT_PREFS };
+      const hm = (t: unknown, d: string) => (typeof t === "string" ? t.slice(0, 5) : d);
+      return {
+        sound: Boolean(row.sound), vibrate: Boolean(row.vibrate), quiet: Boolean(row.quiet),
+        quietFrom: hm(row.quiet_from, DEFAULT_PREFS.quietFrom), quietTo: hm(row.quiet_to, DEFAULT_PREFS.quietTo),
+        nearby: Boolean(row.notify_nearby), messages: Boolean(row.notify_messages),
+      };
+    },
+    async setNotificationPrefs(p) {
+      check(
+        await sb.rpc("set_notification_prefs", {
+          p_sound: p.sound, p_vibrate: p.vibrate, p_quiet: p.quiet, p_quiet_from: p.quietFrom, p_quiet_to: p.quietTo,
+          p_nearby: p.nearby, p_messages: p.messages,
+        }),
+      );
+    },
     async savePush(sub, area) {
       check(
         await sb.rpc("save_push_subscription", {

@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { HandHeart, HandHelping, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronLeft, HandHeart, House, MessageCircle } from "lucide-react";
 import { Logo } from "./Logo";
 import { useApp } from "./AppProvider";
 import { Spinner } from "./ui";
 
+/** Main menu: shown ONLY on the home screen. Every other screen has a single "back" link. */
 const TABS = [
-  { href: "/reikia", label: "Man reikia", icon: HandHelping },
-  { href: "/padeti", label: "Galiu padėti", icon: HandHeart },
-  { href: "/mano", label: "Mano", icon: UserRound },
+  { href: "/namai", label: "Pradžia", icon: House },
+  { href: "/padeti", label: "Padėti kitiems", icon: HandHeart },
+  { href: "/pokalbiai", label: "Pokalbiai", icon: MessageCircle },
 ];
 
 export function DemoBanner() {
@@ -26,7 +27,7 @@ export function DemoBanner() {
 
 export function TopBar({ children }: { children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <DemoBanner />
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 md:px-6">
         <Link href="/" aria-label="Pagalba šalia, pradžia">
@@ -38,8 +39,31 @@ export function TopBar({ children }: { children?: ReactNode }) {
   );
 }
 
-/** Signed-in app chrome: top bar with desktop nav, bottom tab bar on phones. Requires a finished profile. */
-export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+export function BackLink({ href, label = "Atgal" }: { href?: string; label?: string }) {
+  const router = useRouter();
+  const cls = "-ml-2 inline-flex min-h-12 items-center gap-1 rounded-full px-2 text-[18px] font-bold text-ink hover:bg-surface-2";
+  const inner = (
+    <>
+      <ChevronLeft size={26} strokeWidth={2.6} aria-hidden /> {label}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" onClick={() => router.back()} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
+/**
+ * Signed-in app chrome. Requires a finished profile.
+ * `home`: the title screen with "Mano" at the top and the main menu at the bottom.
+ * Otherwise: only a back link (default: back to the home screen).
+ */
+export function AppShell({ children, wide = false, home = false, back }: { children: ReactNode; wide?: boolean; home?: boolean; back?: { href?: string; label?: string } }) {
   const { ready, userId, me } = useApp();
   const path = usePathname();
   const router = useRouter();
@@ -50,57 +74,49 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
     else if (!me) router.replace("/pradzia");
   }, [ready, userId, me, router, path]);
 
-  const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/mano" && path.startsWith("/prasymas"));
+  const ok = ready && userId && me;
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Pagrindinis meniu">
-          {TABS.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={active(t.href) ? "page" : undefined}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-semibold transition ${
-                active(t.href) ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-ink"
-              }`}
-            >
-              <t.icon size={20} aria-hidden /> {t.label}
-            </Link>
-          ))}
-          <Link href="/saugumas" className="ml-2 inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-[15px] text-muted hover:text-ink">
-            <ShieldCheck size={18} aria-hidden /> Saugumas
+      {home ? (
+        <TopBar>
+          <Link href="/mano" className="inline-flex min-h-12 items-center rounded-xl border-2 border-ink px-4 text-[18px] font-bold text-ink hover:bg-surface-2">
+            Mano
           </Link>
-        </nav>
-        <Link href="/saugumas" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-muted md:hidden">
-          <ShieldCheck size={18} aria-hidden /> Saugumas
-        </Link>
-      </TopBar>
+        </TopBar>
+      ) : (
+        <header className="sticky top-0 z-30 bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <DemoBanner />
+          <div className={`mx-auto flex h-16 w-full items-center px-4 md:px-6 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
+            <BackLink href={back?.href ?? "/namai"} label={back?.label ?? "Pradžia"} />
+          </div>
+        </header>
+      )}
 
-      <main className={`mx-auto w-full flex-1 px-4 pt-5 pb-28 md:px-6 md:pb-12 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
-        {!ready || !userId || !me ? <Spinner /> : children}
+      <main className={`mx-auto flex w-full flex-1 flex-col px-4 pt-3 md:px-6 ${home ? "pb-32" : "pb-12"} ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
+        {!ok ? <Spinner /> : children}
       </main>
 
-      <nav
-        aria-label="Pagrindinis meniu"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-      >
-        <div className="mx-auto flex max-w-md">
-          {TABS.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={active(t.href) ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-2 text-[13px] font-semibold ${active(t.href) ? "text-brand" : "text-muted"}`}
-            >
-              <span className={`grid h-8 w-14 place-items-center rounded-full transition ${active(t.href) ? "bg-brand-soft" : ""}`}>
-                <t.icon size={22} aria-hidden />
-              </span>
-              {t.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      {home && (
+        <nav aria-label="Pagrindinis meniu" className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto flex max-w-xl">
+            {TABS.map((t) => {
+              const active = path === t.href;
+              return (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 pt-2 pb-2 text-[16px] font-bold ${active ? "text-brand" : "text-muted hover:text-ink"}`}
+                >
+                  <t.icon size={26} strokeWidth={2.2} aria-hidden />
+                  {t.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

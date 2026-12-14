@@ -6,12 +6,12 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Pagalba šalia",
     description: "Kaimynai padeda kaimynams.",
     lang: "lt",
-    start_url: "/padeti",
+    start_url: "/namai",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f7f5f0",
-    theme_color: "#22704f",
+    background_color: "#fbf6ee",
+    theme_color: "#1c5d63",
     categories: ["social", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Man reikia pagalbos", url: "/reikia" },
-      { name: "Galiu padėti", url: "/padeti" },
+      { name: "Padėti kitiems", url: "/padeti" },
     ],
   };
 }

@@ -8,6 +8,8 @@ export interface MapArea {
   id: string;
   at: LatLng; // fuzzed point; drawn as an approximate area only
   urgent: boolean;
+  approxM?: number; // area radius; bigger for coarse (village-level) locations
+  label?: string; // e.g. "Ona · ~1,7 km"
 }
 
 interface Props {
@@ -42,15 +44,21 @@ function circlePolygon(c: LatLng, r: number, steps = 56): [number, number][] {
   return pts;
 }
 
+function metersFrom(a: LatLng, b: LatLng) {
+  const { x, y } = offsetMeters(a, b);
+  return Math.hypot(x, y);
+}
+
 /* ---------- schematic SVG map (no tile provider needed) ---------- */
 function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, exact, showMe = true, label }: Props) {
-  const range = previewRadius ? previewRadius * 1.18 : exact ? 450 : 2100;
+  const far = Math.max(0, ...areas.map((a) => metersFrom(center, a.at) + (a.approxM ?? APPROX_AREA_M)));
+  const range = previewRadius ? previewRadius * 1.18 : exact ? 450 : far > 2000 ? Math.min(11000, far * 1.12) : 2100;
   const k = 145 / range;
   const P = (p: LatLng) => {
     const { x, y } = offsetMeters(center, p);
     return { x: 160 + x * k, y: 160 - y * k };
   };
-  const rings = previewRadius ? [] : exact ? [] : [500, 1000, 2000];
+  const rings = previewRadius ? [] : exact ? [] : range > 2200 ? [2000, 5000, 10000].filter((m) => m < range) : [500, 1000, 2000];
   return (
     <svg viewBox="0 0 320 320" className="block h-auto w-full rounded-3xl border border-line bg-surface-2" role="img" aria-label={label ?? "Schematinis žemėlapis"}>
       <defs>
@@ -94,8 +102,13 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
             onClick={() => onSelect?.(a.id)}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect?.(a.id)}
           >
-            <circle cx={p.x} cy={p.y} r={Math.max(APPROX_AREA_M * k, 13)} fill={col} fillOpacity={sel ? 0.38 : 0.2} stroke={col} strokeOpacity={sel ? 1 : 0.5} strokeWidth={sel ? 2.5 : 1.2} />
+            <circle cx={p.x} cy={p.y} r={Math.max((a.approxM ?? APPROX_AREA_M) * k, 13)} fill={col} fillOpacity={sel ? 0.38 : 0.2} stroke={col} strokeOpacity={sel ? 1 : 0.5} strokeWidth={sel ? 2.5 : 1.2} />
             <circle cx={p.x} cy={p.y} r={sel ? 6 : 4.5} fill={col} opacity="0.9" />
+            {a.label && (sel || areas.length === 1) && (
+              <text x={p.x} y={p.y - Math.max((a.approxM ?? APPROX_AREA_M) * k, 13) - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill={col} stroke="var(--surface)" strokeWidth="3" paintOrder="stroke">
+                {a.label}
+              </text>
+            )}
           </g>
         );
       })}
@@ -139,7 +152,7 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
         s.areas.map((a) => ({
           type: "Feature",
           properties: { id: a.id, urgent: a.urgent, selected: a.id === s.selected },
-          geometry: { type: "Polygon", coordinates: [circlePolygon(a.at, APPROX_AREA_M)] },
+          geometry: { type: "Polygon", coordinates: [circlePolygon(a.at, a.approxM ?? APPROX_AREA_M)] },
         })),
       ),
     );
@@ -150,7 +163,9 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
     if (s.showMe) pts.push({ type: "Feature", properties: { kind: "me" }, geometry: { type: "Point", coordinates: [s.center.lng, s.center.lat] } });
     if (s.exact) pts.push({ type: "Feature", properties: { kind: "exact" }, geometry: { type: "Point", coordinates: [s.exact.lng, s.exact.lat] } });
     (m.getSource("points") as import("maplibre-gl").GeoJSONSource).setData(fc(pts));
-    const zoom = s.previewRadius ? (s.previewRadius >= 2000 ? 12.4 : s.previewRadius >= 1000 ? 13.4 : 14.4) : s.exact ? 16 : 12.6;
+    const wide = s.areas.some((a) => (a.approxM ?? APPROX_AREA_M) > APPROX_AREA_M);
+    const pr = s.previewRadius ?? 0;
+    const zoom = pr ? (pr >= 10000 ? 10.4 : pr >= 5000 ? 11.4 : pr >= 2000 ? 12.4 : pr >= 1000 ? 13.4 : 14.4) : s.exact ? 16 : wide ? 10.6 : 12.6;
     m.easeTo({ center: [s.center.lng, s.center.lat], zoom, duration: 400 });
   };
 

@@ -9,7 +9,7 @@ import { useApp } from "@/components/AppProvider";
 import { errorText } from "@/lib/constants";
 
 function safeNext(n: string | null) {
-  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/padeti";
+  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/namai";
 }
 
 function LoginForm() {

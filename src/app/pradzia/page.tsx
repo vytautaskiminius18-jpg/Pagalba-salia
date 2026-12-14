@@ -16,7 +16,7 @@ function Onboarding() {
   const { api, ready, userId, me, refreshMe } = useApp();
   const router = useRouter();
   const nextParam = useSearchParams().get("next");
-  const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/padeti";
+  const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/namai";
 
   const [name, setName] = useState("");
   const [birth, setBirth] = useState("");
@@ -81,7 +81,7 @@ function Onboarding() {
         <Note icon={UsersRound} tone="brand">
           Papasakokite tėvams apie programėlę ir paprašykite pažiūrėti el. paštą.
         </Note>
-        <button className="btn-primary mt-6 w-full" onClick={() => router.replace("/mano")}>
+        <button className="btn-primary mt-6 w-full" onClick={() => router.replace("/namai")}>
           Gerai
         </button>
       </div>

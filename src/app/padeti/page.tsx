@@ -9,9 +9,9 @@ import { AreaMap } from "@/components/AreaMap";
 import { LocationGate } from "@/components/LocationGate";
 import { ReportBlock } from "@/components/ReportBlock";
 import { Sheet } from "@/components/Sheet";
-import { Avatar, CategoryTag, Empty, Note, PageTitle, Spinner, UrgencyTag } from "@/components/ui";
+import { Avatar, CategoryTag, Empty, Note, PageTitle, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
-import { agoLabel, distanceLabel, firstName } from "@/lib/format";
+import { agoLabel, distanceLabel, firstName, needsTransport } from "@/lib/format";
 import { locationPreviouslyAllowed, useLocation } from "@/lib/useLocation";
 import type { NearbyRequest } from "@/lib/types";
 
@@ -47,7 +47,7 @@ function HelpList() {
   // Requests matching the user's skills first, within the server's urgency/distance order.
   const sorted = useMemo(() => {
     if (!list || !me?.skills.length) return list;
-    const rank = { now: 0, today: 1, week: 2 } as const;
+    const rank = { now: 0, today: 1, planned: 2, week: 3 } as const;
     return [...list].sort((a, b) => rank[a.urgency] - rank[b.urgency] || Number(!me.skills.includes(a.category)) - Number(!me.skills.includes(b.category)));
   }, [list, me]);
 
@@ -61,7 +61,7 @@ function HelpList() {
     setBusy(true);
     try {
       await api.accept(confirm.id);
-      toast(`Ačiū! ${firstName(confirm.authorName)} gavo žinią, kad einate padėti.`);
+      toast(`Ačiū! ${firstName(confirm.authorName)} gavo jūsų pasiūlymą. Pasikalbėkite pokalbyje.`);
       router.push(`/prasymas/${confirm.id}`);
     } catch (e) {
       toast(errorText(e), "error");
@@ -75,7 +75,7 @@ function HelpList() {
   if (me?.isMinor && !me.guardianConfirmed)
     return (
       <>
-        <PageTitle>Galiu padėti</PageTitle>
+        <PageTitle>Padėti kaimynams</PageTitle>
         <div className="card text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
             <MailCheck size={28} aria-hidden />
@@ -94,7 +94,7 @@ function HelpList() {
   return (
     <>
       <div className="flex items-start justify-between gap-4">
-        <PageTitle sub="Žmonės netoliese, kuriems reikia rankos.">Kam reikia pagalbos šalia</PageTitle>
+        <PageTitle sub="Prašymai šalia jūsų">Padėti kaimynams</PageTitle>
         {at && (
           <button onClick={load} className="btn-ghost min-h-11 shrink-0 px-3" aria-label="Atnaujinti sąrašą">
             <RefreshCw size={20} aria-hidden /> <span className="hidden sm:inline">Atnaujinti</span>
@@ -117,13 +117,19 @@ function HelpList() {
           <div className="lg:sticky lg:top-24">
             <AreaMap
               center={at}
-              areas={(sorted ?? []).map((r) => ({ id: r.id, at: r.approx, urgent: r.urgency === "now" }))}
+              areas={(sorted ?? []).map((r) => ({
+                id: r.id,
+                at: r.approx,
+                urgent: r.urgency === "now",
+                approxM: r.approxM,
+                label: `${r.placeName ?? firstName(r.authorName)} · ${distanceLabel(r.approxDistance)}`,
+              }))}
               selected={selected}
               onSelect={pick}
               label="Žemėlapis su apytikslėmis prašymų vietomis"
             />
             <p className="mt-2 flex items-center gap-2 text-[14px] text-muted">
-              <EyeOff size={15} aria-hidden /> Spalvoti ratai rodo apytikslę sritį, ne tikslų adresą.
+              <EyeOff size={15} aria-hidden /> Ratai rodo apytikslę sritį (toliau – tik kaimą), ne tikslų adresą.
             </p>
           </div>
 
@@ -132,7 +138,7 @@ function HelpList() {
               <Spinner label="Ieškome šalia…" />
             ) : !sorted.length ? (
               <Empty icon={Sprout} title="Šiuo metu šalia niekam nereikia pagalbos">
-                Puiku! Užsukite vėliau arba įjunkite pranešimus skiltyje „Mano“.
+                Puiku! Užsukite vėliau arba įjunkite pranešimus: Mano → Pranešimai.
               </Empty>
             ) : (
               <ul className="grid gap-3">
@@ -147,17 +153,30 @@ function HelpList() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap gap-2">
-                          <UrgencyTag u={r.urgency} />
+                          <UrgencyTag u={r.urgency} date={r.neededOn} />
                           <CategoryTag c={r.category} />
+                          {needsTransport(r.category, r.approxDistance) && <TransportTag />}
                         </div>
                         <ReportBlock userName={firstName(r.authorName)} requestId={r.id} />
                       </div>
-                      <p className="mt-3 text-[17px] leading-relaxed">{r.body}</p>
+                      <p className="mt-3 text-[20px] leading-snug font-bold">{r.body}</p>
+                      {r.trip && (
+                        <p className="mt-2 text-[17px]">
+                          Į <b>{r.trip.city}</b>
+                          {r.trip.area && ` · ${r.trip.area}`}
+                          {r.trip.time && ` · būti iki ${r.trip.time}`}
+                          {r.trip.returnTrip && " · ir atgal"}
+                        </p>
+                      )}
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar name={r.authorName} size={36} />
                           <div className="text-[14px] leading-tight">
-                            <div className="font-semibold">{firstName(r.authorName)}</div>
+                            <div className="text-[16px] font-semibold">
+                              {firstName(r.authorName)}
+                              {r.placeName && ` · ${r.placeName}`}
+                              {r.onBehalf && <span className="font-normal text-muted"> (už kitą žmogų)</span>}
+                            </div>
                             <div className="flex items-center gap-2 text-muted">
                               <span className="inline-flex items-center gap-1">
                                 <MapPin size={13} aria-hidden />
@@ -193,6 +212,9 @@ function HelpList() {
         {confirm && (
           <>
             <p className="rounded-2xl bg-surface-2 p-4 text-[17px]">{confirm.body}</p>
+            <p className="mt-4 rounded-2xl border-2 border-wait-line bg-wait p-4 text-[17px]">
+              {firstName(confirm.authorName)} gaus jūsų pasiūlymą. Kol kalbatės, kiti šio prašymo nemato. Adresą pamatysite, kai {firstName(confirm.authorName)} jus patvirtins.
+            </p>
             <h3 className="mt-5 mb-2 font-semibold">Prieš eidami:</h3>
             <ul className="grid gap-2.5">
               {me?.isMinor ? (
@@ -205,12 +227,12 @@ function HelpList() {
                 <>
                   <Tip icon={DoorOpen}>Susitikite prie durų ar viešoje vietoje.</Tip>
                   <Tip icon={Receipt}>Už pirkinius atsiskaitoma pagal čekį. Pasilikite jį.</Tip>
-                  <Tip icon={EyeOff}>Adresą matysite tik jūs ir tik kol padedate.</Tip>
+                  <Tip icon={EyeOff}>Adresą matysite tik jūs ir tik kol padedate. Niekam jo neperduokite.</Tip>
                 </>
               )}
             </ul>
             <button className="btn-primary mt-6 w-full" onClick={accept} disabled={busy}>
-              <HandHeart size={20} aria-hidden /> {busy ? "Palaukite…" : "Taip, padedu"}
+              <HandHeart size={20} aria-hidden /> {busy ? "Palaukite…" : "Pasiūlyti pagalbą"}
             </button>
             <button className="btn-ghost mt-2 w-full" onClick={() => setConfirm(null)}>
               Ne dabar
@@ -235,7 +257,7 @@ function Tip({ icon: Icon, children }: { icon: typeof DoorOpen; children: React.
 
 export default function HelpPage() {
   return (
-    <AppShell wide>
+    <AppShell wide back={{ href: "/namai", label: "Pradžia" }}>
       <HelpList />
     </AppShell>
   );

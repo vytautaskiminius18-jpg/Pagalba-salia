@@ -1,7 +1,16 @@
-export type Category = "shop" | "car" | "fix" | "carry" | "other";
-export type Urgency = "now" | "today" | "week";
-export type Status = "open" | "accepted" | "done" | "cancelled";
-export type Radius = 500 | 1000 | 2000;
+export type Category = "shop" | "pharmacy" | "ride" | "car" | "fix" | "carry" | "other";
+/** "planned" = a specific date (neededOn); published automatically a few days before. */
+export type Urgency = "now" | "today" | "week" | "planned";
+/** open -> offered (helper offered, no address) -> accepted (author confirmed) -> delivered -> done */
+export type Status = "open" | "offered" | "accepted" | "delivered" | "done" | "cancelled";
+export type Radius = 500 | 1000 | 2000 | 5000 | 10000;
+
+export interface Trip {
+  city: string;
+  area: string | null;
+  time: string | null; // "HH:MM"
+  returnTrip: boolean;
+}
 
 export interface LatLng {
   lat: number;
@@ -38,6 +47,10 @@ export interface NewRequestInput {
   radius: Radius;
   location: LatLng;
   addressNote?: string;
+  onBehalf?: boolean;
+  neededOn?: string | null; // YYYY-MM-DD, with urgency "planned"
+  publishLeadDays?: number; // 0-7
+  trip?: (Trip & { destAddress?: string | null }) | null; // category "ride"
 }
 
 /** An open request as seen by a potential helper: approximate location only. */
@@ -49,8 +62,13 @@ export interface NearbyRequest {
   radius: Radius;
   approxDistance: number;
   approx: LatLng; // fuzzed point, drawn as an area, never as an exact pin
+  approxM: number; // radius of the approximate area to draw (bigger when the search is wide)
+  placeName: string | null; // settlement name when only the village is shown
   createdAt: string;
   authorName: string;
+  onBehalf: boolean;
+  neededOn: string | null;
+  trip: Trip | null;
 }
 
 /** A request the current user participates in (author or helper). */
@@ -63,18 +81,39 @@ export interface MyRequest {
   radius: Radius;
   status: Status;
   createdAt: string;
+  offeredAt: string | null;
   acceptedAt: string | null;
+  checkAskedAt: string | null;
+  deliveredAt: string | null;
   doneAt: string | null;
   thanksNote: string | null;
   authorId: string;
   authorName: string;
   helperId: string | null;
   helperName: string | null;
+  helperHelpedCount: number | null;
+  onBehalf: boolean;
+  neededOn: string | null;
+  publishAt: string;
+  published: boolean;
+  placeName: string | null;
+  trip: Trip | null;
 }
 
 export interface RequestDetail extends MyRequest {
-  exact: LatLng | null; // only for the author and the current helper
+  exact: LatLng | null; // only for the author and the CONFIRMED helper
   addressNote: string | null;
+  destAddress: string | null;
+}
+
+export interface NotificationPrefs {
+  sound: boolean;
+  vibrate: boolean;
+  quiet: boolean;
+  quietFrom: string; // "HH:MM"
+  quietTo: string;
+  nearby: boolean;
+  messages: boolean;
 }
 
 export interface ChatMessage {
@@ -107,7 +146,12 @@ export interface Api {
 
   createRequest(input: NewRequestInput): Promise<string>;
   nearby(at: LatLng): Promise<NearbyRequest[]>;
+  /** Offer help: the request is hidden from others; the author must confirm before the address is shown. */
   accept(id: string): Promise<void>;
+  confirmHelper(id: string): Promise<void>;
+  declineHelper(id: string): Promise<void>;
+  markDelivered(id: string): Promise<void>;
+  expandRadius(id: string, radius: Radius): Promise<void>;
   release(id: string): Promise<void>;
   complete(id: string, thanks?: string): Promise<void>;
   cancel(id: string): Promise<void>;
@@ -122,6 +166,8 @@ export interface Api {
   block(userId: string): Promise<void>;
   report(input: ReportInput): Promise<void>;
 
+  getNotificationPrefs(): Promise<NotificationPrefs>;
+  setNotificationPrefs(p: NotificationPrefs): Promise<void>;
   savePush(sub: PushSubscriptionJSON, area: LatLng | null): Promise<void>;
   deletePush(endpoint: string): Promise<void>;
   exportData(): Promise<unknown>;

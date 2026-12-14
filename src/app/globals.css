@@ -2,34 +2,45 @@
 
 /* Design tokens: warm, calm, high-contrast. Light by default, dark follows the system. */
 :root {
-  --bg: #f7f5f0;
+  /* Warm, calm, trustworthy: cream ground, deep teal brand, leaf green for "yes", terracotta for urgent. */
+  --bg: #fbf6ee;
   --surface: #ffffff;
-  --surface-2: #f0ede5;
-  --ink: #1b2620;
-  --muted: #5c6a62;
-  --line: #e2ddd1;
-  --brand: #22704f;
-  --brand-strong: #185a3e;
-  --brand-soft: #e2f0e8;
+  --surface-2: #f3ece0;
+  --ink: #2b2622;
+  --muted: #62594f;
+  --line: #e3d9c8;
+  --brand: #1c5d63;
+  --brand-strong: #13464b;
+  --brand-soft: #e2efec;
   --on-brand: #ffffff;
-  --urgent: #b54a14;
-  --urgent-soft: #fbeadf;
+  --ok: #3b7a3a;
+  --ok-strong: #2f6330;
+  --ok-soft: #e6f0e1;
+  --wait: #fff4d6;
+  --wait-line: #e5c46a;
+  --urgent: #a8400f;
+  --urgent-soft: #fde7da;
   --danger: #b42318;
   --focus: #1d5fd1;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121714;
-    --surface: #1b221e;
-    --surface-2: #232c27;
-    --ink: #edf2ee;
-    --muted: #a3b0a8;
-    --line: #2f3a34;
-    --brand: #56c08f;
-    --brand-strong: #7dd3aa;
-    --brand-soft: #1d3329;
-    --on-brand: #08170f;
+    --bg: #1b1714;
+    --surface: #25201c;
+    --surface-2: #2f2924;
+    --ink: #f3ece2;
+    --muted: #c4b8a8;
+    --line: #3d352e;
+    --brand: #6cc3bf;
+    --brand-strong: #93d6d2;
+    --brand-soft: #1f3534;
+    --on-brand: #0c1d1e;
+    --ok: #8fca7f;
+    --ok-strong: #a9d99c;
+    --ok-soft: #22321f;
+    --wait: #3a3120;
+    --wait-line: #8a7336;
     --urgent: #f39a62;
     --urgent-soft: #3a2519;
     --danger: #f97066;
@@ -49,6 +60,11 @@
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-on-brand: var(--on-brand);
+  --color-ok: var(--ok);
+  --color-ok-strong: var(--ok-strong);
+  --color-ok-soft: var(--ok-soft);
+  --color-wait: var(--wait);
+  --color-wait-line: var(--wait-line);
   --color-urgent: var(--urgent);
   --color-urgent-soft: var(--urgent-soft);
   --color-danger: var(--danger);
@@ -63,7 +79,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.5;
   text-rendering: optimizeLegibility;
 }
@@ -80,7 +96,9 @@ body {
   @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-[17px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary { @apply btn bg-brand text-on-brand shadow-sm hover:bg-brand-strong; }
-@utility btn-secondary { @apply btn border-[1.5px] border-brand bg-transparent text-brand hover:bg-brand-soft; }
+@utility btn-ok { @apply btn bg-ok text-on-brand shadow-sm hover:bg-ok-strong; }
+@utility btn-big { @apply min-h-16 rounded-2xl text-[21px] font-bold; }
+@utility btn-secondary { @apply btn border-2 border-ink bg-surface text-ink hover:bg-surface-2; }
 @utility btn-ghost { @apply btn bg-transparent text-muted hover:bg-surface-2 hover:text-ink; }
 @utility btn-danger { @apply btn border-[1.5px] border-danger bg-transparent text-danger hover:bg-urgent-soft; }
 @utility card { @apply rounded-3xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }

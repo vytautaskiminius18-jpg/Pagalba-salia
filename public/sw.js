@@ -1,5 +1,5 @@
 /* Pagalba šalia service worker: offline shell + web push. Never caches API or personal data. */
-const CACHE = "ps-shell-v1";
+const CACHE = "ps-shell-v2";
 const SHELL = ["/offline", "/icons/icon-192.png", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -43,13 +43,22 @@ self.addEventListener("push", (e) => {
   } catch {
     data = { body: e.data && e.data.text() };
   }
+  // Sound and vibration follow the user's settings (Mano > Pranešimai), sent by the server in the payload.
+  // Urgent news and news about the user's own request stay on screen until tapped.
+  const sound = data.sound !== false;
+  const vibrate = data.vibrate !== false;
+  const urgent = data.urgent === true;
   e.waitUntil(
     self.registration.showNotification(data.title || "Pagalba šalia", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",
       tag: data.tag,
-      data: { url: data.url || "/padeti" },
+      renotify: !!data.tag && sound, // a new message in the same chat rings again
+      silent: !sound,
+      vibrate: vibrate ? (urgent ? [300, 120, 300, 120, 300] : [180, 90, 180]) : [],
+      requireInteraction: urgent || data.own === true,
+      data: { url: data.url || "/namai" },
       lang: "lt",
     }),
   );
@@ -57,7 +66,7 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/padeti";
+  const url = (e.notification.data && e.notification.data.url) || "/namai";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) if ("focus" in c) return c.navigate(url).then((w) => (w || c).focus());

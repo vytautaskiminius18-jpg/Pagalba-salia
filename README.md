@@ -30,6 +30,11 @@ atsiranda keli pavyzdiniai kaimynų prašymai.
 5. **Authentication → URL Configuration → Site URL**: jūsų svetainės adresas (vėliau iš Vercel).
 6. **Project Settings → API**: nukopijuokite `Project URL` ir `anon public` raktą.
 
+7. **Database → Extensions**: `pg_cron` būtinas: kas 5 min. veikia `tick_requests()` (nepatvirtinti pasiūlymai
+   atšaukiami po 1–3 val., suplanuoti prašymai paskelbiami, „Ar padėjėjas atėjo?“, automatinis uždarymas po 24 val.).
+8. (Nebūtina, bet rekomenduojama kaimui) užpildykite lentelę `settlements` gyvenviečių centrais (pvz., iš OpenStreetMap
+   `place=village|town|city|hamlet`): kai paieška platesnė nei 2 km, kiti mato tik kaimo pavadinimą ir centrą.
+
 ### 2. Raktai
 
 Nukopijuokite `.env.example` į `.env.local` ir užpildykite:
@@ -70,9 +75,9 @@ Tada **Database → Webhooks → Create a new hook** (tris kartus arba vieną su
 ## Testai
 
 ```bash
-npm test             # 15 sąsajos ir taisyklių testų (be interneto, demo režimu)
+npm test             # 20 sąsajos ir taisyklių testų (be interneto, demo režimu)
 npm run lint         # TypeScript patikra
-TEST_DB_URL=postgres://... npm run test:sql   # 72 duomenų bazės saugumo testai
+TEST_DB_URL=postgres://... npm run test:sql   # 107 duomenų bazės saugumo testų
 ```
 
 `test:sql` leiskite **tik bandomojoje** duomenų bazėje (pvz. atskirame Supabase projekte), kurioje jau
@@ -80,8 +85,11 @@ TEST_DB_URL=postgres://... npm run test:sql   # 72 duomenų bazės saugumo testa
 
 ## Kaip sutvarkyta
 
-- `src/app/*`: puslapiai (`/` pradžia, `/prisijungti`, `/pradzia`, `/reikia`, `/padeti`,
-  `/prasymas/[id]`, `/mano`, `/globejas`, `/saugumas`, `/privatumas`, `/salygos`).
+- `src/app/*`: puslapiai (`/` pristatymas, `/prisijungti`, `/pradzia` registracija, `/namai` pradžios ekranas su meniu,
+  `/reikia` prašymo kūrimas, `/padeti`, `/prasymas/[id]`, `/pokalbiai`, `/mano`, `/mano/pranesimai`, `/apie`,
+  `/globejas`, `/saugumas`, `/privatumas`, `/salygos`).
+- Pagalbos eiga: padėjėjas pasisiūlo → autorius pasikalba ir patvirtina → tik tada padėjėjas mato adresą →
+  „Pagalba suteikta“ → autorius patvirtina „Pagalbą gavau“. Plačiau: `supabase/SCHEMA_CHANGES.md` (3 versija).
 - `src/lib/api/supabase.ts`: tikras serveris; `src/lib/api/demo.ts`: demonstracinė versija naršyklėje.
 - `supabase/schema.sql`: duomenų bazė ir **visos saugumo taisyklės** (adreso slėpimas, nepilnamečiai,
   blokavimas, užklausų ribojimas, BDAR). Pakeitimai aprašyti `supabase/SCHEMA_CHANGES.md`.
