@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { tr } from "@/lib/i18n";
 
 type Flower = [x: number, y: number, size: number, color: string];
 const RED = "#e23d2e", YELLOW = "#ffd23f", PINK = "#f06fa4", VIOLET = "#8d5cc4", WHITE = "#ffffff", ORANGE = "#f58a1f";
@@ -22,16 +21,12 @@ function Bloom({ f: [x, y, r, color] }: { f: Flower }) {
   );
 }
 
-/**
- * Sunny hills with flowers and a waterfall. As a banner it is a labelled picture; with `backdrop` it fills
- * its parent, faded and decorative, behind the chat messages. The water moves unless motion is reduced.
- */
-export function MeadowScene({ backdrop = false, className = "" }: { backdrop?: boolean; className?: string }) {
+/** Sunny hills with flowers and a waterfall: decorative, shown faded behind content. The water moves unless motion is reduced. */
+export function MeadowScene({ className = "" }: { className?: string }) {
   const id = useId().replace(/[^\w-]/g, "");
   const u = (n: string) => `url(#${id}${n})`;
-  const a11y = backdrop ? { "aria-hidden": true } : { role: "img", "aria-label": tr("Saulėtos kalvos su gėlėmis ir kriokliu") };
   return (
-    <svg viewBox="0 0 354 210" preserveAspectRatio={backdrop ? "xMidYMax slice" : "xMidYMid slice"} className={`block ${className}`} {...a11y}>
+    <svg viewBox="0 0 354 210" preserveAspectRatio="xMidYMax slice" className={`block ${className}`} aria-hidden>
       <defs>
         <linearGradient id={id + "s"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5cb8ea" /><stop offset=".7" stopColor="#c9ecf7" /><stop offset="1" stopColor="#fdf0cf" /></linearGradient>
         <radialGradient id={id + "g"}><stop offset="0" stopColor="#fff3b0" /><stop offset=".35" stopColor="#ffe27a" stopOpacity=".6" /><stop offset="1" stopColor="#ffe27a" stopOpacity="0" /></radialGradient>
@@ -45,7 +40,7 @@ export function MeadowScene({ backdrop = false, className = "" }: { backdrop?: b
         <clipPath id={id + "f"}><path d="M177 66h30l6 78h-42z" /></clipPath>
       </defs>
       <rect width="354" height="210" fill={u("s")} />
-      <circle cx="66" cy="40" r="56" fill={u("g")} />
+      <circle cx="66" cy="40" r="39" fill={u("g")} />
       <circle cx="66" cy="40" r="17" fill="#ffd84d" />
       <g fill="#fff" opacity=".92">
         <path d="M112 38a9 9 0 0 1 16-6 12 12 0 0 1 22 4 8 8 0 0 1 3 15h-39a7 7 0 0 1-2-13z" />
@@ -85,5 +80,14 @@ export function MeadowScene({ backdrop = false, className = "" }: { backdrop?: b
       {/* butterfly */}
       <g transform="translate(118 118) rotate(-14)"><path d="M0 0c-3-9-13-8-10-1 1 3 5 3 10 1zM0 0c3-9 13-8 10-1-1 3-5 3-10 1zM0 0c-6 0-9 6-4 7 3 0 4-3 4-7zM0 0c6 0 9 6 4 7-3 0-4-3-4-7z" fill="#f58a1f" stroke="#7a3d0a" strokeWidth=".5" /><path d="M0-3v9" stroke="#3b2414" strokeWidth="1.3" strokeLinecap="round" /></g>
     </svg>
+  );
+}
+
+/** The scene behind a whole page: hills at the bottom of the screen, the same sky continuing up to the header. */
+export function MeadowPage() {
+  return (
+    <div className="pointer-events-none fixed inset-0 -z-10 flex flex-col justify-end overflow-hidden bg-[#5cb8ea] opacity-60" aria-hidden>
+      <MeadowScene className="h-[max(320px,59.4vw)] w-full shrink-0" />
+    </div>
   );
 }

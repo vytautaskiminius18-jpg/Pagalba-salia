@@ -572,6 +572,5 @@ const dict: Record<string, string> = {
   "Automatinis vertimas": "Traducción automática",
   "Verčiame…": "Traduciendo…",
   "Nepavyko išversti. Bandykite vėliau.": "No se ha podido traducir. Inténtalo más tarde.",
-  "Saulėtos kalvos su gėlėmis ir kriokliu": "Colinas soleadas con flores y una cascada",
 };
 export default dict;

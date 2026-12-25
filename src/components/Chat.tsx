@@ -48,7 +48,7 @@ export function Chat({ requestId, messages, canWrite, freeText, otherName, other
       </div>
       <div className="relative">
       <div className="absolute inset-0 overflow-hidden" aria-hidden>
-        <MeadowScene backdrop className="h-full w-full opacity-60" />
+        <MeadowScene className="h-full w-full opacity-60" />
       </div>
       <div className="relative max-h-[380px] min-h-64 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
         {!messages.length && <p className="mx-auto w-fit rounded-2xl bg-surface px-4 py-3 text-center text-ink shadow-sm">{tr("Žinučių dar nėra. Parašykite, kada ateisite.")}</p>}
