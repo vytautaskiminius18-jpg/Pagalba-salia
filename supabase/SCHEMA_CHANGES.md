@@ -117,3 +117,22 @@ Postgres 16 + PostGIS 3).
 Tik **bandomojoje** duomenų bazėje (ne produkcijoje), kurioje jau įvykdytas `schema.sql`:
 `psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_test.sql`. Testai patys susikuria
 naudotojus. Pabaigoje turi būti parašyta „ALL TESTS PASSED“.
+
+## 2026-12-25: explicit table grants
+
+New Supabase projects do not give `authenticated` / `service_role` table privileges on tables
+created from the SQL editor. Without them `getMe()` could not read the user's own profile and
+onboarding looped back to `/pradzia`. `schema.sql` now grants `select` to `authenticated` and
+everything to `service_role` before the existing revokes. For a project that already ran the old
+schema, run:
+
+```sql
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+revoke all on all tables in schema public from anon;
+revoke insert, update, delete, truncate on all tables in schema public from authenticated;
+revoke all on table guardian_tokens, rate_limits from authenticated;
+grant insert on table messages to authenticated;
+```

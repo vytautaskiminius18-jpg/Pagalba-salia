@@ -905,6 +905,12 @@ end $$;
 -- Supabase grants table and function privileges to anon/authenticated by default. Lock down
 -- explicitly (rev. 1 revoked only from public/anon, so every new helper would have stayed
 -- callable by authenticated through Supabase's default grant).
+-- Newer Supabase projects no longer apply those defaults to tables created from SQL, so grant the
+-- baseline explicitly first (RLS still decides which rows anyone sees), then lock down as before.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
 revoke all on all tables in schema public from anon;
 revoke insert, update, delete, truncate on all tables in schema public from authenticated;
 revoke all on table guardian_tokens, rate_limits from authenticated;
