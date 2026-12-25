@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LatLng } from "@/lib/types";
 import { APPROX_AREA_M } from "@/lib/constants";
 
@@ -25,8 +25,22 @@ interface Props {
 
 const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
 
+// Set once a map style failed to load in this tab, so other maps skip straight to the schematic view.
+let styleFailed = false;
+
 export function AreaMap(props: Props) {
-  return STYLE_URL ? <LibreMap {...props} styleUrl={STYLE_URL} /> : <SchematicMap {...props} />;
+  const [failed, setFailed] = useState(styleFailed);
+  if (!STYLE_URL || failed) return <SchematicMap {...props} />;
+  return (
+    <LibreMap
+      {...props}
+      styleUrl={STYLE_URL}
+      onFail={() => {
+        styleFailed = true;
+        setFailed(true);
+      }}
+    />
+  );
 }
 
 /* ---------- metric helpers ---------- */
@@ -135,12 +149,12 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
 }
 
 /* ---------- real map via MapLibre GL ---------- */
-function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact, showMe = true, label, styleUrl }: Props & { styleUrl: string }) {
+function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact, showMe = true, label, styleUrl, onFail }: Props & { styleUrl: string; onFail: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<import("maplibre-gl").Map | null>(null);
   const loaded = useRef(false);
-  const latest = useRef({ center, areas, selected, previewRadius, exact, showMe, onSelect });
-  latest.current = { center, areas, selected, previewRadius, exact, showMe, onSelect };
+  const latest = useRef({ center, areas, selected, previewRadius, exact, showMe, onSelect, onFail });
+  latest.current = { center, areas, selected, previewRadius, exact, showMe, onSelect, onFail };
 
   const sync = () => {
     const m = map.current;
@@ -174,9 +188,27 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
     (async () => {
       const maplibre = (await import("maplibre-gl")).default;
       if (cancelled || !el.current) return;
-      const m = new maplibre.Map({ container: el.current, style: styleUrl, center: [center.lng, center.lat], zoom: 13, attributionControl: { compact: true } });
+      let m: import("maplibre-gl").Map;
+      try {
+        m = new maplibre.Map({ container: el.current, style: styleUrl, center: [center.lng, center.lat], zoom: 13, attributionControl: { compact: true } });
+      } catch (e) {
+        console.warn("Map could not start", e);
+        latest.current.onFail?.();
+        return;
+      }
       map.current = m;
       m.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+      // A style that never loads (wrong key, blocked request, no WebGL) must not leave an empty box:
+      // fall back to the schematic map on an error before "load" or after a timeout.
+      const giveUp = () => {
+        if (!loaded.current && !cancelled) latest.current.onFail?.();
+      };
+      const timer = setTimeout(giveUp, 10000);
+      m.on("error", (e) => {
+        console.warn("Map error", e?.error?.message ?? e);
+        giveUp();
+      });
+      m.once("load", () => clearTimeout(timer));
       m.on("load", () => {
         const css = getComputedStyle(document.documentElement);
         const brand = css.getPropertyValue("--brand").trim() || "#22704f";
