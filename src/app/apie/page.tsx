@@ -1,26 +1,55 @@
 "use client";
 
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { Check, Copy, Heart, Landmark } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { GIFT_AMOUNTS, GIFT_MONTHLY_MAX } from "@/lib/constants";
 
 /**
  * About the app + a quiet, voluntary one-off gift. Never a subscription, never asked for elsewhere
  * (not after help, not in notifications). The payment page is external (NEXT_PUBLIC_GIFT_URL, e.g. a
- * Paysera or Stripe payment link of the operator's legal entity); without it the button stays disabled.
+ * Paysera, PayPal.me or Stripe payment link; "{amount}" in it is replaced with the chosen sum).
+ * A plain bank transfer can be offered too: NEXT_PUBLIC_GIFT_NAME (recipient) and NEXT_PUBLIC_GIFT_IBAN.
+ * The owner sets these in Vercel; account numbers never live in the code.
  */
 const GIFT_URL = process.env.NEXT_PUBLIC_GIFT_URL ?? "";
+const GIFT_NAME = process.env.NEXT_PUBLIC_GIFT_NAME ?? "";
+const GIFT_IBAN = process.env.NEXT_PUBLIC_GIFT_IBAN ?? "";
+const GIFT_PURPOSE = "Parama programėlei Pagalba šalia";
+
+function CopyRow({ label, value }: { label: string; value: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-line py-3 first:border-t-0">
+      <div className="min-w-0">
+        <p className="text-[14px] text-muted">{label}</p>
+        <p className="text-[18px] font-bold break-words">{value}</p>
+      </div>
+      <button
+        type="button"
+        className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 hover:bg-line"
+        aria-label={`Kopijuoti: ${label}`}
+        onClick={() => navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
+      >
+        {done ? <Check size={20} aria-hidden /> : <Copy size={20} aria-hidden />}
+      </button>
+    </div>
+  );
+}
 
 function About() {
   const [amount, setAmount] = useState(3);
   const href = GIFT_URL ? GIFT_URL.replace("{amount}", String(amount)) : "";
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <h1 className="text-[30px] font-bold">Apie programėlę</h1>
+      <div>
+        <h1 className="text-[30px] leading-[1.1] font-black tracking-tight text-poster-navy">Prisidėkite prie programėlės</h1>
+        <p className="mt-1 text-[17px] font-bold text-poster-red">Parama programėlės kūrėjui</p>
+      </div>
       <p className="text-[19px] leading-relaxed">„Pagalba šalia“ yra nemokama ir tokia liks. Iš pagalbos čia niekas neuždirba.</p>
       <p className="text-[19px] leading-relaxed text-muted">
-        Serveriai ir žemėlapiai kainuoja kelias dešimtis eurų per mėnesį. Jei norite padėkoti, galite padovanoti – net ir 1 eurą.
+        Serveriai, žemėlapiai ir laiškai kainuoja, o programėlę norisi nuolat tobulinti. Jei norite prisidėti prie jos išlaikymo ir
+        tobulinimo, galite paremti – net ir 1 euru.
       </p>
 
       <fieldset className="mt-2">
@@ -40,21 +69,32 @@ function About() {
         </div>
       </fieldset>
       <p className="text-[16px] text-muted">
-        Tai vienkartinė dovana, ne prenumerata. Daugiausia {GIFT_MONTHLY_MAX} € per mėnesį. Dovanoti nebūtina – programėle naudositės lygiai taip pat.
+        Tai vienkartinė parama, ne prenumerata. Daugiausia {GIFT_MONTHLY_MAX} € per mėnesį. Remti nebūtina – programėle naudositės lygiai taip pat.
       </p>
 
       <div className="mt-auto pt-6">
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary btn-big w-full">
-            <Heart size={22} aria-hidden /> Padovanoti {amount} €
+            <Heart size={22} aria-hidden /> Paremti {amount} €
           </a>
-        ) : (
+        ) : !GIFT_IBAN ? (
           <>
             <button type="button" disabled className="btn-primary btn-big w-full">
-              <Heart size={22} aria-hidden /> Padovanoti {amount} €
+              <Heart size={22} aria-hidden /> Paremti {amount} €
             </button>
-            <p className="mt-2 text-center text-[15px] text-muted">Dovanoti bus galima netrukus.</p>
+            <p className="mt-2 text-center text-[15px] text-muted">Paremti bus galima netrukus.</p>
           </>
+        ) : null}
+        {GIFT_IBAN && (
+          <section className={`card ${href ? "mt-4" : ""}`} aria-labelledby="bank">
+            <h2 id="bank" className="mb-1 flex items-center gap-2 text-[20px] font-bold">
+              <Landmark size={22} aria-hidden /> Bankiniu pavedimu
+            </h2>
+            {GIFT_NAME && <CopyRow label="Gavėjas" value={GIFT_NAME} />}
+            <CopyRow label="Sąskaitos numeris" value={GIFT_IBAN} />
+            <CopyRow label="Suma" value={`${amount} €`} />
+            <CopyRow label="Paskirtis" value={GIFT_PURPOSE} />
+          </section>
         )}
       </div>
     </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Download, HandHeart, LogOut, MailCheck, Save, Smartphone, Trash2 } from "lucide-react";
+import { ChevronRight, Download, HandHeart, Heart, LogOut, MailCheck, Save, Smartphone, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { SkillPicker } from "@/components/SkillPicker";
@@ -165,6 +165,18 @@ function Mine() {
         </button>
       )}
 
+      {/* Voluntary support for the app's upkeep: shown calmly here, never pushed elsewhere */}
+      <Link href="/apie" className="card flex items-center gap-4 hover:bg-surface-2">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-poster-yellow text-[#d93a2b]">
+          <Heart size={28} fill="currentColor" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[19px] font-bold">Parama programėlės kūrėjui</span>
+          <span className="block text-[16px] text-muted">Prisidėkite prie išlaikymo ir tobulinimo</span>
+        </span>
+        <ChevronRight className="shrink-0 text-muted" aria-hidden />
+      </Link>
+
       {/* Data & account */}
       <section className="card space-y-2.5">
         <h2 className="mb-2 text-[22px] font-bold">Jūsų duomenys</h2>
@@ -187,7 +199,7 @@ function Mine() {
       <div className="pt-4 text-center text-[16px] text-muted">
         <p>„Pagalba šalia“ nemokama ir be reklamų.</p>
         <Link href="/apie" className="inline-flex min-h-11 items-center underline">
-          Apie programėlę ir dovanas
+          Apie programėlę ir paramą
         </Link>
       </div>
 
