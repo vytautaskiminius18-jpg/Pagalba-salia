@@ -9,10 +9,12 @@ import { loadLang } from "@/lib/i18n";
 afterEach(() => loadLang("lt", true));
 
 describe("legal pages", () => {
-  it.each([["privacy", PrivacyContent], ["terms", TermsContent]] as const)("%s names the operator and says the contact is missing while it is", async (_n, Page) => {
+  it.each([["privacy", PrivacyContent], ["terms", TermsContent]] as const)("%s names the operator and a contact address, with no unfilled fields", async (_n, Page) => {
     renderWith(await demoApi(), <Page />);
     expect((await screen.findAllByText(/Vytautas Kiminius/)).length).toBeGreaterThan(0);
-    expect(screen.getByRole("note")).toHaveTextContent("kontaktinis el. paštas");
+    expect(screen.getAllByRole("link", { name: /^[^\s@]+@gmail\.com$/ })[0]).toHaveAttribute("href", expect.stringMatching(/^mailto:[^\s@]+@gmail\.com$/));
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\[[^\]]+\]/);
   });
 
   it("other languages get the English text", async () => {
