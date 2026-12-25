@@ -1,16 +1,18 @@
--- Avatarai: paleisti VIENĄ kartą veikiančioje Supabase duomenų bazėje (SQL Editor > New query > Run).
--- Nieko netrina ir nekeičia esamų duomenų; paleisti pakartotinai saugu. Naujai bazei nereikia: viskas jau yra schema.sql.
+-- Avatarai: paleisti veikiančioje Supabase duomenų bazėje (SQL Editor > New query > Run).
+-- Jei jau leidote ankstesnę šio failo versiją, paleiskite dar kartą. Nieko netrina ir nekeičia esamų duomenų; paleisti pakartotinai saugu. Naujai bazei nereikia: viskas jau yra schema.sql.
 begin;
 
 -- Drawn avatar (rev. 4). The code is only digits (parts of a drawing, see src/lib/avatar.ts): no text,
 -- links or photos. Other people get it only through request_avatars(), and only while visible is true.
 create table if not exists avatars (
   user_id uuid primary key references profiles(id) on delete cascade,
-  code text not null check (code ~ '^a1(\.[0-9]){6}$'),
+  code text not null check (code ~ '^a[0-9](\.[0-9]){6,12}$'),
   visible boolean not null default true,
   updated_at timestamptz not null default now()
 );
 
+alter table avatars drop constraint if exists avatars_code_check;
+alter table avatars add constraint avatars_code_check check (code ~ '^a[0-9](\.[0-9]){6,12}$');
 alter table avatars enable row level security;
 drop policy if exists avatars_own on avatars;
 create policy avatars_own on avatars for select to authenticated using (user_id = auth.uid());
@@ -25,7 +27,7 @@ begin
     delete from avatars where user_id = auth.uid();
     return;
   end if;
-  if p_code !~ '^a1(\.[0-9]){6}$' then raise exception 'bad_avatar'; end if;
+  if p_code !~ '^a[0-9](\.[0-9]){6,12}$' then raise exception 'bad_avatar'; end if;
   insert into avatars(user_id, code, visible) values (auth.uid(), p_code, coalesce(p_visible, true))
   on conflict (user_id) do update set code = excluded.code, visible = excluded.visible, updated_at = now();
 end $$;

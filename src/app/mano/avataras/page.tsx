@@ -2,24 +2,27 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Dices, Save, Trash2 } from "lucide-react";
+import { Camera, Dices, Save, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
+import { SelfieSheet } from "@/components/SelfieSheet";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Switch } from "@/components/Switch";
 import { Avatar, Spinner } from "@/components/ui";
-import { AVATAR_PARTS, BACKGROUND, CLOTHES, DEFAULT_AVATAR, HAIR_COLOR, SKIN, decodeAvatar, encodeAvatar, randomAvatar } from "@/lib/avatar";
+import { AVATAR_PARTS, BACKGROUND, CLOTHES, DEFAULT_AVATAR, EYES, HAIRS, SKINS, avatarFromPhoto, decodeAvatar, encodeAvatar, randomAvatar } from "@/lib/avatar";
 import { errorText } from "@/lib/constants";
 import { firstName } from "@/lib/format";
 import { tr } from "@/lib/i18n";
 
-const SWATCHES: Record<string, string[]> = { skin: SKIN, hairColor: HAIR_COLOR, clothes: CLOTHES, background: BACKGROUND };
+const SWATCHES: Record<string, string[]> = { skin: SKINS.map((s) => s[1]), hairColor: HAIRS.map((h) => h[1]), eyes: EYES, outfitColor: CLOTHES, background: BACKGROUND };
 
 function Editor() {
   const { api, me, refreshMe, toast } = useApp();
   const router = useRouter();
   const [parts, setParts] = useState<number[]>(() => decodeAvatar(me?.avatar) ?? DEFAULT_AVATAR);
   const [visible, setVisible] = useState(me?.avatarVisible ?? true);
+  const [tab, setTab] = useState(0);
+  const [selfie, setSelfie] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!me) return <Spinner />;
 
@@ -35,48 +38,66 @@ function Editor() {
       setBusy(false);
     }
   };
+  const part = AVATAR_PARTS[tab];
   const pick = (i: number, v: number) => setParts((p) => p.map((x, j) => (j === i ? v : x)));
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-[30px] leading-tight font-bold">{tr("Mano avataras")}</h1>
-        <p className="mt-1 text-[17px] text-muted">{tr("Susikurkite savo piešinuką. Nuotraukos nereikia.")}</p>
+        <p className="mt-1 text-[17px] text-muted">{tr("Susikurkite į save panašų portretą.")}</p>
       </div>
 
-      <div className="flex flex-col items-center gap-4">
-        <AvatarArt parts={parts} size={176} />
-        <button type="button" className="btn-secondary" onClick={() => setParts(randomAvatar())}>
-          <Dices size={22} aria-hidden /> {tr("Atsitiktinis")}
-        </button>
+      <div className="flex items-center justify-center gap-4">
+        <AvatarArt parts={parts} size={148} />
+        <div className="grid gap-2.5">
+          <button type="button" className="btn-secondary px-4" onClick={() => setSelfie(true)}>
+            <Camera size={22} className="shrink-0" aria-hidden /> {tr("Pagal asmenukę")}
+          </button>
+          <button type="button" className="btn-secondary px-4" onClick={() => setParts(randomAvatar())}>
+            <Dices size={22} className="shrink-0" aria-hidden /> {tr("Atsitiktinis")}
+          </button>
+        </div>
       </div>
 
-      {AVATAR_PARTS.map((part, i) => (
-        <fieldset key={part.key}>
-          <legend className="mb-2 text-[19px] font-bold">{tr(part.label)}</legend>
-          <div className="flex flex-wrap gap-2.5">
-            {Array.from({ length: part.count }, (_, v) => {
-              const on = parts[i] === v;
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={`${tr(part.label)} ${v + 1}`}
-                  onClick={() => pick(i, v)}
-                  className={`grid place-items-center rounded-full p-1 ${on ? "ring-4 ring-brand" : "ring-2 ring-line hover:ring-brand/50"}`}
-                >
-                  {SWATCHES[part.key] ? (
-                    <span className="block h-11 w-11 rounded-full" style={{ background: SWATCHES[part.key][v] }} />
-                  ) : (
-                    <AvatarArt parts={parts.map((x, j) => (j === i ? v : x))} size={64} />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ))}
+      <div>
+        <div role="tablist" aria-label={tr("Mano avataras")} className="flex flex-wrap gap-2">
+          {AVATAR_PARTS.map((p, i) => (
+            <button key={p.key} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`min-h-11 rounded-full px-4 text-[16px] font-bold ${tab === i ? "bg-ink text-bg" : "bg-surface-2 text-ink"}`}>
+              {tr(p.label)}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" aria-label={tr(part.label)} className="mt-4 flex min-h-[164px] flex-wrap content-start gap-3">
+          {Array.from({ length: part.count }, (_, v) => (
+            <button
+              key={`${part.key}${v}`}
+              type="button"
+              aria-pressed={parts[tab] === v}
+              aria-label={`${tr(part.label)} ${v + 1}`}
+              onClick={() => pick(tab, v)}
+              className={`grid h-fit place-items-center rounded-full p-1 ${parts[tab] === v ? "ring-4 ring-brand" : "ring-2 ring-line hover:ring-brand/50"}`}
+            >
+              {SWATCHES[part.key] ? (
+                <span className="block h-12 w-12 rounded-full" style={{ background: SWATCHES[part.key][v] }} />
+              ) : (
+                <AvatarArt parts={parts.map((x, j) => (j === tab ? v : x))} size={68} />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <SelfieSheet
+        open={selfie}
+        onClose={() => setSelfie(false)}
+        onPhoto={(px) => {
+          setParts((p) => avatarFromPhoto(px, p));
+          setTab(0);
+          setSelfie(false);
+          toast(tr("Spalvos parinktos. Dabar pasirinkite veidą ir šukuoseną."));
+        }}
+      />
 
       <section className="overflow-hidden rounded-3xl border-2 border-line bg-surface">
         <Switch on={visible} label={tr("Rodyti avatarą kitiems")} sub={tr("Išjungus avatarą matysite tik jūs")} onChange={setVisible} />

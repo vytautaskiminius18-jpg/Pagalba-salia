@@ -28,7 +28,7 @@ const NEIGHBORS: [string, string, string][] = [
   ["n6", "Marius", "1988-04-17"],
 ];
 /** Some demo neighbors show an avatar, the others an initial. */
-const DEMO_AVATARS: Record<string, string> = { n1: "a1.0.2.5.1.5.3", n2: "a1.1.0.1.2.2.0", n4: "a1.0.5.4.0.4.1", n6: "a1.1.7.2.3.0.2" };
+const DEMO_AVATARS: Record<string, string> = { n1: "a2.2.0.4.6.2.0.1.1.4.4", n2: "a2.1.2.1.1.1.1.2.0.5.2", n4: "a2.2.1.6.5.3.0.0.3.0.2", n6: "a2.1.0.9.2.3.3.0.2.4.5" };
 // [author, category, urgency, body, radius, east m, north m, minutes ago]
 const SEED: [string, Category, MyRequest["urgency"], string, Radius, number, number, number][] = [
   ["n1", "shop", "now", "Susilaužiau koją, reikia duonos ir pieno iš parduotuvės. Pinigus atiduosiu prie durų.", 2000, 1200, 1150, 15],

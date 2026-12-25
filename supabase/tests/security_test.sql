@@ -292,17 +292,17 @@ select confirm_helper((select id from ids where category = 'shop'));
 -- Avatars ------------------------------------------------------------------------------------------
 select tests.login('00000000-0000-0000-0000-00000000000a');
 select tests.throws($$select set_avatar('<script>', true)$$, 'bad_avatar', 'avatar accepts only a drawing code');
-select tests.throws($$insert into avatars(user_id, code) values (auth.uid(), 'a1.0.0.0.0.0.0')$$, 'permission denied', 'avatars are written only through set_avatar');
-select set_avatar('a1.0.1.2.3.4.5', true);
+select tests.throws($$insert into avatars(user_id, code) values (auth.uid(), 'a2.0.0.0.0.0.0.0.0.0.0')$$, 'permission denied', 'avatars are written only through set_avatar');
+select set_avatar('a2.0.1.2.3.4.0.0.1.2.3', true);
 select tests.login('00000000-0000-0000-0000-00000000000b');
-select set_avatar('a1.1.1.1.1.1.1', false);
+select set_avatar('a2.1.1.1.1.1.1.1.1.1.1', false);
 select tests.ok((select count(*) from avatars) = 1, 'avatars table shows only the own row');
-select tests.ok((select author_avatar = 'a1.0.1.2.3.4.5' and helper_avatar is null
+select tests.ok((select author_avatar = 'a2.0.1.2.3.4.0.0.1.2.3' and helper_avatar is null
   from request_avatars(array[(select id from ids where category = 'shop')])), 'helper sees the visible author avatar, not a hidden one');
-select set_avatar('a1.1.1.1.1.1.1', true);
+select set_avatar('a2.1.1.1.1.1.1.1.1.1.1', true);
 select tests.login('00000000-0000-0000-0000-00000000000a');
-select tests.ok((select helper_avatar = 'a1.1.1.1.1.1.1' from request_avatars(array[(select id from ids where category = 'shop')])), 'author sees the helper avatar when shown');
-select set_avatar('a1.0.1.2.3.4.5', false);
+select tests.ok((select helper_avatar = 'a2.1.1.1.1.1.1.1.1.1.1' from request_avatars(array[(select id from ids where category = 'shop')])), 'author sees the helper avatar when shown');
+select set_avatar('a2.0.1.2.3.4.0.0.1.2.3', false);
 select tests.login('00000000-0000-0000-0000-00000000000b');
 select tests.ok((select author_avatar is null from request_avatars(array[(select id from ids where category = 'shop')])), 'hidden author avatar is not sent');
 select tests.login('00000000-0000-0000-0000-00000000000e');

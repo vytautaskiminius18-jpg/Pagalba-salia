@@ -45,7 +45,7 @@ create table profiles (
 -- links or photos. Other people get it only through request_avatars(), and only while visible is true.
 create table avatars (
   user_id uuid primary key references profiles(id) on delete cascade,
-  code text not null check (code ~ '^a1(\.[0-9]){6}$'),
+  code text not null check (code ~ '^a[0-9](\.[0-9]){6,12}$'),
   visible boolean not null default true,
   updated_at timestamptz not null default now()
 );
@@ -829,7 +829,7 @@ begin
     delete from avatars where user_id = auth.uid();
     return;
   end if;
-  if p_code !~ '^a1(\.[0-9]){6}$' then raise exception 'bad_avatar'; end if;
+  if p_code !~ '^a[0-9](\.[0-9]){6,12}$' then raise exception 'bad_avatar'; end if;
   insert into avatars(user_id, code, visible) values (auth.uid(), p_code, coalesce(p_visible, true))
   on conflict (user_id) do update set code = excluded.code, visible = excluded.visible, updated_at = now();
 end $$;

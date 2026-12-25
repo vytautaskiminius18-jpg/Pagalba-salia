@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { demoApi, renderWith } from "./helpers";
 import MinePage from "@/app/mano/page";
 import AvatarPage from "@/app/mano/avataras/page";
-import { AVATAR_PARTS, decodeAvatar } from "@/lib/avatar";
+import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar } from "@/lib/avatar";
 import { CATEGORIES, ERROR_TEXT, URGENCY } from "@/lib/constants";
 import { agoLabel, dayLabel, distanceLabel } from "@/lib/format";
 import { LANGS, loadLang, tr } from "@/lib/i18n";
@@ -56,19 +56,28 @@ describe("avatar", () => {
     const api = await demoApi({ birth: "1980-02-02" });
     renderWith(api, <AvatarPage />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Šukuosena 4" }));
+    await user.click(await screen.findByRole("tab", { name: "Šukuosena" }));
+    await user.click(screen.getByRole("button", { name: "Šukuosena 4" }));
     await user.click(screen.getByRole("switch", { name: "Rodyti avatarą kitiems" }));
     await user.click(screen.getByRole("button", { name: /Išsaugoti/ }));
     await screen.findByText("Avataras išsaugotas.");
-    expect(await api.getMe()).toMatchObject({ avatar: "a1.0.3.1.0.0.0", avatarVisible: false });
+    expect(await api.getMe()).toMatchObject({ avatar: "a2.1.1.3.1.3.0.0.1.0.0", avatarVisible: false });
     const id = await api.createRequest({ category: "shop", urgency: "today", body: "Reikia duonos", radius: 1000, location: { lat: 54.6, lng: 25.2 } });
     expect((await api.avatarsFor([id]))[id].author).toBeNull();
-    await api.setAvatar("a1.0.3.1.0.0.0", true);
-    expect((await api.avatarsFor([id]))[id].author).toBe("a1.0.3.1.0.0.0");
+    await api.setAvatar("a2.1.1.3.1.3.0.0.1.0.0", true);
+    expect((await api.avatarsFor([id]))[id].author).toBe("a2.1.1.3.1.3.0.0.1.0.0");
+  });
+
+  it("picks the closest colours from a selfie", () => {
+    const px = new Uint8ClampedArray(200 * 200 * 4);
+    for (let y = 0; y < 200; y++)
+      for (let x = 0; x < 200; x++) px.set([...(y < 55 ? [30, 28, 30] : y < 150 ? [185, 125, 80] : [180, 55, 45]), 255], (y * 200 + x) * 4);
+    const p = avatarFromPhoto(px, DEFAULT_AVATAR);
+    expect([p[1], p[3], p[8]]).toEqual([3, 0, 1]); // brown skin, black hair, red clothes
   });
 
   it("rejects anything that is not a drawing code", () => {
     expect(decodeAvatar("https://x.lt/foto.jpg")).toBeNull();
-    expect(decodeAvatar("a1.9.0.0.0.0.0")).toBeNull();
+    expect(decodeAvatar("a2.9.0.0.0.0.0.0.0.0.0")).toBeNull();
   });
 });
