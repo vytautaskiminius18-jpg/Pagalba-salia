@@ -23,21 +23,28 @@ interface Props {
   label?: string;
 }
 
-const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
+// Map styles to try in order: the configured one (e.g. MapTiler), then OpenFreeMap (free, no key,
+// built for MapLibre). If every style fails to load, the schematic map is shown instead.
+const OPENFREEMAP = "https://tiles.openfreemap.org/styles/liberty";
+const STYLE_URLS = [process.env.NEXT_PUBLIC_MAP_STYLE_URL, OPENFREEMAP].filter(
+  (u, i, all): u is string => Boolean(u) && all.indexOf(u) === i,
+);
 
-// Set once a map style failed to load in this tab, so other maps skip straight to the schematic view.
-let styleFailed = false;
+// Remembered for this tab, so later maps skip styles that already failed.
+let styleIndex = 0;
 
 export function AreaMap(props: Props) {
-  const [failed, setFailed] = useState(styleFailed);
-  if (!STYLE_URL || failed) return <SchematicMap {...props} />;
+  const [index, setIndex] = useState(styleIndex);
+  const url = STYLE_URLS[index];
+  if (!url) return <SchematicMap {...props} />;
   return (
     <LibreMap
+      key={url}
       {...props}
-      styleUrl={STYLE_URL}
+      styleUrl={url}
       onFail={() => {
-        styleFailed = true;
-        setFailed(true);
+        styleIndex = Math.max(styleIndex, index + 1);
+        setIndex(styleIndex);
       }}
     />
   );
