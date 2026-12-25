@@ -48,8 +48,8 @@ export default function Landing() {
               Kai reikia pagalbos, <span className="text-brand">kaimynas visai šalia.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[19px] leading-relaxed text-muted">
-              Nusėdo akumuliatorius, susirgote ir reikia duonos, sunku užnešti pirkinius? Parašykite, ko reikia. Žmonės iš jūsų kaimynystės pamatys ir
-              galės padėti.
+              Pagalba draugams, kaimynams ir visiems, kuriems jos reikia: nuo prekių pristatymo iš parduotuvės ar vaistinės iki langų valymo,
+              akumuliatoriaus pakrovimo žiemą ar pavežimo į miestą. Parašykite, ko reikia, o žmonės netoliese pamatys ir galės padėti.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={go("/reikia")} className="btn-primary px-7 text-[18px]">
