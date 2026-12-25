@@ -451,7 +451,7 @@ const dict: Record<string, string> = {
   "Parašykite žinutę…": "Write a message…",
   "Siųsti": "Send",
   "Pokalbyje dalyvauja jaunesnis nei 18 metų žmogus, todėl galima siųsti tik paruoštas žinutes.": "Someone under 18 is in this chat, so only ready-made messages can be sent.",
-  "JUODRAŠTIS: reikia teisininko peržiūros prieš viešą paleidimą. Laukai [laužtiniuose skliaustuose] turi būti užpildyti.": "DRAFT: needs a lawyer’s review before public launch. Fields in [square brackets] must be filled in.",
+  "Juodraštis: dar nenurodytas kontaktinis el. paštas.": "Draft: the contact email has not been added yet.",
   "Atnaujinta: {updated}": "Updated: {updated}",
   "Pagalba šalia": "Pagalba šalia",
   "Nemokama kaimynų pagalbos programėlė. Be reklamų, jūsų duomenys neparduodami.": "A free app for help between neighbours. No ads, and your data is never sold.",
@@ -554,7 +554,6 @@ const dict: Record<string, string> = {
   "Avataras ištrintas.": "Avatar deleted.",
   "Ištrinti avatarą": "Delete avatar",
   "Nepavyko išsaugoti avataro.": "Could not save the avatar.",
-  "Šis dokumentas kol kas yra tik lietuvių kalba.": "This document is currently available only in Lithuanian.",
   "Veidas": "Face",
   "Akių spalva": "Eye colour",
   "Barzda": "Beard",
@@ -572,5 +571,6 @@ const dict: Record<string, string> = {
   "Automatinis vertimas": "Automatic translation",
   "Verčiame…": "Translating…",
   "Nepavyko išversti. Bandykite vėliau.": "Could not translate. Try again later.",
+  "Šis dokumentas yra lietuvių ir anglų kalbomis. Jei tekstai skiriasi, galioja lietuviškas.": "This document is available in Lithuanian and English. If the texts differ, the Lithuanian one applies.",
 };
 export default dict;

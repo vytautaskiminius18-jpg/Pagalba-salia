@@ -451,7 +451,7 @@ const dict: Record<string, string> = {
   "Parašykite žinutę…": "Напишите сообщение…",
   "Siųsti": "Отправить",
   "Pokalbyje dalyvauja jaunesnis nei 18 metų žmogus, todėl galima siųsti tik paruoštas žinutes.": "В чате участвует человек младше 18 лет, поэтому можно отправлять только готовые сообщения.",
-  "JUODRAŠTIS: reikia teisininko peržiūros prieš viešą paleidimą. Laukai [laužtiniuose skliaustuose] turi būti užpildyti.": "ЧЕРНОВИК: перед публичным запуском нужна проверка юриста. Поля в [квадратных скобках] нужно заполнить.",
+  "Juodraštis: dar nenurodytas kontaktinis el. paštas.": "Черновик: контактная эл. почта ещё не указана.",
   "Atnaujinta: {updated}": "Обновлено: {updated}",
   "Pagalba šalia": "Pagalba šalia",
   "Nemokama kaimynų pagalbos programėlė. Be reklamų, jūsų duomenys neparduodami.": "Бесплатное приложение соседской помощи. Без рекламы, ваши данные не продаются.",
@@ -554,7 +554,6 @@ const dict: Record<string, string> = {
   "Avataras ištrintas.": "Аватар удалён.",
   "Ištrinti avatarą": "Удалить аватар",
   "Nepavyko išsaugoti avataro.": "Не удалось сохранить аватар.",
-  "Šis dokumentas kol kas yra tik lietuvių kalba.": "Этот документ пока есть только на литовском языке.",
   "Veidas": "Лицо",
   "Akių spalva": "Цвет глаз",
   "Barzda": "Борода",
@@ -572,5 +571,6 @@ const dict: Record<string, string> = {
   "Automatinis vertimas": "Автоматический перевод",
   "Verčiame…": "Переводим…",
   "Nepavyko išversti. Bandykite vėliau.": "Не удалось перевести. Попробуйте позже.",
+  "Šis dokumentas yra lietuvių ir anglų kalbomis. Jei tekstai skiriasi, galioja lietuviškas.": "Этот документ доступен на литовском и английском языках. При расхождениях действует литовский текст.",
 };
 export default dict;

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { LogoMark } from "./Logo";
 import { tr } from "@/lib/i18n";
-
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
+import { CONTACT_EMAIL } from "@/lib/owner";
 
 export function Footer() {
   return (
