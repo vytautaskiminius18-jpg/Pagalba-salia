@@ -1,6 +1,6 @@
 /* Pagalba šalia service worker: offline shell + web push. Never caches API or personal data. */
-const CACHE = "ps-shell-v2";
-const SHELL = ["/offline", "/icons/icon-192.png", "/icons/icon.svg"];
+const CACHE = "ps-shell-v3";
+const SHELL = ["/offline", "/icons/icon-192.png", "/brand/logo-photo.jpg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

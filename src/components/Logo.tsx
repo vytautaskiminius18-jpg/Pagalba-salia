@@ -1,12 +1,26 @@
+/** App mark: the photo of two helping hands over the village, with a small house-and-heart badge. */
 export function LogoMark({ size = 36 }: { size?: number }) {
+  const badge = Math.round(size * 0.46);
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="18" fill="var(--brand)" />
-      {/* a house whose roof is two joined hands, with a heart inside */}
-      <path d="M14 31 L32 16 L50 31" fill="none" stroke="var(--on-brand)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M19 29 V47 a3 3 0 0 0 3 3 H42 a3 3 0 0 0 3-3 V29" fill="none" stroke="var(--on-brand)" strokeWidth="5" strokeLinecap="round" />
-      <path d="M32 45 c-6-4.2-8.5-7-8.5-10.2 a4.3 4.3 0 0 1 8.5-1.6 a4.3 4.3 0 0 1 8.5 1.6 c0 3.2-2.5 6-8.5 10.2z" fill="var(--on-brand)" />
-    </svg>
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }} aria-hidden="true">
+      <img
+        src="/brand/logo-photo.jpg"
+        alt=""
+        width={size}
+        height={size}
+        className="block h-full w-full object-cover"
+        style={{ borderRadius: size * 0.28 }}
+      />
+      <span
+        className="absolute grid place-items-center bg-[#1c5d63]"
+        style={{ width: badge, height: badge, right: -size * 0.08, bottom: -size * 0.08, borderRadius: badge * 0.3, boxShadow: "0 0 0 2px var(--bg)" }}
+      >
+        <svg width="66%" height="66%" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+          <path d="M12 17s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 13a1.6 1.6 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z" fill="#fff" />
+        </svg>
+      </span>
+    </span>
   );
 }
 
