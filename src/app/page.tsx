@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, BellRing, EyeOff, Flag, HandHeart, HeartHandshake, Lock, MapPin, MessageCircle, ShieldCheck, UsersRound } from "lucide-react";
 import { TopBar } from "@/components/AppShell";
 import { Footer } from "@/components/Footer";
@@ -16,8 +18,15 @@ const HERO_AREAS = [
 ];
 
 export default function Landing() {
-  const { userId, me } = useApp();
+  const { ready, userId, me } = useApp();
+  const router = useRouter();
   const inApp = Boolean(userId && me);
+
+  // A signed-in visitor (e.g. arriving from the email sign-in link) goes straight into the app:
+  // to onboarding if the profile is not finished yet, otherwise to the home screen.
+  useEffect(() => {
+    if (ready && userId) router.replace(me ? "/namai" : "/pradzia");
+  }, [ready, userId, me, router]);
   const go = (to: string) => (inApp ? to : `/prisijungti?next=${encodeURIComponent(to)}`);
 
   return (
