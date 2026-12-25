@@ -1,5 +1,8 @@
 /* Pagalba šalia service worker: offline shell + web push. Never caches API or personal data. */
-const CACHE = "ps-shell-v4";
+importScripts("/push-i18n.js");
+
+const CACHE = "ps-shell-v5";
+const PREFS = "ps-prefs"; // the chosen language, written by the app (src/lib/i18n/index.ts)
 const SHELL = ["/offline", "/icons/icon-192.png", "/brand/logo-photo.jpg"];
 
 self.addEventListener("install", (e) => {
@@ -7,7 +10,7 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PREFS).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   );
 });
 
@@ -36,6 +39,15 @@ self.addEventListener("fetch", (e) => {
   }
 });
 
+async function deviceLang() {
+  try {
+    const hit = await caches.match("/__lang", { cacheName: PREFS });
+    return hit ? await hit.text() : "lt";
+  } catch {
+    return "lt";
+  }
+}
+
 self.addEventListener("push", (e) => {
   let data = {};
   try {
@@ -49,17 +61,20 @@ self.addEventListener("push", (e) => {
   const vibrate = data.vibrate !== false;
   const urgent = data.urgent === true;
   e.waitUntil(
-    self.registration.showNotification(data.title || "Pagalba šalia", {
-      body: data.body || "",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/badge-96.png",
-      tag: data.tag,
-      renotify: !!data.tag && sound, // a new message in the same chat rings again
-      silent: !sound,
-      vibrate: vibrate ? (urgent ? [300, 120, 300, 120, 300] : [180, 90, 180]) : [],
-      requireInteraction: urgent || data.own === true,
-      data: { url: data.url || "/namai" },
-      lang: "lt",
+    deviceLang().then((lang) => {
+      const shown = self.psPush(data.title || "Pagalba šalia", data.body || "", lang);
+      return self.registration.showNotification(shown.title, {
+        body: shown.body,
+        icon: "/icons/icon-192.png",
+        badge: "/icons/badge-96.png",
+        tag: data.tag,
+        renotify: !!data.tag && sound, // a new message in the same chat rings again
+        silent: !sound,
+        vibrate: vibrate ? (urgent ? [300, 120, 300, 120, 300] : [180, 90, 180]) : [],
+        requireInteraction: urgent || data.own === true,
+        data: { url: data.url || "/namai" },
+        lang,
+      });
     }),
   );
 });

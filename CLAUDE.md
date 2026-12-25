@@ -11,7 +11,8 @@ Write UI text as `tr("Lithuanian text", { vars })` from `@/lib/i18n`, only while
 and add the same key to every file in `src/lib/i18n/`; `src/test/i18n.test.tsx` fails when one is missing. Requests
 and chat text are never translated automatically; preset messages are stored in Lithuanian and translated when shown.
 Request text gets a "translate" button (`Translate.tsx`): DeepL via `/api/translate` when DEEPL_API_KEY is set, otherwise a
-Google Translate link. Still Lithuanian only: push notifications, emails, Terms, Privacy, promo video.
+Google Translate link. Push notifications: the server sends Lithuanian and the service worker translates (`public/push-i18n.js`; a new text in
+`supabase/functions/notify` must be added there). Still Lithuanian only: emails, Terms, Privacy, promo video.
 
 ## Stack
 - Next.js (App Router, TypeScript), Tailwind CSS

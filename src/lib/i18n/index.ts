@@ -51,12 +51,19 @@ export function savedLang(): Lang {
   return "lt";
 }
 
+/** The service worker cannot read localStorage; it shows push notifications in this language (public/push-i18n.js). */
+function tellServiceWorker(l: Lang) {
+  if (typeof caches === "undefined") return;
+  caches.open("ps-prefs").then((c) => c.put("/__lang", new Response(l))).catch(() => undefined);
+}
+
 /** Loads the dictionary and makes the language current. Rejects (nothing changes) if it cannot load. */
 export async function loadLang(next: Lang, remember = false): Promise<void> {
   const d = next === "lt" ? {} : (await LOADERS[next]()).default;
   lang = next;
   dict = d;
   document.documentElement.lang = next;
+  tellServiceWorker(next);
   if (remember)
     try {
       localStorage.setItem(KEY, next);
