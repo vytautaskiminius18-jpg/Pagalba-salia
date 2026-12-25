@@ -5,6 +5,7 @@ import { Lock, Send } from "lucide-react";
 import type { ChatMessage } from "@/lib/types";
 import { timeLabel } from "@/lib/format";
 import { useApp } from "./AppProvider";
+import { MeadowScene } from "./MeadowScene";
 import { Avatar } from "./ui";
 import { errorText } from "@/lib/constants";
 import { tr } from "@/lib/i18n";
@@ -40,18 +41,22 @@ export function Chat({ requestId, messages, canWrite, freeText, otherName, other
   };
 
   return (
-    <section className="card p-0" aria-label={tr("Pokalbis")}>
+    <section className="card overflow-hidden p-0" aria-label={tr("Pokalbis")}>
       <div className="flex items-center gap-3 border-b border-line px-5 py-3">
         <Avatar name={otherName} size={40} code={otherAvatar} />
         <h2 className="text-[18px] font-bold">{tr("Pokalbis")}{" "}<span className="font-normal text-muted">· {otherName}</span></h2>
       </div>
-      <div className="max-h-[380px] min-h-32 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
-        {!messages.length && <p className="py-6 text-center text-muted">{tr("Žinučių dar nėra. Parašykite, kada ateisite.")}</p>}
+      <div className="relative">
+      <div className="absolute inset-0 overflow-hidden" aria-hidden>
+        <MeadowScene backdrop className="h-full w-full opacity-60" />
+      </div>
+      <div className="relative max-h-[380px] min-h-64 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
+        {!messages.length && <p className="mx-auto w-fit rounded-2xl bg-surface px-4 py-3 text-center text-ink shadow-sm">{tr("Žinučių dar nėra. Parašykite, kada ateisite.")}</p>}
         {messages.map((m) => {
           const mine = m.senderId === me?.id;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 ${mine ? "rounded-br-lg bg-brand text-on-brand" : "rounded-bl-lg bg-surface-2"}`}>
+              <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 ${mine ? "rounded-br-lg bg-brand shadow-sm text-on-brand" : "rounded-bl-lg bg-surface shadow-sm"}`}>
                 <p className="text-[16px] break-words whitespace-pre-wrap">{m.kind === "preset" ? tr(m.body) : m.body}</p>
                 <p className={`mt-0.5 text-right text-[12px] ${mine ? "text-on-brand/75" : "text-muted"}`}>{timeLabel(m.createdAt)}</p>
               </div>
@@ -59,6 +64,7 @@ export function Chat({ requestId, messages, canWrite, freeText, otherName, other
           );
         })}
         <div ref={end} />
+      </div>
       </div>
       {canWrite && (
         <div className="border-t border-line px-4 py-4">

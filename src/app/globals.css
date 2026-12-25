@@ -101,3 +101,11 @@ body {
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .anim-sheet { animation: sheet-up 0.22s ease-out; }
 .anim-fade { animation: fade-in 0.2s ease-out; }
+
+/* Waterfall on the chat screens (MeadowScene) */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-water { animation: water 1.6s linear infinite; }
+  .anim-mist { animation: mist 3s ease-in-out infinite alternate; }
+}
+@keyframes water { to { transform: translateY(25px); } }
+@keyframes mist { from { opacity: 0.65; } to { opacity: 1; } }

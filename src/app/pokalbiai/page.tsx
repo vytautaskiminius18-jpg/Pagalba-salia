@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { MeadowScene } from "@/components/MeadowScene";
 import { useApp } from "@/components/AppProvider";
 import { CategoryTag, Empty, PageTitle, Spinner, StatusTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
@@ -51,6 +52,7 @@ function Chats() {
   const past = list.filter((r) => ["done", "cancelled"].includes(r.status));
   return (
     <>
+      <MeadowScene className="mb-4 h-[190px] w-full rounded-3xl md:h-[240px]" />
       <PageTitle sub={tr("Jūsų prašymai ir tie, kuriems padedate.")}>{tr("Pokalbiai")}</PageTitle>
       {!active.length ? (
         <div className="card">
