@@ -59,9 +59,7 @@ function LoginForm() {
     <div className="card mx-auto mt-6 max-w-md p-6 md:mt-14 md:p-8">
       {step === "email" ? (
         <form onSubmit={send} noValidate>
-          <HelpingHeartArt className="-mx-2 mb-5" />
-          <h1 className="text-[28px] leading-tight font-black tracking-tight text-poster-navy">Prisijunkite</h1>
-          <p className="mt-0.5 text-[17px] font-bold text-poster-red">Kaimynai jau laukia šalia</p>
+          <HelpingHeartArt className="mb-4" title="Prisijunkite" sub="Kaimynai jau laukia šalia" />
           <p className="mt-1.5 text-muted">Įrašykite el. paštą, atsiųsime 6 skaitmenų kodą. Slaptažodžio nereikia.</p>
           <label htmlFor="email" className="label mt-6">
             El. paštas
