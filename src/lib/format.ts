@@ -37,6 +37,22 @@ export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }
 
+/** Lithuanian vocative of a first name for greetings ("Vytautas" -> "Vytautai"); unknown endings stay as written. */
+export function vocative(name: string): string {
+  const n = firstName(name);
+  const rules: [RegExp, string][] = [
+    [/([ij])as$/i, "$1au"], // Mikolajas -> Mikolajau
+    [/ius$/i, "iau"], // Andrius -> Andriau
+    [/as$/i, "ai"], // Vytautas -> Vytautai
+    [/ys$/i, "y"], // Kęstys -> Kęsty
+    [/is$/i, "i"], // Kęstutis -> Kęstuti
+    [/us$/i, "au"], // Linus -> Linau
+    [/ė$/i, "e"], // Agnė -> Agne
+  ];
+  for (const [re, to] of rules) if (re.test(n)) return n.replace(re, to);
+  return n;
+}
+
 const MONTHS_GEN = ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"];
 
 /** "gegužės 15 d." for a YYYY-MM-DD date (local, no time zone shift). */

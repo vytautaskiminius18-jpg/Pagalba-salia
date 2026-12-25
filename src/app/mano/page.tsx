@@ -11,7 +11,7 @@ import { Sheet } from "@/components/Sheet";
 import { Avatar, Spinner } from "@/components/ui";
 import { asDemo } from "@/lib/api";
 import { PRIVACY_VERSION, TERMS_VERSION, errorText } from "@/lib/constants";
-import { firstName } from "@/lib/format";
+import { vocative } from "@/lib/format";
 import type { Category } from "@/lib/types";
 
 function Mine() {
@@ -71,7 +71,7 @@ function Mine() {
       <section className="card flex items-center gap-4">
         <Avatar name={me.name} size={60} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[24px] font-bold">Labas, {firstName(me.name)}!</h1>
+          <h1 className="truncate text-[24px] font-bold">Labas, {vocative(me.name)}!</h1>
           <p className="flex items-center gap-1.5 text-muted">
             <HandHeart size={17} className="text-brand" aria-hidden />
             {me.helpedCount ? `Padėjote ${me.helpedCount} k.` : "Dar nepadėjote, bet tai greitai pasikeis"}

@@ -22,6 +22,10 @@
   --urgent-soft: #fde7da;
   --danger: #b42318;
   --focus: #1d5fd1;
+  --poster-navy: #1d2a6b;
+  --poster-red: #c41e1e;
+  --poster-yellow: #f6c400;
+  --on-poster-yellow: #1d2a6b;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -45,6 +49,10 @@
     --urgent-soft: #3a2519;
     --danger: #f97066;
     --focus: #84adff;
+    --poster-navy: #b9c6ff;
+    --poster-red: #ff8f80;
+    --poster-yellow: #f6c400;
+    --on-poster-yellow: #1d2a6b;
     color-scheme: dark;
   }
 }
@@ -68,6 +76,10 @@
   --color-urgent: var(--urgent);
   --color-urgent-soft: var(--urgent-soft);
   --color-danger: var(--danger);
+  --color-poster-navy: var(--poster-navy);
+  --color-poster-red: var(--poster-red);
+  --color-poster-yellow: var(--poster-yellow);
+  --color-on-poster-yellow: var(--on-poster-yellow);
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
