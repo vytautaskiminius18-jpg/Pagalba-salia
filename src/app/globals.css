@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens: warm, calm, high-contrast. Light by default, dark follows the system. */
+/* Design tokens: warm, calm, high-contrast. Always light: the owner chose the bright look for every screen. */
 :root {
   /* Warm, calm, trustworthy: cream ground, deep teal brand, leaf green for "yes", terracotta for urgent. */
   --bg: #fbf6ee;
@@ -27,34 +27,6 @@
   --poster-yellow: #f6c400;
   --on-poster-yellow: #1d2a6b;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1714;
-    --surface: #25201c;
-    --surface-2: #2f2924;
-    --ink: #f3ece2;
-    --muted: #c4b8a8;
-    --line: #3d352e;
-    --brand: #6cc3bf;
-    --brand-strong: #93d6d2;
-    --brand-soft: #1f3534;
-    --on-brand: #0c1d1e;
-    --ok: #8fca7f;
-    --ok-strong: #a9d99c;
-    --ok-soft: #22321f;
-    --wait: #3a3120;
-    --wait-line: #8a7336;
-    --urgent: #f39a62;
-    --urgent-soft: #3a2519;
-    --danger: #f97066;
-    --focus: #84adff;
-    --poster-navy: #b9c6ff;
-    --poster-red: #ff8f80;
-    --poster-yellow: #f6c400;
-    --on-poster-yellow: #1d2a6b;
-    color-scheme: dark;
-  }
 }
 
 @theme inline {

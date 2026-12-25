@@ -6,10 +6,11 @@ import { Clock, DoorOpen, EyeOff, HandHeart, MailCheck, MapPin, Receipt, Refresh
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
+import { VillageBanner } from "@/components/VillageBanner";
 import { LocationGate } from "@/components/LocationGate";
 import { ReportBlock } from "@/components/ReportBlock";
 import { Sheet } from "@/components/Sheet";
-import { Avatar, CategoryTag, Empty, Note, PageTitle, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
+import { Avatar, CategoryTag, Note, PageTitle, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
 import { agoLabel, distanceLabel, firstName, needsTransport } from "@/lib/format";
 import { locationPreviouslyAllowed, useLocation } from "@/lib/useLocation";
@@ -93,11 +94,15 @@ function HelpList() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <PageTitle sub="Prašymai šalia jūsų">Padėti kaimynams</PageTitle>
+      <VillageBanner className="mb-4" />
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[30px] leading-[1.1] font-black tracking-tight text-poster-navy md:text-[34px]">Padėti kaimynams</h1>
+          <p className="mt-1 text-[17px] font-bold text-poster-red">Kam šalia jūsų reikia rankos?</p>
+        </div>
         {at && (
-          <button onClick={load} className="btn-ghost min-h-11 shrink-0 px-3" aria-label="Atnaujinti sąrašą">
-            <RefreshCw size={20} aria-hidden /> <span className="hidden sm:inline">Atnaujinti</span>
+          <button onClick={load} className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 hover:bg-line" aria-label="Atnaujinti sąrašą">
+            <RefreshCw size={22} aria-hidden />
           </button>
         )}
       </div>
@@ -115,6 +120,7 @@ function HelpList() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:items-start">
           <div className="lg:sticky lg:top-24">
+            <div className="rounded-[27px] border-[3px] border-poster-yellow">
             <AreaMap
               center={at}
               areas={(sorted ?? []).map((r) => ({
@@ -128,6 +134,7 @@ function HelpList() {
               onSelect={pick}
               label="Žemėlapis su apytikslėmis prašymų vietomis"
             />
+            </div>
             <p className="mt-2 flex items-center gap-2 text-[14px] text-muted">
               <EyeOff size={15} aria-hidden /> Ratai rodo apytikslę sritį (toliau – tik kaimą), ne tikslų adresą.
             </p>
@@ -137,9 +144,15 @@ function HelpList() {
             {!sorted ? (
               <Spinner label="Ieškome šalia…" />
             ) : !sorted.length ? (
-              <Empty icon={Sprout} title="Šiuo metu šalia niekam nereikia pagalbos">
-                Puiku! Užsukite vėliau arba įjunkite pranešimus: Mano → Pranešimai.
-              </Empty>
+              <div className="flex items-center gap-4 rounded-3xl bg-ok-soft p-4">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ok text-white">
+                  <Sprout size={26} aria-hidden />
+                </span>
+                <div>
+                  <p className="text-[18px] leading-snug font-bold">Šiuo metu šalia niekam nereikia pagalbos</p>
+                  <p className="mt-0.5 text-[15px] text-muted">Puiku! Užsukite vėliau arba įjunkite pranešimus: Mano → Pranešimai.</p>
+                </div>
+              </div>
             ) : (
               <ul className="grid gap-3">
                 {sorted.map((r) => (

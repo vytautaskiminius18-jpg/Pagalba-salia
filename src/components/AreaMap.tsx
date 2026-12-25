@@ -215,7 +215,11 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
         console.warn("Map error", e?.error?.message ?? e);
         giveUp();
       });
-      m.once("load", () => clearTimeout(timer));
+      m.once("load", () => {
+        clearTimeout(timer);
+        // Keep the map credits as a small (i) button instead of a wide open box on phones.
+        el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      });
       m.on("load", () => {
         const css = getComputedStyle(document.documentElement);
         const brand = css.getPropertyValue("--brand").trim() || "#22704f";
