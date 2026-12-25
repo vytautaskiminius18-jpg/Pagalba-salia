@@ -41,6 +41,15 @@ create table profiles (
   created_at timestamptz not null default now()
 );
 
+-- Drawn avatar (rev. 4). The code is only digits (parts of a drawing, see src/lib/avatar.ts): no text,
+-- links or photos. Other people get it only through request_avatars(), and only while visible is true.
+create table avatars (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  code text not null check (code ~ '^a1(\.[0-9]){6}$'),
+  visible boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
 -- Private profile data (only the owner can read; nobody can write directly)
 create table profile_private (
   id uuid primary key references profiles(id) on delete cascade,
@@ -335,6 +344,7 @@ $$;
 -- Row Level Security
 -- ---------------------------------------------------------------------------------------------
 alter table profiles           enable row level security;
+alter table avatars            enable row level security;
 alter table profile_private    enable row level security;
 alter table consents           enable row level security;
 alter table requests           enable row level security;
@@ -353,6 +363,7 @@ create policy profiles_read on profiles for select to authenticated
   using (id = auth.uid() or exists (select 1 from requests r
     where (r.author_id = auth.uid() and r.helper_id = profiles.id)
        or (r.helper_id = auth.uid() and r.author_id = profiles.id)));
+create policy avatars_own on avatars for select to authenticated using (user_id = auth.uid());
 create policy profile_private_own on profile_private for select to authenticated using (id = auth.uid());
 create policy consents_own on consents for select to authenticated using (user_id = auth.uid());
 -- requests: only own requests or those you are helping (open ones only via nearby_requests)
@@ -808,6 +819,39 @@ $$;
 -- RPC: data subject rights (GDPR art. 15, 17, 20)
 -- ---------------------------------------------------------------------------------------------
 
+-- Save (or with null: remove) the caller's avatar and choose whether other people see it.
+create or replace function set_avatar(p_code text, p_visible boolean) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _active_profile();
+  perform _rate_limit('set_avatar', 60, interval '1 hour');
+  if p_code is null then
+    delete from avatars where user_id = auth.uid();
+    return;
+  end if;
+  if p_code !~ '^a1(\.[0-9]){6}$' then raise exception 'bad_avatar'; end if;
+  insert into avatars(user_id, code, visible) values (auth.uid(), p_code, coalesce(p_visible, true))
+  on conflict (user_id) do update set code = excluded.code, visible = excluded.visible, updated_at = now();
+end $$;
+
+-- Avatars their owners chose to show, for requests the caller takes part in or can see as open.
+-- Returns no user ids. The helper's avatar goes only to the two people sharing the request.
+create or replace function request_avatars(p_requests uuid[])
+returns table (request_id uuid, author_avatar text, helper_avatar text)
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare uid uuid := auth.uid();
+begin
+  perform _active_profile();
+  return query
+    select r.id, a.code, case when uid in (r.author_id, r.helper_id) then h.code end
+    from requests r
+    left join avatars a on a.user_id = r.author_id and a.visible
+    left join avatars h on h.user_id = r.helper_id and h.visible
+    where r.id = any(p_requests[1:100])
+      and (uid in (r.author_id, r.helper_id) or (r.status = 'open' and r.published_at is not null))
+      and not _is_blocked(uid, r.author_id);
+end $$;
+
 -- Export everything we hold about the caller, as JSON (right of access / portability).
 create or replace function export_my_data() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -822,6 +866,7 @@ begin
     'private', (select jsonb_build_object('birth_date', birth_date, 'guardian_email', guardian_email,
                   'guardian_confirmed', guardian_confirmed, 'guardian_confirmed_at', guardian_confirmed_at)
                 from profile_private where id = uid),
+    'avatar', (select jsonb_build_object('code', code, 'visible', visible) from avatars where user_id = uid),
     'consents', (select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'version', version,
                   'accepted_at', accepted_at) order by accepted_at), '[]') from consents where user_id = uid),
     'my_requests', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'category', r.category,
@@ -932,7 +977,8 @@ revoke execute on function
   block_user(uuid), unblock_user(uuid), report(text,uuid,uuid,bigint),
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
   push_targets_for_request(uuid), push_targets_for_user(uuid,text), request_location(uuid),
-  export_my_data(), delete_my_account(), purge_old_data(), tick_requests()
+  export_my_data(), delete_my_account(), purge_old_data(), tick_requests(),
+  set_avatar(text,boolean), request_avatars(uuid[])
 from public, anon, authenticated;
 
 grant execute on function
@@ -944,7 +990,8 @@ grant execute on function
   expand_radius(uuid,int), set_notification_prefs(boolean,boolean,boolean,time,time,boolean,boolean),
   block_user(uuid), unblock_user(uuid), report(text,uuid,uuid,bigint),
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
-  request_location(uuid), export_my_data(), delete_my_account()
+  request_location(uuid), export_my_data(), delete_my_account(),
+  set_avatar(text,boolean), request_avatars(uuid[])
 to authenticated;
 
 grant execute on function issue_guardian_token(uuid), confirm_guardian(text,boolean,text), purge_old_data(),

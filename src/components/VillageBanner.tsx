@@ -1,3 +1,6 @@
+"use client";
+
+import { tr } from "@/lib/i18n";
 /** Bright illustrated header: a sunny village and two neighbours sharing a shopping basket. */
 export function VillageBanner({ className = "" }: { className?: string }) {
   return (
@@ -7,7 +10,7 @@ export function VillageBanner({ className = "" }: { className?: string }) {
         className="block h-[150px] w-full"
         preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label="Saulėtas kaimas: namai, medis ir du kaimynai su pirkinių krepšiu"
+        aria-label={tr("Saulėtas kaimas: namai, medis ir du kaimynai su pirkinių krepšiu")}
       >
         <circle cx="300" cy="38" r="22" fill="#ffd23f" />
         <path d="M0 110q90-30 180-6t174-10v56H0z" fill="#7cc36b" />

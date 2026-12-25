@@ -1,10 +1,22 @@
+import { LOCALE, currentLang } from "./i18n";
+
+const locale = () => LOCALE[currentLang()];
+const cyrillic = () => currentLang() === "ru" || currentLang() === "uk";
+const unit = (km: boolean) => (cyrillic() ? (km ? "км" : "м") : km ? "km" : "m");
+
 export function distanceLabel(m: number): string {
-  if (m < 1000) return `~${Math.max(50, Math.round(m / 50) * 50)} m`;
-  return `~${(m / 1000).toFixed(1).replace(".", ",")} km`;
+  if (m < 1000) return `~${Math.max(50, Math.round(m / 50) * 50)} ${unit(false)}`;
+  return `~${(m / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit(true)}`;
 }
 
 export function agoLabel(iso: string, now = Date.now()): string {
   const min = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
+  if (currentLang() !== "lt") {
+    const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto", style: "short" });
+    if (min < 60) return min < 1 ? rtf.format(0, "second") : rtf.format(-min, "minute");
+    const hours = Math.round(min / 60);
+    return hours < 24 ? rtf.format(-hours, "hour") : rtf.format(-Math.round(hours / 24), "day");
+  }
   if (min < 1) return "ką tik";
   if (min < 60) return `prieš ${min} min.`;
   const h = Math.round(min / 60);
@@ -14,7 +26,7 @@ export function agoLabel(iso: string, now = Date.now()): string {
 }
 
 export function timeLabel(iso: string): string {
-  return new Date(iso).toLocaleTimeString("lt-LT", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 export function ageYears(birth: string, today = new Date()): number {
@@ -37,9 +49,10 @@ export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }
 
-/** Lithuanian vocative of a first name for greetings ("Vytautas" -> "Vytautai"); unknown endings stay as written. */
+/** Lithuanian vocative of a first name for greetings ("Vytautas" -> "Vytautai"); unknown endings and other languages: as written. */
 export function vocative(name: string): string {
   const n = firstName(name);
+  if (currentLang() !== "lt") return n;
   const rules: [RegExp, string][] = [
     [/([ij])as$/i, "$1au"], // Mikolajas -> Mikolajau
     [/ius$/i, "iau"], // Andrius -> Andriau
@@ -55,14 +68,15 @@ export function vocative(name: string): string {
 
 const MONTHS_GEN = ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"];
 
-/** "gegužės 15 d." for a YYYY-MM-DD date (local, no time zone shift). */
+/** "gegužės 15 d." ("15 May" etc. in other languages) for a YYYY-MM-DD date (no time zone shift). */
 export function dayLabel(ymd: string): string {
   const [y, m, d] = ymd.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return ymd;
+  if (currentLang() !== "lt") return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
   return `${MONTHS_GEN[m - 1]} ${d} d.`;
 }
 
-/** Date and time of an ISO timestamp in Lithuanian, e.g. "gegužės 12 d. 08:00". */
+/** Date and time of an ISO timestamp, e.g. "gegužės 12 d. 08:00". */
 export function whenLabel(iso: string): string {
   const t = new Date(iso);
   const ymd = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -70,7 +84,7 @@ export function whenLabel(iso: string): string {
 }
 
 export function radiusLabel(m: number): string {
-  return m < 1000 ? `${m} m` : `${m / 1000} km`;
+  return m < 1000 ? `${m} ${unit(false)}` : `${m / 1000} ${unit(true)}`;
 }
 
 /** Local YYYY-MM-DD for "today + n days". */

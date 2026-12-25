@@ -8,6 +8,7 @@ import { HelpingHeartArt } from "@/components/HelpingHeartArt";
 import { TopBar } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { errorText } from "@/lib/constants";
+import { tr } from "@/lib/i18n";
 
 function safeNext(n: string | null) {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/namai";
@@ -35,7 +36,7 @@ function LoginForm() {
       await api.sendCode(email.trim());
       setStep("code");
     } catch (x) {
-      setErr(/email/i.test(String(x)) ? "Patikrinkite el. pašto adresą." : errorText(x));
+      setErr(/email/i.test(String(x)) ? tr("Patikrinkite el. pašto adresą.") : errorText(x));
     } finally {
       setBusy(false);
     }
@@ -59,10 +60,10 @@ function LoginForm() {
     <div className="card mx-auto mt-6 max-w-md p-6 md:mt-14 md:p-8">
       {step === "email" ? (
         <form onSubmit={send} noValidate>
-          <HelpingHeartArt className="mb-4" title="Prisijunkite" sub="Kaimynai jau laukia šalia" />
-          <p className="mt-1.5 text-muted">Įrašykite el. paštą, atsiųsime 6 skaitmenų kodą. Slaptažodžio nereikia.</p>
+          <HelpingHeartArt className="mb-4" title={tr("Prisijunkite")} sub={tr("Kaimynai jau laukia šalia")} />
+          <p className="mt-1.5 text-muted">{tr("Įrašykite el. paštą, atsiųsime 6 skaitmenų kodą. Slaptažodžio nereikia.")}</p>
           <label htmlFor="email" className="label mt-6">
-            El. paštas
+            {tr("El. paštas")}
           </label>
           <input
             id="email"
@@ -81,24 +82,24 @@ function LoginForm() {
             </p>
           )}
           <button className="btn-primary mt-5 w-full" disabled={busy || !email.includes("@")}>
-            {busy ? "Siunčiame…" : "Gauti kodą"}
+            {busy ? tr("Siunčiame…") : tr("Gauti kodą")}
           </button>
           <p className="mt-5 flex items-start gap-2 text-[14px] text-muted">
             <Lock size={16} className="mt-0.5 shrink-0" aria-hidden />
-            Jūsų el. paštas niekam nerodomas. Naudojame jį tik prisijungimui.
+            {tr("Jūsų el. paštas niekam nerodomas. Naudojame jį tik prisijungimui.")}
           </p>
         </form>
       ) : (
         <form onSubmit={verify}>
           <button type="button" onClick={() => setStep("email")} className="-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-muted hover:text-ink">
-            <ArrowLeft size={18} aria-hidden /> Atgal
+            <ArrowLeft size={18} aria-hidden />{" "}{tr("Atgal")}
           </button>
-          <h1 className="mt-3 text-[26px] font-bold tracking-tight">Įveskite kodą</h1>
+          <h1 className="mt-3 text-[26px] font-bold tracking-tight">{tr("Įveskite kodą")}</h1>
           <p className="mt-1.5 text-muted">
-            Išsiuntėme kodą į <b className="text-ink">{email}</b>. Jei nematote, pažiūrėkite į „Šlamšto“ aplanką.
+            {tr("Išsiuntėme kodą į")}{" "}<b className="text-ink">{email}</b>{tr(". Jei nematote, pažiūrėkite į „Šlamšto“ aplanką.")}
           </p>
           <label htmlFor="code" className="label mt-6">
-            6 skaitmenų kodas
+            {tr("6 skaitmenų kodas")}
           </label>
           <input
             id="code"
@@ -117,10 +118,10 @@ function LoginForm() {
             </p>
           )}
           <button className="btn-primary mt-5 w-full" disabled={busy || code.length < 6}>
-            {busy ? "Tikriname…" : "Prisijungti"}
+            {busy ? tr("Tikriname…") : tr("Prisijungti")}
           </button>
           <button type="button" onClick={() => send()} className="btn-ghost mt-2 w-full" disabled={busy}>
-            Atsiųsti kodą dar kartą
+            {tr("Atsiųsti kodą dar kartą")}
           </button>
         </form>
       )}
@@ -133,7 +134,7 @@ export default function LoginPage() {
     <div className="min-h-dvh">
       <TopBar>
         <Link href="/saugumas" className="text-[15px] font-medium text-muted hover:text-ink">
-          Saugumas
+          {tr("Saugumas")}
         </Link>
       </TopBar>
       <main className="px-4">

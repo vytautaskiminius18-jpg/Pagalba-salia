@@ -29,6 +29,9 @@ export interface Me {
   helpedCount: number;
   acceptedTerms: string | null;
   acceptedPrivacy: string | null;
+  /** Drawn avatar code (lib/avatar.ts), and whether other people may see it. */
+  avatar: string | null;
+  avatarVisible: boolean;
 }
 
 export interface OnboardingInput {
@@ -131,6 +134,11 @@ export interface ReportInput {
   messageId?: string;
 }
 
+export interface RequestAvatars {
+  author: string | null;
+  helper: string | null;
+}
+
 export interface Api {
   mode: "live" | "demo";
   getUserId(): Promise<string | null>;
@@ -143,6 +151,10 @@ export interface Api {
   completeOnboarding(input: OnboardingInput): Promise<void>;
   acceptDocument(kind: "terms" | "privacy", version: string): Promise<void>;
   resendGuardianEmail(): Promise<void>;
+  /** Save the drawn avatar (null removes it) and whether others see it. */
+  setAvatar(code: string | null, visible: boolean): Promise<void>;
+  /** Avatars their owners chose to show, by request id. Never fails: no avatars means initials. */
+  avatarsFor(requestIds: string[]): Promise<Record<string, RequestAvatars>>;
 
   createRequest(input: NewRequestInput): Promise<string>;
   nearby(at: LatLng): Promise<NearbyRequest[]>;

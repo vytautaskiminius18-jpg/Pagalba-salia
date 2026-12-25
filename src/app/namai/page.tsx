@@ -9,36 +9,37 @@ import { Spinner, Steps } from "@/components/ui";
 import { errorText } from "@/lib/constants";
 import { agoLabel, firstName, vocative, whenLabel } from "@/lib/format";
 import type { MyRequest } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 const ACTIVE = ["open", "offered", "accepted", "delivered"];
 
 /** The author's own request: where it stands, and the one thing to do next. */
 function StatusCard({ r }: { r: MyRequest }) {
-  const helper = r.helperName ? firstName(r.helperName) : "Kaimynas";
+  const helper = r.helperName ? firstName(r.helperName) : tr("Kaimynas");
   const steps: { label: React.ReactNode; state: "done" | "now" | "todo" }[] = [
     r.published
-      ? { label: <>Paskelbta <span className="font-normal text-muted">· {agoLabel(r.createdAt)}</span></>, state: "done" }
-      : { label: <>Bus paskelbta {whenLabel(r.publishAt)}</>, state: "now" },
+      ? { label: <>{tr("Paskelbta")}{" "}<span className="font-normal text-muted">· {agoLabel(r.createdAt)}</span></>, state: "done" }
+      : { label: <>{tr("Bus paskelbta {publishAt}", { publishAt: whenLabel(r.publishAt) })}</>, state: "now" },
     {
-      label: r.status === "open" ? "Laukiama, kas atsilieps" : `${helper} siūlosi padėti`,
+      label: r.status === "open" ? tr("Laukiama, kas atsilieps") : tr("{helper} siūlosi padėti", { helper }),
       state: !r.published ? "todo" : r.status === "open" || r.status === "offered" ? "now" : "done",
     },
-    { label: "Padėjėjas pakeliui", state: r.status === "accepted" ? "now" : r.status === "delivered" ? "done" : "todo" },
-    { label: "Pagalba gauta", state: r.status === "delivered" ? "now" : "todo" },
+    { label: tr("Padėjėjas pakeliui"), state: r.status === "accepted" ? "now" : r.status === "delivered" ? "done" : "todo" },
+    { label: tr("Pagalba gauta"), state: r.status === "delivered" ? "now" : "todo" },
   ];
   const action =
     r.status === "offered"
-      ? "Žiūrėti, kas siūlosi"
+      ? tr("Žiūrėti, kas siūlosi")
       : r.status === "delivered"
-        ? "Ar gavote pagalbą?"
+        ? tr("Ar gavote pagalbą?")
         : r.status === "accepted" && r.checkAskedAt
-          ? `Ar ${helper} atėjo?`
+          ? tr("Ar {helper} atėjo?", { helper })
           : r.status === "accepted"
-            ? `Pokalbis su ${helper}`
-            : "Žiūrėti prašymą";
+            ? tr("Pokalbis su {helper}", { helper })
+            : tr("Žiūrėti prašymą");
   return (
     <section className="rounded-3xl border-[3px] border-brand bg-surface p-5">
-      <p className="text-[16px] font-bold text-brand">{r.onBehalf ? "Jūsų prašymas (už kitą žmogų)" : "Jūsų prašymas"}</p>
+      <p className="text-[16px] font-bold text-brand">{r.onBehalf ? tr("Jūsų prašymas (už kitą žmogų)") : tr("Jūsų prašymas")}</p>
       <p className="mt-1 text-[21px] leading-snug font-bold">{r.body}</p>
       <div className="mt-4">
         <Steps items={steps} />
@@ -54,17 +55,17 @@ function HelperCard({ r }: { r: MyRequest }) {
   const who = firstName(r.authorName);
   const line =
     r.status === "offered"
-      ? `Laukiama, kol ${who} patvirtins`
+      ? tr("Laukiama, kol {who} patvirtins", { who })
       : r.status === "accepted"
-        ? "Galite eiti padėti"
-        : "Laukiama, ar pagalba gauta";
+        ? tr("Galite eiti padėti")
+        : tr("Laukiama, ar pagalba gauta");
   return (
     <Link href={`/prasymas/${r.id}`} className="flex items-center gap-4 rounded-3xl border-2 border-line bg-surface p-4 hover:border-brand">
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
         <HandHeart size={24} aria-hidden />
       </span>
       <span className="min-w-0">
-        <span className="block text-[19px] font-bold">Jūs padedate: {who}</span>
+        <span className="block text-[19px] font-bold">{tr("Jūs padedate: {who}", { who })}</span>
         <span className="block truncate text-[16px] text-muted">{line}</span>
       </span>
     </Link>
@@ -84,25 +85,25 @@ function Welcome({ name, minor }: { name: string; minor: boolean }) {
     <>
       <div className="grid grid-cols-[minmax(0,1fr)_140px] items-center gap-3">
         <div>
-          <p className="text-[17px] text-muted">Laba diena, {vocative(name)}!</p>
+          <p className="text-[17px] text-muted">{tr("Laba diena, {name}!", { name: vocative(name) })}</p>
           <h1 className="mt-1 text-[27px] leading-[1.12] font-black tracking-tight text-poster-navy">
-            Ar gali padėti?{!minor && <span className="block text-poster-red">O gal pagalbos reikia tau?</span>}
+            {tr("Ar gali padėti?")}{!minor && <span className="block text-poster-red">{tr("O gal pagalbos reikia tau?")}</span>}
           </h1>
         </div>
         <div className="h-[210px] overflow-hidden rounded-3xl bg-surface-2">
           <img
             src="/home/hero.jpg"
-            alt="Dvi rankos tiesiasi viena į kitą saulėtame kaime"
+            alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
             className="h-full w-full object-cover"
             style={{ objectPosition: "60% 30%" }}
           />
         </div>
       </div>
-      <ul className="grid grid-cols-4 gap-1.5 text-center" aria-label="Kaip kaimynai padeda">
+      <ul className="grid grid-cols-4 gap-1.5 text-center" aria-label={tr("Kaip kaimynai padeda")}>
         {WAYS.map((w) => (
           <li key={w.label} className="flex flex-col items-center gap-1">
             <img src={w.icon} alt="" width={64} height={64} className="h-16 w-16" />
-            <span className="text-[14px] leading-tight font-bold">{w.label}</span>
+            <span className="text-[14px] leading-tight font-bold">{tr(w.label)}</span>
           </li>
         ))}
       </ul>
@@ -135,7 +136,7 @@ function Home() {
       {mine.length === 0 ? (
         <Welcome name={me.name} minor={me.isMinor} />
       ) : (
-        <h1 className="text-[34px] leading-tight font-bold">Laba diena, {vocative(me.name)}!</h1>
+        <h1 className="text-[34px] leading-tight font-bold">{tr("Laba diena, {name}!", { name: vocative(me.name) })}</h1>
       )}
 
       {me.isMinor ? (
@@ -143,13 +144,13 @@ function Home() {
           {!me.guardianConfirmed && (
             <div className="flex gap-3 rounded-2xl border-2 border-wait-line bg-wait p-4">
               <MailCheck className="mt-0.5 shrink-0" aria-hidden />
-              <p className="text-[17px]">Laukiame tėvų ar globėjo sutikimo. Paprašykite jų pažiūrėti el. paštą.</p>
+              <p className="text-[17px]">{tr("Laukiame tėvų ar globėjo sutikimo. Paprašykite jų pažiūrėti el. paštą.")}</p>
             </div>
           )}
           <Link href="/padeti" className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-3xl bg-brand p-6 text-center text-on-brand">
             <HandHeart size={60} strokeWidth={2} aria-hidden />
-            <span className="text-[32px] leading-tight font-bold">Padėti kitiems</span>
-            <span className="text-[19px]">Pažiūrėkite, kam šalia reikia pagalbos</span>
+            <span className="text-[32px] leading-tight font-bold">{tr("Padėti kitiems")}</span>
+            <span className="text-[19px]">{tr("Pažiūrėkite, kam šalia reikia pagalbos")}</span>
           </Link>
         </>
       ) : mine.length === 0 ? (
@@ -160,8 +161,8 @@ function Home() {
             </svg>
           </span>
           <span className="flex flex-col">
-            <span className="text-[24px] leading-tight font-extrabold">Man reikia pagalbos</span>
-            <span className="text-[17px]">Parašykite, ko reikia</span>
+            <span className="text-[24px] leading-tight font-extrabold">{tr("Man reikia pagalbos")}</span>
+            <span className="text-[17px]">{tr("Parašykite, ko reikia")}</span>
           </span>
         </Link>
       ) : (
@@ -171,7 +172,7 @@ function Home() {
           ))}
           {mine.length < 3 && (
             <Link href="/reikia" className="btn-secondary btn-big w-full">
-              <Plus size={24} aria-hidden /> Reikia dar pagalbos
+              <Plus size={24} aria-hidden />{" "}{tr("Reikia dar pagalbos")}
             </Link>
           )}
         </>
@@ -183,20 +184,20 @@ function Home() {
 
       {!me.isMinor && mine.length === 0 && (
         <p className="flex items-center gap-2.5 text-[16px] text-muted">
-          <Lock size={20} className="shrink-0 text-brand" aria-hidden /> Adresą matys tik jūsų patvirtintas kaimynas.
+          <Lock size={20} className="shrink-0 text-brand" aria-hidden />{" "}{tr("Adresą matys tik jūsų patvirtintas kaimynas.")}
         </p>
       )}
 
       {mine.length === 0 && (
         <p className="self-center rounded-full bg-poster-yellow px-4 py-2 text-[14px] font-black tracking-wide text-on-poster-yellow">
-          BENDRUOMENĖ PRASIDEDA NUO ŽMOGAUS
+          {tr("BENDRUOMENĖ PRASIDEDA NUO ŽMOGAUS")}
         </p>
       )}
 
       <p className="mt-auto pt-2 text-center text-[16px] text-muted">
-        Pavojus gyvybei?{" "}
+        {tr("Pavojus gyvybei?")}{" "}
         <a href="tel:112" className="font-bold text-danger underline">
-          Skambinkite 112
+          {tr("Skambinkite 112")}
         </a>
       </p>
     </div>

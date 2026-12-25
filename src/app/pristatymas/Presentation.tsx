@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Play, RotateCcw } from "lucide-react";
+import { tr } from "@/lib/i18n";
 
 /**
  * Public promo page to share as a link: the video plays, and when it ends a large tappable app icon
@@ -36,7 +37,7 @@ export function Presentation() {
           onPlay={() => setStarted(true)}
           onEnded={() => setEnded(true)}
         >
-          Jūsų naršyklė nepalaiko vaizdo įrašų.
+          {tr("Jūsų naršyklė nepalaiko vaizdo įrašų.")}
         </video>
 
         {!started && (
@@ -44,7 +45,7 @@ export function Presentation() {
             type="button"
             onClick={play}
             className="absolute inset-0 grid place-items-center bg-black/25"
-            aria-label="Paleisti filmuką"
+            aria-label={tr("Paleisti filmuką")}
           >
             <span className="grid h-24 w-24 place-items-center rounded-full bg-white/95 text-poster-navy shadow-lg">
               <Play size={44} fill="currentColor" aria-hidden />
@@ -54,13 +55,13 @@ export function Presentation() {
 
         {ended && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-bg/95 px-6 text-center">
-            <Link href="/" className="flex flex-col items-center gap-4 rounded-3xl p-3 focus-visible:outline-4" aria-label="Atidaryti programėlę Pagalba šalia">
+            <Link href="/" className="flex flex-col items-center gap-4 rounded-3xl p-3 focus-visible:outline-4" aria-label={tr("Atidaryti programėlę Pagalba šalia")}>
               <img src="/icons/icon-512.png" alt="" width={168} height={168} className="h-[168px] w-[168px] rounded-[40px] shadow-xl" />
-              <span className="text-[30px] leading-tight font-black text-poster-navy">Atidaryti programėlę</span>
+              <span className="text-[30px] leading-tight font-black text-poster-navy">{tr("Atidaryti programėlę")}</span>
             </Link>
-            <p className="text-[17px] font-bold text-poster-red">Paspauskite ikoną – programėlė atsidarys iškart</p>
+            <p className="text-[17px] font-bold text-poster-red">{tr("Paspauskite ikoną – programėlė atsidarys iškart")}</p>
             <button type="button" onClick={play} className="btn-ghost min-h-11">
-              <RotateCcw size={18} aria-hidden /> Žiūrėti dar kartą
+              <RotateCcw size={18} aria-hidden />{" "}{tr("Žiūrėti dar kartą")}
             </button>
           </div>
         )}
@@ -69,8 +70,8 @@ export function Presentation() {
       <Link href="/" className="flex w-full items-center gap-4 rounded-3xl bg-brand p-4 text-on-brand shadow-md hover:bg-brand-strong">
         <img src="/icons/icon-192.png" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl" />
         <span className="flex flex-col">
-          <span className="text-[22px] leading-tight font-extrabold">Atidaryti „Pagalba šalia“</span>
-          <span className="text-[16px]">Nemokama, be reklamų</span>
+          <span className="text-[22px] leading-tight font-extrabold">{tr("Atidaryti „Pagalba šalia“")}</span>
+          <span className="text-[16px]">{tr("Nemokama, be reklamų")}</span>
         </span>
       </Link>
     </main>

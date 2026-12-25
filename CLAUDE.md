@@ -3,7 +3,14 @@
 A help-request app (NOT a classifieds board): a person posts a concrete need ("my car battery is dead",
 "my dress ripped", "I broke my leg, need bread"), chooses how far to search (500 m / 1 km / 2 km, based on
 the problem size), and neighbors within that radius can accept it. Everyone can use it regardless of age;
-minors only do simple errands, under strict rules. UI language: Lithuanian (lt). Code and comments: English.
+minors only do simple errands, under strict rules. UI languages: Lithuanian (source) + en, pl, lv, et,
+uk, ru, de, fr, es. Code and comments: English.
+
+## Languages
+Write UI text as `tr("Lithuanian text", { vars })` from `@/lib/i18n`, only while rendering (never at module level),
+and add the same key to every file in `src/lib/i18n/`; `src/test/i18n.test.tsx` fails when one is missing. Requests
+and chat text are never translated; preset messages are stored in Lithuanian and translated when shown.
+Still Lithuanian only: push notifications, emails, Terms, Privacy, promo video.
 
 ## Stack
 - Next.js (App Router, TypeScript), Tailwind CSS

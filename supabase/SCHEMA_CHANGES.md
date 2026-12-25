@@ -1,3 +1,11 @@
+# 4 versija: avatarai
+
+Veikiančioje bazėje vieną kartą paleiskite `supabase/avatarai.sql` (Supabase > SQL Editor). Esami duomenys nekeičiami.
+
+- Lentelė `avatars`: tik piešinio kodas (skaitmenys), be teksto ir nuotraukų, ir `visible`. Tiesiogiai matoma tik sava eilutė.
+- `set_avatar(code, visible)`: išsaugoti arba (`null`) ištrinti.
+- `request_avatars(ids)`: kitų avatarai tik kai `visible = true`, tik matomiems prašymams, be naudotojų ID.
+
 # schema.sql: 3 versija (pagalbos eiga, laikmačiai, kelionės, platesnė paieška)
 
 Visos CLAUDE.md saugumo taisyklės išliko. Tikslus adresas dabar pasiekia padėjėją **tik autoriui jį

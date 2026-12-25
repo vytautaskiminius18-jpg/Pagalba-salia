@@ -28,7 +28,7 @@ export function Logo() {
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-[19px] font-bold tracking-tight text-ink">Pagalba šalia</span>
+      <span className="max-w-20 text-[17px] leading-[1.1] font-bold tracking-tight text-ink sm:max-w-none sm:text-[19px]">Pagalba šalia</span>
     </span>
   );
 }

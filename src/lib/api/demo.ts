@@ -5,9 +5,10 @@
  */
 import type { Api, Category, ChatMessage, LatLng, Me, MyRequest, NotificationPrefs, Radius, RequestDetail, Status, Trip } from "../types";
 import { ageYears, metersBetween } from "../format";
+import { decodeAvatar } from "../avatar";
 import { DEFAULT_PREFS, KID_SAFE } from "../constants";
 
-interface DUser { id: string; email: string; name: string; birth: string; guardianEmail: string | null; guardianConfirmed: boolean; skills: Category[]; helped: number; terms: string | null; privacy: string | null; prefs?: NotificationPrefs }
+interface DUser { id: string; email: string; name: string; birth: string; guardianEmail: string | null; guardianConfirmed: boolean; skills: Category[]; helped: number; terms: string | null; privacy: string | null; prefs?: NotificationPrefs; avatar?: string | null; avatarVisible?: boolean }
 interface DRequest {
   id: string; authorId: string; helperId: string | null; declined: string[]; category: Category; urgency: MyRequest["urgency"]; body: string; radius: Radius;
   status: Status; exact: LatLng; approx: LatLng; place: string | null; note: string | null; dest: string | null; onBehalf: boolean; neededOn: string | null;
@@ -26,6 +27,8 @@ const NEIGHBORS: [string, string, string][] = [
   ["n5", "Birutė", "1944-12-05"],
   ["n6", "Marius", "1988-04-17"],
 ];
+/** Some demo neighbors show an avatar, the others an initial. */
+const DEMO_AVATARS: Record<string, string> = { n1: "a1.0.2.5.1.5.3", n2: "a1.1.0.1.2.2.0", n4: "a1.0.5.4.0.4.1", n6: "a1.1.7.2.3.0.2" };
 // [author, category, urgency, body, radius, east m, north m, minutes ago]
 const SEED: [string, Category, MyRequest["urgency"], string, Radius, number, number, number][] = [
   ["n1", "shop", "now", "Susilaužiau koją, reikia duonos ir pieno iš parduotuvės. Pinigus atiduosiu prie durų.", 2000, 1200, 1150, 15],
@@ -184,6 +187,7 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
         id: u.id, email: u.email, name: u.name, skills: u.skills, birthDate: u.birth, isMinor: isMinor(u),
         guardianEmail: u.guardianEmail, guardianConfirmed: u.guardianConfirmed, helpedCount: u.helped,
         acceptedTerms: u.terms, acceptedPrivacy: u.privacy,
+        avatar: u.avatar ?? null, avatarVisible: u.avatarVisible ?? true,
       };
     },
     async completeOnboarding(i) {
@@ -215,6 +219,20 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
     },
     async resendGuardianEmail() {
       await delay();
+    },
+    async setAvatar(code, visible) {
+      const s = load(), u = meUser();
+      if (code && !decodeAvatar(code)) throw new Error("bad_avatar");
+      Object.assign(u, { avatar: code, avatarVisible: visible });
+      save(s);
+    },
+    async avatarsFor(requestIds) {
+      const s = load();
+      const of = (id: string | null) => {
+        const u = id ? s.users[id] : null;
+        return u ? (u.avatar && u.avatarVisible !== false ? u.avatar : (DEMO_AVATARS[u.id] ?? null)) : null;
+      };
+      return Object.fromEntries(s.requests.filter((r) => requestIds.includes(r.id)).map((r) => [r.id, { author: of(r.authorId), helper: of(r.helperId) }]));
     },
     async demoConfirmGuardian() {
       const s = load(), u = meUser();

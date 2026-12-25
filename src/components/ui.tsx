@@ -5,9 +5,12 @@ import { CalendarDays, CarFront, Loader2, type LucideIcon } from "lucide-react";
 import { dayLabel } from "@/lib/format";
 import type { Category, Status, Urgency } from "@/lib/types";
 import { CATEGORIES, URGENCY } from "@/lib/constants";
+import { decodeAvatar } from "@/lib/avatar";
+import { AvatarArt } from "./AvatarArt";
 import { CategoryIcon } from "./icons";
+import { tr } from "@/lib/i18n";
 
-export function Spinner({ label = "Kraunama…" }: { label?: string }) {
+export function Spinner({ label = tr("Kraunama…") }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 py-14 text-muted" role="status">
       <Loader2 className="animate-spin" size={22} /> {label}
@@ -39,7 +42,7 @@ export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
   if (u === "planned")
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
-        <CalendarDays size={14} aria-hidden /> {date ? dayLabel(date) : URGENCY[u]}
+        <CalendarDays size={14} aria-hidden /> {date ? dayLabel(date) : tr(URGENCY[u])}
       </span>
     );
   return (
@@ -49,7 +52,7 @@ export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
       } text-[14px] font-bold`}
     >
       {u === "now" && <span className="h-2 w-2 animate-pulse rounded-full bg-urgent" />}
-      {URGENCY[u]}
+      {tr(URGENCY[u])}
     </span>
   );
 }
@@ -57,7 +60,7 @@ export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
 export function CategoryTag({ c }: { c: Category }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-[13px] font-semibold text-muted">
-      <CategoryIcon c={c} size={14} /> {CATEGORIES[c].label}
+      <CategoryIcon c={c} size={14} /> {tr(CATEGORIES[c].label)}
     </span>
   );
 }
@@ -71,13 +74,13 @@ const STATUS: Record<Status, { text: string; cls: string }> = {
   cancelled: { text: "Atšaukta", cls: "bg-surface-2 text-muted" },
 };
 export function StatusTag({ s }: { s: Status }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS[s].cls}`}>{STATUS[s].text}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS[s].cls}`}>{tr(STATUS[s].text)}</span>;
 }
 
 export function TransportTag() {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
-      <CarFront size={14} aria-hidden /> Reikės transporto
+      <CarFront size={14} aria-hidden />{" "}{tr("Reikės transporto")}
     </span>
   );
 }
@@ -119,7 +122,10 @@ export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title
   );
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** The person's drawn avatar if they made one and show it, otherwise the first letter of the name. */
+export function Avatar({ name, size = 40, code }: { name: string; size?: number; code?: string | null }) {
+  const parts = decodeAvatar(code);
+  if (parts) return <AvatarArt parts={parts} size={size} />;
   const ch = (name.trim()[0] ?? "?").toUpperCase();
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;

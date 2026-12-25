@@ -1,4 +1,5 @@
 import type { Category, NotificationPrefs, Radius, Urgency } from "./types";
+import { tr } from "@/lib/i18n";
 
 export const TERMS_VERSION = "2026-11-30";
 export const PRIVACY_VERSION = "2026-11-30";
@@ -55,6 +56,7 @@ export const ERROR_TEXT: Record<string, string> = {
   consent_required: "Pažymėkite, kad sutinkate su taisyklėmis.",
   bad_birth_date: "Patikrinkite gimimo datą.",
   minors_cannot_request: "Jaunesni nei 18 m. prašymų skelbti negali. Paprašykite tėvų.",
+  bad_avatar: "Nepavyko išsaugoti avataro.",
   bad_radius: "Pasirinkite atstumą.",
   bad_location: "Nepavyko nustatyti vietos.",
   too_many_open: "Vienu metu galite turėti iki 3 aktyvių prašymų.",
@@ -72,8 +74,8 @@ export const ERROR_TEXT: Record<string, string> = {
 
 export function errorText(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e);
-  for (const key of Object.keys(ERROR_TEXT)) if (msg.includes(key)) return ERROR_TEXT[key];
-  if (/fetch|network|Failed to fetch/i.test(msg)) return "Nėra interneto ryšio. Patikrinkite ryšį ir bandykite dar kartą.";
-  if (/otp|token.*(expired|invalid)/i.test(msg)) return "Kodas neteisingas arba nebegalioja. Paprašykite naujo.";
-  return "Kažkas nepavyko. Bandykite dar kartą.";
+  for (const key of Object.keys(ERROR_TEXT)) if (msg.includes(key)) return tr(ERROR_TEXT[key]);
+  if (/fetch|network|Failed to fetch/i.test(msg)) return tr("Nėra interneto ryšio. Patikrinkite ryšį ir bandykite dar kartą.");
+  if (/otp|token.*(expired|invalid)/i.test(msg)) return tr("Kodas neteisingas arba nebegalioja. Paprašykite naujo.");
+  return tr("Kažkas nepavyko. Bandykite dar kartą.");
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getApi } from "@/lib/api";
+import { loadLang, savedLang, tr, type Lang } from "@/lib/i18n";
 import type { Api, Me } from "@/lib/types";
 
 interface Toast { id: number; text: string; tone: "ok" | "error" }
@@ -13,6 +14,7 @@ interface AppState {
   me: Me | null;
   refreshMe: () => Promise<Me | null>;
   toast: (text: string, tone?: Toast["tone"]) => void;
+  setLang: (lang: Lang) => Promise<void>;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -23,6 +25,7 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
   const [userId, setUserId] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [lang, setLangState] = useState<Lang>("lt"); // the server always renders Lithuanian
   const seq = useRef(0);
 
   const refreshMe = useCallback(async () => {
@@ -34,6 +37,8 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
   useEffect(() => {
     let alive = true;
     (async () => {
+      const saved = savedLang();
+      if (saved !== "lt") await loadLang(saved).then(() => alive && setLangState(saved), () => undefined);
       const id = await api.getUserId();
       if (!alive) return;
       setUserId(id);
@@ -57,11 +62,24 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4500);
   }, []);
 
-  const value = useMemo(() => ({ api, ready, userId, me, refreshMe, toast }), [api, ready, userId, me, refreshMe, toast]);
+  const setLang = useCallback(
+    async (next: Lang) => {
+      try {
+        await loadLang(next, true);
+        setLangState(next);
+      } catch {
+        toast(tr("Nėra interneto ryšio. Patikrinkite ryšį ir bandykite dar kartą."), "error");
+      }
+    },
+    [toast],
+  );
+
+  const value = useMemo(() => ({ api, ready, userId, me, refreshMe, toast, setLang }), [api, ready, userId, me, refreshMe, toast, setLang]);
 
   return (
     <Ctx.Provider value={value}>
-      {children}
+      {/* A new key remounts the screen, so every tr() call runs again in the new language. */}
+      <Fragment key={lang}>{children}</Fragment>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
         {toasts.map((t) => (
           <div

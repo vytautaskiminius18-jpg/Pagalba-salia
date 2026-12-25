@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { LatLng } from "./types";
+import { tr } from "@/lib/i18n";
 
 export type LocState =
   | { status: "idle" }
@@ -19,7 +20,7 @@ export function useLocation() {
     () =>
       new Promise<LatLng | null>((resolve) => {
         if (typeof navigator === "undefined" || !navigator.geolocation) {
-          setState({ status: "error", message: "Jūsų naršyklė negali nustatyti vietos." });
+          setState({ status: "error", message: tr("Jūsų naršyklė negali nustatyti vietos.") });
           return resolve(null);
         }
         setState({ status: "asking" });
@@ -33,7 +34,7 @@ export function useLocation() {
             resolve(at);
           },
           (e) => {
-            setState(e.code === e.PERMISSION_DENIED ? { status: "denied" } : { status: "error", message: "Nepavyko nustatyti vietos. Bandykite lauke arba prie lango." });
+            setState(e.code === e.PERMISSION_DENIED ? { status: "denied" } : { status: "error", message: tr("Nepavyko nustatyti vietos. Bandykite lauke arba prie lango.") });
             resolve(null);
           },
           { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },

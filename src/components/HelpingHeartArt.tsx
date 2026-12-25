@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { tr } from "@/lib/i18n";
 
 /** Welcome header for sign-in and onboarding: title on the left, the photo of two helping hands on the right. */
 export function HelpingHeartArt({ title, sub, className = "" }: { title: ReactNode; sub: ReactNode; className?: string }) {
@@ -11,7 +14,7 @@ export function HelpingHeartArt({ title, sub, className = "" }: { title: ReactNo
       <div className="h-[190px] overflow-hidden rounded-3xl bg-surface-2">
         <img
           src="/home/hero.jpg"
-          alt="Dvi rankos tiesiasi viena į kitą saulėtame kaime"
+          alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
           className="h-full w-full object-cover"
           style={{ objectPosition: "60% 25%" }}
         />

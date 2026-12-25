@@ -289,6 +289,27 @@ select tests.login('00000000-0000-0000-0000-00000000000b');
 select accept_request((select id from ids where category = 'shop'));
 select tests.login('00000000-0000-0000-0000-00000000000a');
 select confirm_helper((select id from ids where category = 'shop'));
+-- Avatars ------------------------------------------------------------------------------------------
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.throws($$select set_avatar('<script>', true)$$, 'bad_avatar', 'avatar accepts only a drawing code');
+select tests.throws($$insert into avatars(user_id, code) values (auth.uid(), 'a1.0.0.0.0.0.0')$$, 'permission denied', 'avatars are written only through set_avatar');
+select set_avatar('a1.0.1.2.3.4.5', true);
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select set_avatar('a1.1.1.1.1.1.1', false);
+select tests.ok((select count(*) from avatars) = 1, 'avatars table shows only the own row');
+select tests.ok((select author_avatar = 'a1.0.1.2.3.4.5' and helper_avatar is null
+  from request_avatars(array[(select id from ids where category = 'shop')])), 'helper sees the visible author avatar, not a hidden one');
+select set_avatar('a1.1.1.1.1.1.1', true);
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.ok((select helper_avatar = 'a1.1.1.1.1.1.1' from request_avatars(array[(select id from ids where category = 'shop')])), 'author sees the helper avatar when shown');
+select set_avatar('a1.0.1.2.3.4.5', false);
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select tests.ok((select author_avatar is null from request_avatars(array[(select id from ids where category = 'shop')])), 'hidden author avatar is not sent');
+select tests.login('00000000-0000-0000-0000-00000000000e');
+select tests.throws($$select * from request_avatars(array[gen_random_uuid()])$$, 'onboarding_required', 'avatars need a finished profile') where not exists (select 1 from profiles where id = auth.uid());
+select tests.ok((select count(*) from request_avatars(array[(select id from ids where category = 'shop')])) = 0, 'strangers get no avatars of a taken request') where exists (select 1 from profiles where id = auth.uid());
+
+select tests.login('00000000-0000-0000-0000-00000000000a');
 select complete_request((select id from ids where category = 'shop'), 'Ačiū labai!');
 select tests.ok((select count(*) from request_private where request_id = (select id from ids where category = 'shop')) = 0, 'exact location deleted after completion');
 select tests.ok((select export_my_data() -> 'my_requests' ->> 0) is not null, 'export_my_data returns own data');
@@ -301,6 +322,7 @@ select tests.ok((select helper_id is null and status = 'done' from requests wher
 -- anon cannot call anything
 set role anon;
 select tests.throws($$select * from nearby_requests(54.68, 25.28)$$, 'permission denied', 'anon cannot call nearby_requests');
+select tests.throws($$select * from request_avatars(array[gen_random_uuid()])$$, 'permission denied', 'anon cannot read avatars');
 select tests.throws($$select * from profiles$$, 'permission denied', 'anon cannot read profiles');
 reset role;
 set role service_role;

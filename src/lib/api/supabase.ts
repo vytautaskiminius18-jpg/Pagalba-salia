@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Api, ChatMessage, Me, MyRequest, NearbyRequest, RequestDetail, Trip } from "../types";
 import { ageYears } from "../format";
 import { DEFAULT_PREFS } from "../constants";
+import { tr } from "../i18n";
 
 const REQUEST_COLUMNS =
   "id, category, urgency, body, radius_m, status, created_at, offered_at, accepted_at, check_asked_at, delivered_at, done_at, thanks_note, " +
@@ -35,7 +36,7 @@ function toMyRequest(r: Row, uid: string): MyRequest {
     doneAt: (r.done_at as string) ?? null,
     thanksNote: (r.thanks_note as string) ?? null,
     authorId: r.author_id as string,
-    authorName: r.author?.display_name ?? "Kaimynas",
+    authorName: r.author?.display_name ?? tr("Kaimynas"),
     helperId: (r.helper_id as string) ?? null,
     helperName: r.helper?.display_name ?? null,
     helperHelpedCount: r.helper?.helped_count ?? null,
@@ -85,10 +86,12 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const { data: s } = await sb.auth.getSession();
       const user = s.session?.user;
       if (!user) return null;
-      const [p, pp, c] = await Promise.all([
+      const [p, pp, c, av] = await Promise.all([
         sb.from("profiles").select("display_name, skills, helped_count").eq("id", user.id).maybeSingle(),
         sb.from("profile_private").select("birth_date, guardian_email, guardian_confirmed").eq("id", user.id).maybeSingle(),
         sb.from("consents").select("kind, version").order("accepted_at", { ascending: false }),
+        // Missing until supabase/avatarai.sql has been run: then simply no avatar.
+        sb.from("avatars").select("code, visible").eq("user_id", user.id).maybeSingle(),
       ]);
       if (!p.data || !pp.data) return null;
       const consents = (c.data ?? []) as { kind: string; version: string }[];
@@ -104,6 +107,8 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         guardianConfirmed: pp.data.guardian_confirmed,
         acceptedTerms: consents.find((x) => x.kind === "terms")?.version ?? null,
         acceptedPrivacy: consents.find((x) => x.kind === "privacy")?.version ?? null,
+        avatar: av.data?.code ?? null,
+        avatarVisible: av.data?.visible ?? true,
       };
     },
     async completeOnboarding(i) {
@@ -126,6 +131,16 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     async resendGuardianEmail() {
       const { error } = await sb.functions.invoke("guardian", { body: { action: "send" } });
       if (error) throw new Error(error.message);
+    },
+
+    async setAvatar(code, visible) {
+      check(await sb.rpc("set_avatar", { p_code: code, p_visible: visible }));
+    },
+    async avatarsFor(requestIds) {
+      if (!requestIds.length) return {};
+      const { data } = await sb.rpc("request_avatars", { p_requests: requestIds.slice(0, 100) });
+      const rows = (data ?? []) as { request_id: string; author_avatar: string | null; helper_avatar: string | null }[];
+      return Object.fromEntries(rows.map((r) => [r.request_id, { author: r.author_avatar, helper: r.helper_avatar }]));
     },
 
     async createRequest(i) {

@@ -36,6 +36,11 @@ export default function PrivacyPage() {
             <td>Sutarties vykdymas</td>
           </tr>
           <tr>
+            <td>Avataras (jei susikuriate)</td>
+            <td>Pieštas, be nuotraukos. Kitiems rodomas tik jei leidžiate; išjungti ar ištrinti galite „Mano“ skiltyje.</td>
+            <td>Sutarties vykdymas</td>
+          </tr>
+          <tr>
             <td>Gimimo data</td>
             <td>Amžiaus taisyklėms taikyti (nuo 14 m., nepilnamečių apsauga). Kitiems nerodoma.</td>
             <td>Teisinė prievolė ir teisėtas interesas apsaugoti nepilnamečius</td>

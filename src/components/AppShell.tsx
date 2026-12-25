@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ChevronLeft, HandHeart, House, MessageCircle } from "lucide-react";
+import { LanguagePicker } from "./LanguagePicker";
 import { Logo } from "./Logo";
 import { useApp } from "./AppProvider";
 import { Spinner } from "./ui";
+import { tr } from "@/lib/i18n";
 
 /** Main menu: shown ONLY on the home screen. Every other screen has a single "back" link. */
 const TABS = [
@@ -20,7 +22,7 @@ export function DemoBanner() {
   if (api.mode !== "demo") return null;
   return (
     <div className="bg-ink px-4 py-1.5 text-center text-[13px] font-medium text-bg">
-      Demonstracinė versija: duomenys saugomi tik šiame įrenginyje. Prisijungimo kodas <b>123456</b>.
+      {tr("Demonstracinė versija: duomenys saugomi tik šiame įrenginyje. Prisijungimo kodas")}{" "}<b>123456</b>.
     </div>
   );
 }
@@ -29,17 +31,20 @@ export function TopBar({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <DemoBanner />
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 md:px-6">
-        <Link href="/" aria-label="Pagalba šalia, pradžia">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 md:px-6">
+        <Link href="/" aria-label={tr("Pagalba šalia, pradžia")}>
           <Logo />
         </Link>
-        {children}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguagePicker />
+          {children}
+        </div>
       </div>
     </header>
   );
 }
 
-export function BackLink({ href, label = "Atgal" }: { href?: string; label?: string }) {
+export function BackLink({ href, label = tr("Atgal") }: { href?: string; label?: string }) {
   const router = useRouter();
   const cls = "-ml-2 inline-flex min-h-12 items-center gap-1 rounded-full px-2 text-[18px] font-bold text-ink hover:bg-surface-2";
   const inner = (
@@ -81,14 +86,14 @@ export function AppShell({ children, wide = false, home = false, back }: { child
       {home ? (
         <TopBar>
           <Link href="/mano" className="inline-flex min-h-12 items-center rounded-xl border-2 border-ink px-4 text-[18px] font-bold text-ink hover:bg-surface-2">
-            Mano
+            {tr("Mano")}
           </Link>
         </TopBar>
       ) : (
         <header className="sticky top-0 z-30 bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <DemoBanner />
           <div className={`mx-auto flex h-16 w-full items-center px-4 md:px-6 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
-            <BackLink href={back?.href ?? "/namai"} label={back?.label ?? "Pradžia"} />
+            <BackLink href={back?.href ?? "/namai"} label={back?.label ?? tr("Pradžia")} />
           </div>
         </header>
       )}
@@ -98,7 +103,7 @@ export function AppShell({ children, wide = false, home = false, back }: { child
       </main>
 
       {home && (
-        <nav aria-label="Pagrindinis meniu" className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+        <nav aria-label={tr("Pagrindinis meniu")} className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           <div className="mx-auto flex max-w-xl">
             {TABS.map((t) => {
               const active = path === t.href;
@@ -107,10 +112,10 @@ export function AppShell({ children, wide = false, home = false, back }: { child
                   key={t.href}
                   href={t.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 pt-2 pb-2 text-[16px] font-bold ${active ? "text-brand" : "text-muted hover:text-ink"}`}
+                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-2 text-center text-[16px] leading-tight font-bold ${active ? "text-brand" : "text-muted hover:text-ink"}`}
                 >
                   <t.icon size={26} strokeWidth={2.2} aria-hidden />
-                  {t.label}
+                  {tr(t.label)}
                 </Link>
               );
             })}

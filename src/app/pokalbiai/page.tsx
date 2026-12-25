@@ -9,13 +9,14 @@ import { CategoryTag, Empty, PageTitle, Spinner, StatusTag } from "@/components/
 import { errorText } from "@/lib/constants";
 import { agoLabel, firstName } from "@/lib/format";
 import type { MyRequest } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 function Row({ r }: { r: MyRequest }) {
   const who =
     r.role === "helper"
-      ? `Padedate: ${firstName(r.authorName)}`
+      ? tr("Padedate: {authorName}", { authorName: firstName(r.authorName) })
       : r.helperName
-        ? `${r.status === "offered" ? "Siūlosi" : "Padeda"}: ${firstName(r.helperName)}`
+        ? `${r.status === "offered" ? tr("Siūlosi") : tr("Padeda")}: ${firstName(r.helperName)}`
         : agoLabel(r.createdAt);
   return (
     <li className="min-w-0">
@@ -50,11 +51,11 @@ function Chats() {
   const past = list.filter((r) => ["done", "cancelled"].includes(r.status));
   return (
     <>
-      <PageTitle sub="Jūsų prašymai ir tie, kuriems padedate.">Pokalbiai</PageTitle>
+      <PageTitle sub={tr("Jūsų prašymai ir tie, kuriems padedate.")}>{tr("Pokalbiai")}</PageTitle>
       {!active.length ? (
         <div className="card">
-          <Empty icon={Inbox} title="Aktyvių pokalbių nėra">
-            Kai paprašysite pagalbos ar pasisiūlysite padėti, pokalbis atsiras čia.
+          <Empty icon={Inbox} title={tr("Aktyvių pokalbių nėra")}>
+            {tr("Kai paprašysite pagalbos ar pasisiūlysite padėti, pokalbis atsiras čia.")}
           </Empty>
         </div>
       ) : (
@@ -66,7 +67,7 @@ function Chats() {
       )}
       {past.length > 0 && (
         <details className="mt-5">
-          <summary className="cursor-pointer text-[18px] font-bold text-muted">Ankstesni ({past.length})</summary>
+          <summary className="cursor-pointer text-[18px] font-bold text-muted">{tr("Ankstesni ({n})", { n: past.length })}</summary>
           <ul className="mt-3 grid gap-3">
             {past.map((r) => (
               <Row key={r.id} r={r} />

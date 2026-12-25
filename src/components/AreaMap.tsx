@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { LatLng } from "@/lib/types";
 import { APPROX_AREA_M } from "@/lib/constants";
+import { radiusLabel } from "@/lib/format";
+import { tr } from "@/lib/i18n";
 
 export interface MapArea {
   id: string;
@@ -81,7 +83,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
   };
   const rings = previewRadius ? [] : exact ? [] : range > 2200 ? [2000, 5000, 10000].filter((m) => m < range) : [500, 1000, 2000];
   return (
-    <svg viewBox="0 0 320 320" className="block h-auto w-full rounded-3xl border border-line bg-surface-2" role="img" aria-label={label ?? "Schematinis žemėlapis"}>
+    <svg viewBox="0 0 320 320" className="block h-auto w-full rounded-3xl border border-line bg-surface-2" role="img" aria-label={label ?? tr("Schematinis žemėlapis")}>
       <defs>
         <pattern id="blocks" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
           <rect width="40" height="40" fill="var(--surface-2)" />
@@ -97,7 +99,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
         <g key={m}>
           <circle cx="160" cy="160" r={m * k} fill="none" stroke="var(--muted)" strokeDasharray="4 5" opacity="0.55" />
           <text x={166} y={160 - m * k - 4} fontSize="11" fill="var(--muted)" fontWeight="600">
-            {m < 1000 ? `${m} m` : `${m / 1000} km`}
+            {radiusLabel(m)}
           </text>
         </g>
       ))}
@@ -105,7 +107,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
         <>
           <circle cx="160" cy="160" r={previewRadius * k} fill="var(--brand)" fillOpacity="0.14" stroke="var(--brand)" strokeWidth="2" />
           <text x="160" y={160 - previewRadius * k + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--brand)">
-            {previewRadius < 1000 ? `${previewRadius} m` : `${previewRadius / 1000} km`}
+            {radiusLabel(previewRadius)}
           </text>
         </>
       )}
@@ -118,7 +120,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
             key={a.id}
             role="button"
             tabIndex={0}
-            aria-label="Apytikslė prašymo vieta"
+            aria-label={tr("Apytikslė prašymo vieta")}
             className="cursor-pointer"
             onClick={() => onSelect?.(a.id)}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect?.(a.id)}
@@ -147,7 +149,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
           <circle cx="160" cy="160" r="13" fill="var(--focus)" opacity="0.18" />
           <circle cx="160" cy="160" r="7" fill="var(--focus)" stroke="var(--surface)" strokeWidth="2.5" />
           <text x="160" y="186" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)">
-            Jūs
+            {tr("Jūs")}
           </text>
         </g>
       )}
@@ -267,5 +269,5 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
 
   useEffect(sync, [center.lat, center.lng, areas, selected, previewRadius, exact, showMe]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={el} role="img" aria-label={label ?? "Žemėlapis"} className="h-[340px] w-full overflow-hidden rounded-3xl border border-line md:h-[420px]" />;
+  return <div ref={el} role="img" aria-label={label ?? tr("Žemėlapis")} className="h-[340px] w-full overflow-hidden rounded-3xl border border-line md:h-[420px]" />;
 }

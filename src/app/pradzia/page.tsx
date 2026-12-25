@@ -12,6 +12,7 @@ import { Note, Spinner } from "@/components/ui";
 import { KID_SAFE, PRIVACY_VERSION, TERMS_VERSION, errorText } from "@/lib/constants";
 import { ageYears } from "@/lib/format";
 import type { Category } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 function Onboarding() {
   const { api, ready, userId, me, refreshMe } = useApp();
@@ -42,11 +43,11 @@ function Onboarding() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setErr("");
-    if (name.trim().length < 2) return setErr("Įrašykite vardą (bent 2 raidės).");
-    if (age === null || age > 119) return setErr("Įrašykite gimimo datą.");
+    if (name.trim().length < 2) return setErr(tr("Įrašykite vardą (bent 2 raidės)."));
+    if (age === null || age > 119) return setErr(tr("Įrašykite gimimo datą."));
     if (tooYoung) return;
-    if (minor && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(guardian.trim())) return setErr("Įrašykite tėvų ar globėjo el. paštą.");
-    if (!terms) return setErr("Pažymėkite, kad sutinkate su sąlygomis ir privatumo politika.");
+    if (minor && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(guardian.trim())) return setErr(tr("Įrašykite tėvų ar globėjo el. paštą."));
+    if (!terms) return setErr(tr("Pažymėkite, kad sutinkate su sąlygomis ir privatumo politika."));
     setBusy(true);
     try {
       await api.completeOnboarding({
@@ -75,42 +76,42 @@ function Onboarding() {
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-soft text-brand">
           <MailCheck size={32} aria-hidden />
         </span>
-        <h1 className="mt-5 text-[26px] font-bold">Beveik baigta!</h1>
+        <h1 className="mt-5 text-[26px] font-bold">{tr("Beveik baigta!")}</h1>
         <p className="mt-2 text-muted">
-          Išsiuntėme laišką į <b className="text-ink">{guardian}</b>. Kai tėvai ar globėjas paspaus nuorodą laiške, galėsite padėti kaimynams.
+          {tr("Išsiuntėme laišką į")}{" "}<b className="text-ink">{guardian}</b>{tr(". Kai tėvai ar globėjas paspaus nuorodą laiške, galėsite padėti kaimynams.")}
         </p>
         <Note icon={UsersRound} tone="brand">
-          Papasakokite tėvams apie programėlę ir paprašykite pažiūrėti el. paštą.
+          {tr("Papasakokite tėvams apie programėlę ir paprašykite pažiūrėti el. paštą.")}
         </Note>
         <button className="btn-primary mt-6 w-full" onClick={() => router.replace("/namai")}>
-          Gerai
+          {tr("Gerai")}
         </button>
       </div>
     );
 
   return (
     <form onSubmit={submit} className="mx-auto mt-4 max-w-xl pb-16 md:mt-10" noValidate>
-      <HelpingHeartArt title="Susipažinkime" sub="Tai užtruks mažiau nei minutę." />
+      <HelpingHeartArt title={tr("Susipažinkime")} sub={tr("Tai užtruks mažiau nei minutę.")} />
 
       <div className="card mt-6 space-y-6">
         <div>
           <label htmlFor="name" className="label">
-            Jūsų vardas
+            {tr("Jūsų vardas")}
           </label>
-          <input id="name" className="field" autoComplete="given-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Pvz., Ona" />
-          <p className="hint mt-1.5">Kaimynai matys tik vardą. Pavardės nereikia.</p>
+          <input id="name" className="field" autoComplete="given-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("Pvz., Ona")} />
+          <p className="hint mt-1.5">{tr("Kaimynai matys tik vardą. Pavardės nereikia.")}</p>
         </div>
 
         <div>
           <label htmlFor="birth" className="label">
-            Gimimo data
+            {tr("Gimimo data")}
           </label>
           <input id="birth" type="date" className="field" max={maxDate} min="1900-01-01" value={birth} onChange={(e) => setBirth(e.target.value)} />
-          <p className="hint mt-1.5">Niekam nerodoma. Reikia, kad jaunesniems pritaikytume saugumo taisykles. Vėliau pakeisti negalėsite.</p>
+          <p className="hint mt-1.5">{tr("Niekam nerodoma. Reikia, kad jaunesniems pritaikytume saugumo taisykles. Vėliau pakeisti negalėsite.")}</p>
           {tooYoung && (
             <div className="mt-3">
               <Note icon={ShieldCheck} tone="urgent">
-                Programėle galima naudotis nuo 14 metų. Ačiū, kad norite padėti! Paprašykite tėvų, gal galite padėti kartu su jais.
+                {tr("Programėle galima naudotis nuo 14 metų. Ačiū, kad norite padėti! Paprašykite tėvų, gal galite padėti kartu su jais.")}
               </Note>
             </div>
           )}
@@ -119,22 +120,22 @@ function Onboarding() {
         {minor && (
           <div className="rounded-2xl border-[1.5px] border-brand/40 bg-brand-soft p-4">
             <label htmlFor="guardian" className="label">
-              Tėvų ar globėjo el. paštas
+              {tr("Tėvų ar globėjo el. paštas")}
             </label>
             <input id="guardian" type="email" inputMode="email" className="field" value={guardian} onChange={(e) => setGuardian(e.target.value)} placeholder="mama@pastas.lt" />
             <ul className="mt-3 space-y-1.5 text-[15px]">
-              <li>• Išsiųsime jiems laišką, kad jie leistų jums padėti.</li>
-              <li>• Galėsite padėti tik paprastais darbais: nupirkti, atnešti.</li>
-              <li>• Visada pasakykite tėvams, kur einate. Į svetimus namus neikite.</li>
+              <li>{tr("• Išsiųsime jiems laišką, kad jie leistų jums padėti.")}</li>
+              <li>{tr("• Galėsite padėti tik paprastais darbais: nupirkti, atnešti.")}</li>
+              <li>{tr("• Visada pasakykite tėvams, kur einate. Į svetimus namus neikite.")}</li>
             </ul>
           </div>
         )}
 
         {!tooYoung && (
           <div>
-            <span className="label">Kuo galite padėti? (nebūtina)</span>
+            <span className="label">{tr("Kuo galite padėti? (nebūtina)")}</span>
             <SkillPicker value={skills} onChange={setSkills} minor={minor} />
-            <p className="hint mt-2">Pirmiausia parodysime jums tinkamus prašymus.</p>
+            <p className="hint mt-2">{tr("Pirmiausia parodysime jums tinkamus prašymus.")}</p>
           </div>
         )}
       </div>
@@ -144,13 +145,12 @@ function Onboarding() {
           <label className="card mt-4 flex cursor-pointer items-start gap-3.5">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-[var(--brand)]" />
             <span>
-              Sutinku su{" "}
+              {tr("Sutinku su")}{" "}
               <Link href="/salygos" target="_blank" className="font-semibold text-brand underline">
-                naudojimo sąlygomis
-              </Link>{" "}
-              ir susipažinau su{" "}
+                {tr("naudojimo sąlygomis")}
+              </Link>{" "}{tr("ir susipažinau su")}{" "}
               <Link href="/privatumas" target="_blank" className="font-semibold text-brand underline">
-                privatumo politika
+                {tr("privatumo politika")}
               </Link>
               .
             </span>
@@ -161,9 +161,9 @@ function Onboarding() {
             </p>
           )}
           <button className="btn-primary mt-5 w-full" disabled={busy}>
-            {busy ? "Saugome…" : (
+            {busy ? tr("Saugome…") : (
               <>
-                <CheckCircle2 size={20} aria-hidden /> Baigti
+                <CheckCircle2 size={20} aria-hidden />{" "}{tr("Baigti")}
               </>
             )}
           </button>
