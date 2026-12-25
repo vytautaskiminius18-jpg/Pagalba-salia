@@ -104,6 +104,11 @@ export default function PrivacyPage() {
         <li>[ŽEMĖLAPIŲ TEIKĖJAS] (žemėlapio vaizdai; jam perduodamas tik rodomos srities vaizdas).</li>
       </ul>
 
+      <p>
+        Vertimas: tik kam nors paspaudus „Išversti“, prašymo tekstas perduodamas vertimo paslaugai („Google“ vertėjui arba „DeepL“). Vardas, vieta ir
+        adresas neperduodami.
+      </p>
+
       <h2>5. Jūsų teisės</h2>
       <ul>
         <li>

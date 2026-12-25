@@ -11,6 +11,8 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Only whether a translation key exists reaches the browser, never the key.
+  env: { NEXT_PUBLIC_TRANSLATE: process.env.DEEPL_API_KEY ? "1" : "" },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

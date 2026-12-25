@@ -56,6 +56,7 @@ export const ERROR_TEXT: Record<string, string> = {
   consent_required: "Pažymėkite, kad sutinkate su taisyklėmis.",
   bad_birth_date: "Patikrinkite gimimo datą.",
   minors_cannot_request: "Jaunesni nei 18 m. prašymų skelbti negali. Paprašykite tėvų.",
+  translate_failed: "Nepavyko išversti. Bandykite vėliau.",
   bad_avatar: "Nepavyko išsaugoti avataro.",
   bad_radius: "Pasirinkite atstumą.",
   bad_location: "Nepavyko nustatyti vietos.",

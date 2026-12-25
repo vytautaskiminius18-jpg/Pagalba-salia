@@ -568,5 +568,9 @@ const dict: Record<string, string> = {
   "Nepavyko įjungti kameros. Leiskite ją naršyklės nustatymuose.": "Не вдалося ввімкнути камеру. Дозвольте доступ у налаштуваннях браузера.",
   "Spalvos parinktos. Dabar pasirinkite veidą ir šukuoseną.": "Кольори підібрано. Тепер виберіть обличчя та зачіску.",
   "Susikurkite į save panašų portretą.": "Створіть портрет, схожий на вас.",
+  "Išversti": "Перекласти",
+  "Automatinis vertimas": "Автоматичний переклад",
+  "Verčiame…": "Перекладаємо…",
+  "Nepavyko išversti. Bandykite vėliau.": "Не вдалося перекласти. Спробуйте пізніше.",
 };
 export default dict;

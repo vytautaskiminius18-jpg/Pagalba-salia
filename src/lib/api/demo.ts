@@ -423,6 +423,9 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
           Object.assign(r, { status: "open", helperId: null, offeredAt: null, acceptedAt: null, checkAskedAt: null, deliveredAt: null });
       save(s);
     },
+    async translate() {
+      throw new Error("translate_failed"); // the demo has no server; the UI shows a Google link instead
+    },
     async report() {
       await delay();
       meUser();

@@ -175,6 +175,9 @@ export interface Api {
   subscribe(requestId: string, onChange: () => void): () => void;
   freeTextAllowed(requestId: string): Promise<boolean>;
 
+  /** Machine translation of a request text into an interface language. */
+  translate(text: string, to: string): Promise<string>;
+
   block(userId: string): Promise<void>;
   report(input: ReportInput): Promise<void>;
 

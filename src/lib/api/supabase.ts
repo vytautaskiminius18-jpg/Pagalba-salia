@@ -249,6 +249,19 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       return Boolean(check(await sb.rpc("free_text_allowed", { p_request: requestId })));
     },
 
+    async translate(text, to) {
+      const token = (await sb.auth.getSession()).data.session?.access_token;
+      if (!token) throw new Error("not_authenticated");
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text, to }),
+      });
+      const out = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+      if (!res.ok || !out.text) throw new Error(out.error ?? "translate_failed");
+      return out.text;
+    },
+
     async block(userId) {
       check(await sb.rpc("block_user", { p_user: userId }));
     },

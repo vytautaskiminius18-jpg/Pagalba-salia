@@ -9,6 +9,7 @@ import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
 import { Chat } from "@/components/Chat";
 import { ReportBlock } from "@/components/ReportBlock";
+import { Translate } from "@/components/Translate";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, CategoryTag, Empty, Note, Spinner, StatusTag, TransportTag, UrgencyTag } from "@/components/ui";
 import { asDemo } from "@/lib/api";
@@ -118,6 +119,7 @@ function Detail() {
           {otherId && <ReportBlock userId={otherId} userName={otherName} requestId={req.id} onBlocked={() => router.replace("/namai")} />}
         </div>
         <h1 className="mt-3 text-[24px] leading-snug font-bold">{req.body}</h1>
+        {!isAuthor && <Translate text={req.body} />}
         {req.trip && (
           <p className="mt-2 text-[18px]">
             {tr("Į")}{" "}<b>{req.trip.city}</b>

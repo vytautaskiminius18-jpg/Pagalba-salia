@@ -9,6 +9,7 @@ import { AreaMap } from "@/components/AreaMap";
 import { VillageBanner } from "@/components/VillageBanner";
 import { LocationGate } from "@/components/LocationGate";
 import { ReportBlock } from "@/components/ReportBlock";
+import { Translate } from "@/components/Translate";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, CategoryTag, Note, PageTitle, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
@@ -177,6 +178,7 @@ function HelpList() {
                         <ReportBlock userName={firstName(r.authorName)} requestId={r.id} />
                       </div>
                       <p className="mt-3 text-[20px] leading-snug font-bold">{r.body}</p>
+                      <Translate text={r.body} />
                       {r.trip && (
                         <p className="mt-2 text-[17px]">
                           {tr("Į")}{" "}<b>{r.trip.city}</b>
