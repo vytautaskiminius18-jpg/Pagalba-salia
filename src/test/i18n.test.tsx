@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { demoApi, renderWith } from "./helpers";
 import MinePage from "@/app/mano/page";
 import AvatarPage from "@/app/mano/avataras/page";
-import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar, withFace } from "@/lib/avatar";
+import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar } from "@/lib/avatar";
 import { CATEGORIES, ERROR_TEXT, URGENCY } from "@/lib/constants";
 import { agoLabel, dayLabel, distanceLabel } from "@/lib/format";
 import { LANGS, loadLang, tr } from "@/lib/i18n";
@@ -61,11 +61,11 @@ describe("avatar", () => {
     await user.click(screen.getByRole("switch", { name: "Rodyti avatarą kitiems" }));
     await user.click(screen.getByRole("button", { name: /Išsaugoti/ }));
     await screen.findByText("Avataras išsaugotas.");
-    expect(await api.getMe()).toMatchObject({ avatar: "a2.1.1.3.1.3.0.0.1.0.0", avatarVisible: false });
+    expect(await api.getMe()).toMatchObject({ avatar: "a3.1.1.3.1.3.0.0.1.0.0", avatarVisible: false });
     const id = await api.createRequest({ category: "shop", urgency: "today", body: "Reikia duonos", radius: 1000, location: { lat: 54.6, lng: 25.2 } });
     expect((await api.avatarsFor([id]))[id].author).toBeNull();
-    await api.setAvatar("a2.1.1.3.1.3.0.0.1.0.0", true);
-    expect((await api.avatarsFor([id]))[id].author).toBe("a2.1.1.3.1.3.0.0.1.0.0");
+    await api.setAvatar("a3.1.1.3.1.3.0.0.1.0.0", true);
+    expect((await api.avatarsFor([id]))[id].author).toBe("a3.1.1.3.1.3.0.0.1.0.0");
   });
 
   it("picks the closest colours from a selfie", () => {
@@ -76,14 +76,14 @@ describe("avatar", () => {
     expect([p[1], p[3], p[8]]).toEqual([3, 0, 1]); // brown skin, black hair, red clothes
   });
 
-  it("changing the face also changes hair that does not suit it", () => {
-    expect(withFace([1, 1, 0, 1, 3, 2, 0, 1, 0, 0], 0).slice(0, 6)).toEqual([0, 1, 2, 1, 3, 0]);
-    expect(withFace([0, 1, 5, 1, 3, 0, 0, 1, 0, 0], 3)[2]).toBe(0);
-    expect(withFace([0, 1, 6, 1, 3, 0, 0, 1, 0, 0], 1)[2]).toBe(6);
+  it("still shows avatars saved with the earlier drawings", () => {
+    for (let hair = 0; hair < 10; hair++) expect(decodeAvatar(`a2.3.5.${hair}.6.4.4.3.3.5.5`)).toHaveLength(10);
+    expect(decodeAvatar("a2.1.1.8.1.3.4.0.1.0.0")?.slice(2, 6)).toEqual([1, 1, 3, 2]);
+    expect(decodeAvatar("a2.1.1.0.1.3.9.0.1.0.0")).toBeNull();
   });
 
   it("rejects anything that is not a drawing code", () => {
     expect(decodeAvatar("https://x.lt/foto.jpg")).toBeNull();
-    expect(decodeAvatar("a2.9.0.0.0.0.0.0.0.0.0")).toBeNull();
+    expect(decodeAvatar("a3.9.0.0.0.0.0.0.0.0.0")).toBeNull();
   });
 });

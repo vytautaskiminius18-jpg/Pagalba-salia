@@ -572,5 +572,7 @@ const dict: Record<string, string> = {
   "Verčiame…": "Translating…",
   "Nepavyko išversti. Bandykite vėliau.": "Could not translate. Try again later.",
   "Šis dokumentas yra lietuvių ir anglų kalbomis. Jei tekstai skiriasi, galioja lietuviškas.": "This document is available in Lithuanian and English. If the texts differ, the Lithuanian one applies.",
+  "Piešinių autorius": "Drawings by",
+  "pakeista": "modified",
 };
 export default dict;
