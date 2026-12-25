@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Lock, Mail } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
+import { HelpingHeartArt } from "@/components/HelpingHeartArt";
 import { TopBar } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { errorText } from "@/lib/constants";
@@ -58,10 +59,9 @@ function LoginForm() {
     <div className="card mx-auto mt-6 max-w-md p-6 md:mt-14 md:p-8">
       {step === "email" ? (
         <form onSubmit={send} noValidate>
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Mail size={28} aria-hidden />
-          </span>
-          <h1 className="mt-5 text-[26px] font-bold tracking-tight">Prisijunkite</h1>
+          <HelpingHeartArt className="-mx-2 mb-5" />
+          <h1 className="text-[28px] leading-tight font-black tracking-tight text-poster-navy">Prisijunkite</h1>
+          <p className="mt-0.5 text-[17px] font-bold text-poster-red">Kaimynai jau laukia šalia</p>
           <p className="mt-1.5 text-muted">Įrašykite el. paštą, atsiųsime 6 skaitmenų kodą. Slaptažodžio nereikia.</p>
           <label htmlFor="email" className="label mt-6">
             El. paštas

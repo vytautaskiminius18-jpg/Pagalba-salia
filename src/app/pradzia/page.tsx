@@ -1,4 +1,5 @@
 "use client";
+import { HelpingHeartArt } from "@/components/HelpingHeartArt";
 
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -89,8 +90,9 @@ function Onboarding() {
 
   return (
     <form onSubmit={submit} className="mx-auto mt-4 max-w-xl pb-16 md:mt-10" noValidate>
-      <h1 className="text-[30px] font-bold tracking-tight">Susipažinkime</h1>
-      <p className="mt-1.5 text-muted">Tai užtruks mažiau nei minutę.</p>
+      <HelpingHeartArt className="mb-5" />
+      <h1 className="text-[30px] leading-tight font-black tracking-tight text-poster-navy">Susipažinkime</h1>
+      <p className="mt-1 text-[17px] font-bold text-poster-red">Tai užtruks mažiau nei minutę.</p>
 
       <div className="card mt-6 space-y-6">
         <div>
