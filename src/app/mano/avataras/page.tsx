@@ -9,12 +9,14 @@ import { SelfieSheet } from "@/components/SelfieSheet";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Switch } from "@/components/Switch";
 import { Avatar, Spinner } from "@/components/ui";
-import { AVATAR_PARTS, BACKGROUND, CLOTHES, DEFAULT_AVATAR, EYES, HAIRS, SKINS, avatarFromPhoto, decodeAvatar, encodeAvatar, randomAvatar } from "@/lib/avatar";
+import { AVATAR_PARTS, BACKGROUND, CLOTHES, DEFAULT_AVATAR, EYES, HAIRS, SKINS, avatarFromPhoto, decodeAvatar, encodeAvatar, randomAvatar, withFace } from "@/lib/avatar";
 import { errorText } from "@/lib/constants";
 import { firstName } from "@/lib/format";
 import { tr } from "@/lib/i18n";
 
 const SWATCHES: Record<string, string[]> = { skin: SKINS.map((s) => s[1]), hairColor: HAIRS.map((h) => h[1]), eyes: EYES, outfitColor: CLOTHES, background: BACKGROUND };
+
+const choose = (parts: number[], i: number, v: number) => (i === 0 ? withFace(parts, v) : parts.map((x, j) => (j === i ? v : x)));
 
 function Editor() {
   const { api, me, refreshMe, toast } = useApp();
@@ -39,7 +41,7 @@ function Editor() {
     }
   };
   const part = AVATAR_PARTS[tab];
-  const pick = (i: number, v: number) => setParts((p) => p.map((x, j) => (j === i ? v : x)));
+  const pick = (i: number, v: number) => setParts((p) => choose(p, i, v));
 
   return (
     <div className="space-y-6">
@@ -81,7 +83,7 @@ function Editor() {
               {SWATCHES[part.key] ? (
                 <span className="block h-12 w-12 rounded-full" style={{ background: SWATCHES[part.key][v] }} />
               ) : (
-                <AvatarArt parts={parts.map((x, j) => (j === tab ? v : x))} size={68} />
+                <AvatarArt parts={choose(parts, tab, v)} size={68} />
               )}
             </button>
           ))}

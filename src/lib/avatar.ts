@@ -22,7 +22,7 @@ export const HAIRS = [
   ["#c9ccd1", "#989ca3", "#686c74"],
   ["#ffffff", "#e3e4e6", "#b1b4ba"],
 ];
-export const EYES = ["#5b3a22", "#8a6a34", "#5f8248", "#4b84b5", "#77858f"];
+export const EYES = ["#5b3a22", "#86693c", "#66794f", "#5d86a6", "#7c8890"];
 export const CLOTHES = ["#1f5f66", "#b8372c", "#2b4f8f", "#d98a2b", "#4b4f57", "#e9e2d3"];
 export const BACKGROUND = ["#a9d6ea", "#f6d77a", "#bfdcb6", "#f3cdb8", "#d2c4e6", "#d5d9de"];
 
@@ -51,13 +51,24 @@ export function decodeAvatar(code: string | null | undefined): number[] | null {
   return p.every((n, i) => n < AVATAR_PARTS[i].count) ? p : null;
 }
 
+/** Another face with hair that suits it: changing between a woman and a man also changes a mismatched style. */
+export function withFace(parts: number[], face: number): number[] {
+  const next = [...parts];
+  next[0] = face;
+  const man = face % 2 === 1;
+  if (man && [2, 3, 4, 5, 7].includes(next[2])) next[2] = 0;
+  if (!man && [0, 1, 8].includes(next[2])) next[2] = face > 1 ? 4 : 2;
+  if (!man) next[5] = 0;
+  return next;
+}
+
 /** A believable random person: beards only on the two male faces, grey hair mostly on the older ones. */
 export function randomAvatar(): number[] {
   const n = (k: number) => Math.floor(Math.random() * k);
   const one = (a: number[]) => a[n(a.length)];
   const face = n(4), man = face % 2 === 1, older = face > 1;
   return [
-    face, n(6), one(man ? [0, 1, 0, 1, 6, 8, 9] : [2, 3, 4, 5, 6, 7]), older ? one([5, 6, 1, 3]) : n(5), n(5),
+    face, n(6), one(man ? [0, 1, 0, 1, 6, 9] : [2, 3, 4, 5, 6, 7]), older ? one([5, 6, 1, 3]) : n(5), n(5),
     man ? n(5) : 0, one([0, 0, 1, 2]), n(4), n(6), n(6),
   ];
 }

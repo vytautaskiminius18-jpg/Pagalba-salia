@@ -6,7 +6,35 @@ const HEAD_F = "M67 84C65 54 80 39 100 39s35 15 33 45c0 17-4 30-11 40-6 10-14 17
 const mirror = "matrix(-1 0 0 1 200 0)";
 
 const CURLS_BACK: [number, number, number][] = [[62, 74, 15], [60, 94, 14], [138, 74, 15], [140, 94, 14], [68, 53, 16], [132, 53, 16], [82, 36, 17], [118, 36, 17], [100, 31, 18], [64, 111, 11], [136, 111, 11]];
-const CURLS_FRONT: [number, number, number][] = [[73, 58, 9], [83, 49, 10], [96, 46, 10], [109, 47, 10], [120, 51, 9], [128, 61, 8]];
+const CURLS_FRONT: [number, number, number][] = [[70, 68, 10], [80, 60, 12], [94, 57, 12], [108, 58, 12], [121, 61, 11], [130, 69, 10]];
+
+/** Front hair, one or more shapes a style. Hairlines sit low and fringes cover part of the forehead. */
+const FRONT: Record<number, string[]> = {
+  0: ["M65 100C60 84 58 66 62 50 68 29 84 19 103 19c24 0 38 15 38 39 1 16-2 30-6 42l-4-1c0-9 0-17-3-24-3-6-8-9-15-10-10 0-21-1-30-4-5 4-9 9-10 14-1 8-1 15-3 23z"],
+  1: ["M67 60C62 35 78 17 102 16c24-1 39 15 37 38 0 5-1 9-4 13-2-4-5-7-9-8q1 4 0 7-5-2-8-7 0 5-2 8-5-3-8-8-1 6-4 9-5-3-7-8-2 5-6 8-4-3-5-8-2 5-6 7-3-2-4-6c-3 2-6 5-8 9-1-4-2-8-1-12z"],
+  2: ["M95 43C85 54 77 64 71 76c-4 14-1 36-4 58-1 14-3 26-7 36-8 2-15 0-19-4 5-24 12-44 11-74C48 50 62 20 96 20z", "M91 40c9 15 21 27 35 36 6 14 5 36 8 58 1 14 3 26 7 36 8 2 14 0 18-4-5-24-11-44-11-74C153 48 134 19 100 19c-7 0-11 8-9 21z"],
+  3: ["M95 43C86 54 78 64 71 76c-6 14 2 22-2 36-4 12 3 20-1 32-2 10-6 16-13 18-9 0-16-7-16-18 0-9 6-14 4-25-2-10 8-16 8-28C46 50 62 20 96 20z", "M91 40c9 15 21 27 35 36 7 14-1 22 3 36 4 12-3 20 1 32 2 10 6 16 13 18 9 0 16-7 16-18 0-9-6-14-4-25 2-10-7-16-7-28C153 48 134 19 100 19c-7 0-11 8-9 21z"],
+  4: ["M70 70c-3 18-1 38-3 62-7 4-15 3-19-1 2-14 6-26 6-42 0-10 6-17 16-19z", "M130 70c3 18 1 38 3 62 7 4 15 3 19-1-2-14-6-26-6-42 0-10-6-17-16-19z", "M62 98C49 50 65 19 100 19s51 31 38 79c-1-9-3-17-7-24-19-5-43-5-62 0-4 7-6 15-7 24z"],
+  5: ["M65 98C54 52 68 21 100 21s46 31 35 77c-1-9-3-16-6-22-4-7-9-10-16-12-9-2-20-3-28 0-8 3-13 10-15 18-2 6-3 11-5 16z"],
+};
+FRONT[7] = FRONT[5];
+
+type Curve = number[]; // x0 y0 x1 y1 x2 y2 x3 y3
+/** Pairs of curves: single hairs are drawn evenly from the first to the second. */
+const FLOW: Record<number, [Curve, Curve][]> = {
+  0: [[[70, 76, 84, 60, 108, 61, 129, 74], [62, 62, 72, 14, 130, 10, 142, 66]]],
+  1: [[[69, 68, 68, 44, 80, 28, 98, 20], [136, 68, 140, 44, 128, 26, 106, 19]], [[78, 70, 78, 50, 90, 36, 106, 30], [126, 70, 128, 50, 122, 38, 110, 32]]],
+  2: [[[95, 42, 84, 54, 72, 74, 62, 168], [90, 22, 50, 38, 54, 92, 43, 164]], [[92, 40, 104, 58, 128, 76, 140, 168], [100, 21, 150, 34, 146, 92, 157, 164]]],
+  3: [[[95, 42, 80, 60, 74, 104, 60, 158], [90, 22, 44, 44, 66, 100, 43, 150]], [[92, 40, 118, 62, 126, 104, 140, 158], [100, 21, 156, 40, 134, 100, 157, 150]]],
+  4: [[[99, 21, 74, 30, 64, 52, 65, 92], [101, 21, 126, 30, 136, 52, 135, 92]], [[69, 78, 68, 100, 67, 118, 65, 132], [56, 82, 55, 100, 53, 116, 50, 130]], [[131, 78, 132, 100, 133, 118, 135, 132], [144, 82, 145, 100, 147, 116, 150, 130]]],
+  5: [[[66, 92, 62, 58, 74, 34, 97, 22], [134, 92, 138, 58, 126, 34, 103, 22]]],
+};
+FLOW[7] = FLOW[5];
+const strands = (pairs: [Curve, Curve][], n: number) =>
+  pairs.flatMap(([a, b]) => Array.from({ length: n }, (_, k) => {
+    const v = a.map((x, i) => +(x + (b[i] - x) * ((k + 0.5) / n)).toFixed(1));
+    return `M${v[0]} ${v[1]}C${v.slice(2).join(" ")}`;
+  }));
 
 /**
  * Portrait drawn from its parts (see lib/avatar.ts): natural proportions, light from the upper left.
@@ -23,23 +51,28 @@ export function AvatarArt({ parts, size }: { parts: number[]; size: number }) {
   const cloth = CLOTHES[outfitColor];
   const brow = hairColor > 4 ? "#77797f" : hairColor === 3 ? "#9b7238" : hd;
   const longHair = hair === 2 || hair === 3;
+  const front = FRONT[hair] ?? [];
+  const hairs = FLOW[hair] ? strands(FLOW[hair], size > 100 ? 18 : 8) : [];
 
+  const eyeShape = "M74.5 91.5c4-6 14-8 20.5 .6-6 4.9-15 5-20.5-.6z";
   const eye = (
     <g>
-      <path d="M74 91q10-10 21 1-10 7-21-1z" fill="#fbf8f5" />
+      <path d={eyeShape} fill="#f4efea" />
       <g clipPath={u("eye")}>
-        <circle cx="85" cy="89.8" r="5.4" fill={EYES[eyes]} />
-        <circle cx="85" cy="89.8" r="5" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="1" />
-        <circle cx="85" cy="89.8" r="2.4" fill="#15100e" />
-        <path d="M73 91q11-12 23 1v-9H73z" fill="#000" opacity=".16" />
+        <circle cx="85" cy="90" r="5.2" fill={EYES[eyes]} />
+        <circle cx="85" cy="91.5" r="3.6" fill="#fff" opacity=".14" />
+        <circle cx="85" cy="90" r="5" fill="none" stroke="#1a1210" strokeOpacity=".5" strokeWidth="1.1" />
+        <circle cx="85" cy="90" r="2.3" fill="#120d0c" />
+        <path d="M73 91q11-11 23 1v-10H73z" fill="#0" opacity=".22" filter={u("b1")} />
       </g>
-      <circle cx="83.2" cy="87.8" r="1.3" fill="#fff" />
-      <path d={man ? "M73.5 91q10.5-10.5 21.5 1" : "M72 89.5q2 .8 2.5 .5 10-9.5 20.5 2"} fill="none" stroke="#2a1a14" strokeWidth={man ? 1.7 : 2.4} strokeLinecap="round" />
-      <path d="M76 93q9 5 18-.5" fill="none" stroke={shade} strokeWidth="1" strokeLinecap="round" opacity=".8" />
-      <path d="M75 84.5q9-6.5 19-.5" fill="none" stroke={shade} strokeWidth="1.3" strokeLinecap="round" opacity=".75" />
-      {!man && <path d="M74 89.5l-3.5-2.3M76 87.3l-2.6-3" stroke="#2a1a14" strokeWidth="1.3" strokeLinecap="round" />}
-      {older && <path d="M75 97.5q9 5.5 18 .5M69 90l-3-2M69 93h-3.5" fill="none" stroke={shade} strokeWidth="1.1" strokeLinecap="round" opacity=".75" />}
-      <path d={man ? "M71 80c5-5 14-6 24-2.5l-.5 4C86 79 78 79 71 80z" : "M71.5 79c6-5.5 13-6 23-2l-.5 2.3C85 76.5 78 76.5 71.5 79z"} fill={brow} opacity=".9" />
+      <circle cx="83.4" cy="88.3" r="1" fill="#fff" />
+      <path d={man ? "M74 91.300c4.5-6 14-7.8 21 .7" : "M72.5 90.300q1.5 .7 2.2 .4c4.5-6 13.5-7.6 20.3 1.3"} fill="none" stroke="#2a1a14" strokeWidth={man ? 1.5 : 2} strokeLinecap="round" />
+      <path d="M76.5 93.500q8 4.5 16.5-.2" fill="none" stroke={shade} strokeWidth=".9" strokeLinecap="round" opacity=".8" />
+      <path d="M75 85.500q9-5.5 19.5 .8" fill="none" stroke={shade} strokeWidth="1.3" strokeLinecap="round" opacity=".8" />
+      <path d="M78 98q7 3 13 .5" fill="none" stroke={shade} strokeWidth="1.2" strokeLinecap="round" opacity={older ? 0.8 : 0.3} />
+      {older && <path d="M70.5 90l-3.5-2M70.5 93l-4 .3" fill="none" stroke={shade} strokeWidth="1.1" strokeLinecap="round" opacity=".75" />}
+      <path d={man ? "M70.5 81.500c5-5.5 14-7 24.5-3.500l-.5 3.800C86 79.5 78 79.5 70.5 81.500z" : "M71 80.500c6-5.5 13-6.5 23.5-3l-.5 2.300C86 77.8 78.5 77.8 71 80.500z"} fill={brow} opacity=".88" />
+      <path d="M75 79.500l3-2.500M79 78.800l3-2.700M83 78.500l3-2.500M87 78.800l2.5-2.3" stroke={brow} strokeWidth=".8" strokeLinecap="round" opacity=".7" />
     </g>
   );
 
@@ -69,14 +102,15 @@ export function AvatarArt({ parts, size }: { parts: number[]; size: number }) {
         <filter id={id + "b3"} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
         <filter id={id + "b1"} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" /></filter>
         <clipPath id={id + "hd"}><path d={head} /></clipPath>
-        <clipPath id={id + "eye"}><path d="M74 91q10-10 21 1-10 7-21-1z" /></clipPath>
+        <clipPath id={id + "eye"}><path d={eyeShape} /></clipPath>
+        <clipPath id={id + "fr"}>{front.map((d) => <path key={d} d={d} />)}</clipPath>
       </defs>
       <rect width="200" height="200" fill={BACKGROUND[background]} />
       <rect width="200" height="200" fill={u("bg")} />
 
       {/* hair behind */}
       <g fill={u("hr")}>
-        {hair === 2 && <path d="M57 92C51 46 72 25 100 25s49 21 43 67c-1 28 5 50 8 76-30 14-72 14-102 0 3-26 9-48 8-76z" />}
+        {hair === 2 && <path d="M55 92C49 44 70 21 100 21s51 23 45 71c-1 28 5 50 8 74-30 14-76 14-106 0 3-24 9-46 8-74z" />}
         {hair === 3 && <path d="M57 88C51 45 72 24 100 24s49 21 43 64c0 14 11 20 8 35-2 11 7 17 2 30-4 12-14 17-22 14H69c-8 3-18-2-22-14-5-13 4-19 2-30-3-15 8-21 8-35z" />}
         {hair === 4 && <path d="M58 90C52 46 72 25 100 25s48 21 42 65c0 16 5 28 4 42-10 8-24 8-30 2H84c-6 6-20 6-30-2-1-14 4-26 4-42z" />}
         {hair === 5 && <circle cx="100" cy="24" r="16" />}
@@ -85,8 +119,8 @@ export function AvatarArt({ parts, size }: { parts: number[]; size: number }) {
       </g>
 
       {/* neck and shoulders */}
-      <path d={man ? "M80 122h40v30c0 10-40 10-40 0z" : "M84 122h32v30c0 10-32 10-32 0z"} fill={base} />
-      <path d={man ? "M81 126c9 22 29 22 38 0v14c-9 13-29 13-38 0z" : "M85 126c7 20 23 20 30 0v14c-7 12-23 12-30 0z"} fill={shade} opacity=".75" filter={u("b1")} />
+      <path d={man ? "M77 116h46v36c0 10-46 10-46 0z" : "M82 116h36v36c0 10-36 10-36 0z"} fill={base} />
+      <path d={man ? "M78 124c10 25 34 25 44 0v14c-11 14-33 14-44 0z" : "M83 124c8 23 26 23 34 0v14c-8 13-26 13-34 0z"} fill={shade} opacity=".75" filter={u("b1")} />
       <path d={outfit === 0 ? "M78 148c10 16 34 16 44 0l10 6-32 26-32-26z" : "M84 146h32l6 10-22 22-22-22z"} fill={base} />
       <g>
         {[cloth, u("cl")].map((f, i) => (
@@ -135,11 +169,12 @@ export function AvatarArt({ parts, size }: { parts: number[]; size: number }) {
         <path d="M70 100c4 16 12 28 20 36l-24 4z" fill={shade} opacity=".25" filter={u("b3")} />
         <ellipse cx="77" cy="107" rx="9" ry="6" fill="#e2604f" opacity={man ? ".13" : ".24"} filter={u("b3")} />
         <ellipse cx="123" cy="107" rx="9" ry="6" fill="#e2604f" opacity={man ? ".13" : ".24"} filter={u("b3")} />
-        <ellipse cx="92" cy="58" rx="17" ry="8" fill="#fff" opacity=".22" filter={u("b3")} />
+        <ellipse cx="94" cy="72" rx="14" ry="5" fill="#fff" opacity=".12" filter={u("b3")} />
         {/* eye sockets */}
         <path d="M72 82q12-7 23 3v5H73zM128 82q-12-7-23 3v5h22z" fill={shade} opacity=".35" filter={u("b1")} />
         {/* hair shadow on the forehead */}
-        {hair !== 8 && <path d="M62 66c10-16 66-16 76 0V34H62z" fill={shade} opacity=".5" filter={u("b3")} />}
+        {hair !== 8 && <path d="M62 78c10-10 66-10 76 0V34H62z" fill={shade} opacity=".35" filter={u("b3")} />}
+        {front.map((d) => <path key={d} d={d} transform="translate(0 4)" fill={shade} opacity=".75" filter={u("b1")} />)}
         {/* beard */}
         {beard === 1 && <path d="M67 98c4 8 10 9 17 9 6 0 10-1 16-1s10 1 16 1c7 0 13-1 17-9 1 30-15 46-33 46S66 128 67 98z" fill={hd} opacity=".28" filter={u("b1")} />}
         {(beard === 2 || beard === 3) && (
@@ -165,48 +200,32 @@ export function AvatarArt({ parts, size }: { parts: number[]; size: number }) {
       <path d="M87 120c5-1.5 9-4 11-3.2q2 .8 4 0c2-.8 6 1.7 11 3.2-6 1.8-20 1.8-26 0z" fill={lips} />
       <path d="M87 120c6 1.8 20 1.8 26 0-3 5.5-8 7.5-13 7.5s-10-2-13-7.5z" fill={lips} opacity={man ? ".7" : ".92"} />
       <path d="M94 124q6 1.5 11 0" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".32" fill="none" />
-      <path d="M84.5 117.8q2 2 4.5 2.3 11 2.4 22 0 2.5-.3 4.5-2.3" fill="none" stroke="#5a211c" strokeOpacity=".75" strokeWidth="1.4" strokeLinecap="round" />
+      <path d={beard > 1 ? "M89 120q11 2.6 22 0" : "M83.5 117q2 2.6 5 3 11.5 2.8 23 0 3-.4 5-3"} fill="none" stroke="#5a211c" strokeOpacity=".75" strokeWidth="1.4" strokeLinecap="round" />
       <path d="M95 131.5q5 2 10 0" fill="none" stroke={shade} strokeWidth="1.5" strokeLinecap="round" opacity={beard > 1 && beard < 4 ? 0 : 0.6} />
       {beard > 1 && <path d="M100 113c-5-2.5-12 0-17 7.5 6 1 12-1.5 17-2.5 5 1 11 3.5 17 2.5-5-7.5-12-10-17-7.5z" fill={u("hr")} />}
       {older && (
         <g fill="none" stroke={shade} strokeLinecap="round" opacity=".8">
           <path d="M88 109c-4 3-6 7-6.5 11M112 109c4 3 6 7 6.5 11" strokeWidth="1.5" />
-          <path d="M84 69q16-4 32 0M88 63.5q12-2.5 24 0" strokeWidth="1.2" opacity=".7" />
+          {hair === 8 && <path d="M84 69q16-4 32 0M88 63.5q12-2.5 24 0" strokeWidth="1.2" opacity=".7" />}
         </g>
       )}
 
-      {/* hair in front */}
+      {/* hair in front, single hairs, shine */}
+      {hair === 1 && [undefined, mirror].map((m, i) => <path key={i} transform={m} d="M64 100c-4-20-3-40 6-52l8 12c-5 8-7 20-8 40z" fill={u("hr")} opacity=".85" />)}
       <g fill={u("hr")}>
-        {hair === 0 && <path d="M64 92C56 54 69 27 102 26c35-1 42 29 34 66-2-4-3-11-4-17-2-10-7-15-15-17-14 1-28-1-38-7-5 7-9 14-10 24-1 7-3 13-5 17z" />}
-        {hair === 1 && (
-          <>
-            <path d="M65 92c-4-24 0-38 8-46l6 12c-7 7-9 16-10 34zM135 92c4-24 0-38-8-46l-6 12c7 7 9 16 10 34z" opacity=".72" />
-            <path d="M70 62c-7-20 5-42 30-44 12-3 32 1 36 14 4 11 0 22-5 30-4-8-11-11-21-11-15 1-29 1-40 11z" />
-          </>
-        )}
-        {(hair === 2 || hair === 4) && [undefined, mirror].map((m, i) => (
-          <path key={i} transform={m} d={hair === 2 ? "M101 32c-17 9-28 22-31 44-2 28 1 56-6 92-7 2-14 0-17-3 4-26 11-46 10-73-5-48 17-68 44-66z" : "M101 32c-17 9-28 22-31 44-1 20 2 38-2 58-6 3-12 2-15-1 0-15 5-26 5-43-5-46 16-66 43-64z"} />
-        ))}
-        {hair === 3 && (
-          <>
-            <path d="M86 29c-10 14-18 26-18 48 0 16-11 22-7 38 3 12-4 20 2 34 3 9 0 16-4 19-9 0-14-8-14-20 0-10 5-14 3-26-2-13 8-20 8-34C53 44 66 26 86 29z" />
-            <path d="M82 28c20 8 42 22 49 48 4 16 12 22 8 38-3 12 5 20-1 34-2 8 0 14 3 19 9 0 14-8 14-20 0-10-6-14-4-26 2-13-8-20-8-34 4-46-24-74-61-59z" />
-          </>
-        )}
-        {(hair === 5 || hair === 7) && <path d="M64 90c-6-38 8-63 36-63s42 25 36 63c-2-22-12-39-36-39S66 68 64 90z" />}
+        {front.map((d) => <path key={d} d={d} />)}
+        {hair === 6 && <path d="M66 66C66 40 80 30 100 30s34 10 34 36c-20-10-48-10-68 0z" />}
         {hair === 6 && CURLS_FRONT.map(([x, y, r]) => <circle key={`${x}.${y}`} cx={x} cy={y} r={r} />)}
       </g>
-      {/* strands of light */}
-      <g fill="none" stroke={hl} strokeLinecap="round" strokeWidth="1.6" opacity=".55">
-        {hair === 0 && <path d="M80 46c10-9 28-12 40-7M84 40c10-7 24-8 34-4M78 51c14 5 28 6 40 5" />}
-        {hair === 1 && <path d="M78 50c2-14 12-24 26-26M86 48c3-11 12-19 26-19M98 46c4-8 12-12 22-10" />}
-        {hair === 2 && <path d="M92 36c-16 10-27 26-29 52 1 26-1 46-6 70M108 36c16 10 27 26 29 52-1 26 1 46 6 70M84 35c-14 12-22 26-23 48" />}
-        {hair === 3 && <path d="M78 36c-10 14-15 26-15 42-1 14-10 22-7 36M96 36c18 8 32 22 38 44 3 13 10 20 7 34M108 36c16 10 26 24 29 40" />}
-        {hair === 4 && <path d="M92 36c-16 10-26 26-28 48-1 18-2 30-4 44M108 36c16 10 26 26 28 48 1 18 2 30 4 44" />}
-        {(hair === 5 || hair === 7) && <path d="M70 70c3-18 12-30 26-37M78 58c5-11 13-19 24-24M130 70c-3-18-10-30-22-37" />}
-        {hair === 5 && <path d="M90 20c5-7 15-8 20-1M91 27c6-6 13-6 18-1" />}
-        {hair === 7 && <path d="M138 54c12 20 6 50 10 88M130 48c12 20 9 56 9 90" />}
-        {hair === 6 && [...CURLS_BACK, ...CURLS_FRONT].map(([x, y, r]) => <path key={`${x}.${y}`} d={`M${x - r * 0.55} ${y + r * 0.15}a${r * 0.6} ${r * 0.6} 0 0 1 ${r} ${-r * 0.3}`} />)}
+      <g clipPath={u("fr")} fill="none" strokeLinecap="round">
+        {hairs.map((d, k) => <path key={d} d={d} stroke={k % 2 ? hl : hd} strokeWidth={k % 3 ? 0.8 : 1.5} opacity={k % 2 ? 0.38 : 0.26} />)}
+        <path d="M70 46C82 30 112 26 130 42" stroke="#fff" strokeWidth="7" opacity=".16" filter={u("b3")} />
+      </g>
+      <g fill="none" stroke={hl} strokeLinecap="round" strokeWidth="1.4" opacity=".55">
+        {hair === 5 && <path d="M88 20c5-8 18-9 23-1M89 27c7-7 16-7 21-1M93 34c5-4 10-4 14 0" />}
+        {hair === 7 && <path d="M138 50c14 22 8 52 12 92M132 46c12 20 9 58 10 98M144 58c8 24 4 50 9 78" />}
+        {(hair === 5 || hair === 7) && <path d="M67 84c-3 8-2 16-3 24M133 84c3 8 2 16 3 22" stroke={hb} opacity="1" />}
+        {hair === 6 && [...CURLS_BACK, ...CURLS_FRONT].flatMap(([x, y, r]) => [0.6, 0.3].map((q) => <path key={`${x}.${y}.${q}`} d={`M${x - r * q} ${y + r * 0.2}a${r * q} ${r * q} 0 1 1 ${r * q * 1.6} ${r * q * 0.5}`} />))}
       </g>
       {hair === 8 && <ellipse cx="88" cy="50" rx="13" ry="6" fill="#fff" opacity=".4" filter={u("b3")} transform="rotate(-20 88 50)" />}
       {hair === 9 && (

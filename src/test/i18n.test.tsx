@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { demoApi, renderWith } from "./helpers";
 import MinePage from "@/app/mano/page";
 import AvatarPage from "@/app/mano/avataras/page";
-import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar } from "@/lib/avatar";
+import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar, withFace } from "@/lib/avatar";
 import { CATEGORIES, ERROR_TEXT, URGENCY } from "@/lib/constants";
 import { agoLabel, dayLabel, distanceLabel } from "@/lib/format";
 import { LANGS, loadLang, tr } from "@/lib/i18n";
@@ -74,6 +74,12 @@ describe("avatar", () => {
       for (let x = 0; x < 200; x++) px.set([...(y < 55 ? [30, 28, 30] : y < 150 ? [185, 125, 80] : [180, 55, 45]), 255], (y * 200 + x) * 4);
     const p = avatarFromPhoto(px, DEFAULT_AVATAR);
     expect([p[1], p[3], p[8]]).toEqual([3, 0, 1]); // brown skin, black hair, red clothes
+  });
+
+  it("changing the face also changes hair that does not suit it", () => {
+    expect(withFace([1, 1, 0, 1, 3, 2, 0, 1, 0, 0], 0).slice(0, 6)).toEqual([0, 1, 2, 1, 3, 0]);
+    expect(withFace([0, 1, 5, 1, 3, 0, 0, 1, 0, 0], 3)[2]).toBe(0);
+    expect(withFace([0, 1, 6, 1, 3, 0, 0, 1, 0, 0], 1)[2]).toBe(6);
   });
 
   it("rejects anything that is not a drawing code", () => {
