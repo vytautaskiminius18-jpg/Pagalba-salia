@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useApp } from "@/components/AppProvider";
 import { Hero } from "@/components/Hero";
 import { usePager } from "@/components/Pager";
+import { ShareApp } from "@/components/ShareApp";
 import { CommunityTowns } from "@/components/CommunityTowns";
 import { Spinner, Steps } from "@/components/ui";
 import { errorText } from "@/lib/constants";
@@ -123,6 +124,7 @@ export function Home() {
           </svg>
         </button>
         <CommunityTowns />
+        <ShareApp />
         <p className="text-center text-[16px] text-muted">
           {tr("Pavojus gyvybei?")}{" "}
           <a href="tel:112" className="font-bold text-danger underline">
