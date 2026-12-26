@@ -8,12 +8,13 @@ import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
 import { LocationGate } from "@/components/LocationGate";
+import { PlacePicker } from "@/components/PlacePicker";
 import { CategoryIcon } from "@/components/icons";
 import { Note } from "@/components/ui";
 import { CATEGORIES, CATEGORY_ORDER, RADII, TRIP_RADIUS, URGENCY, URGENCY_ORDER, errorText } from "@/lib/constants";
 import { dayLabel, radiusLabel, ymdPlus } from "@/lib/format";
 import { locationPreviouslyAllowed, useLocation } from "@/lib/useLocation";
-import type { Category, Radius, Urgency } from "@/lib/types";
+import type { Category, LatLng, Radius, Urgency } from "@/lib/types";
 import { LOCALE, currentLang, tr } from "@/lib/i18n";
 
 const PLACEHOLDER: Record<Category, string> = {
@@ -55,6 +56,7 @@ function NeedForm() {
   const { state: loc, ask } = useLocation();
   const [step, setStep] = useState<Step>("what");
   const [forOther, setForOther] = useState(false);
+  const [place, setPlace] = useState<LatLng | null>(null); // the other person's home, marked on the map
   const [cat, setCat] = useState<Category>("shop");
   const [body, setBody] = useState("");
   const [city, setCity] = useState("");
@@ -143,7 +145,8 @@ function NeedForm() {
   const submit = async () => {
     setErr("");
     if (urg === "planned" && (!date || date < ymdPlus(0) || date > ymdPlus(90))) return setErr(tr("Pasirinkite datą nuo šiandien iki 3 mėnesių."));
-    const at = loc.status === "ok" ? loc.at : await ask();
+    if (forOther && !place) return setErr(tr("Pažymėkite žemėlapyje, kur to žmogaus namai."));
+    const at = forOther ? place : loc.status === "ok" ? loc.at : await ask();
     if (!at) return setErr(tr("Reikia jūsų vietos, kad kaimynai matytų prašymą."));
     setBusy(true);
     try {
@@ -353,7 +356,24 @@ function NeedForm() {
             </section>
           )}
 
-          {loc.status === "ok" ? (
+          {forOther ? (
+            <>
+              <PlacePicker
+                value={place}
+                onChange={(at) => {
+                  setPlace(at);
+                  setErr("");
+                }}
+                radius={isTrip ? TRIP_RADIUS : radius}
+                onHere={async () => {
+                  const at = await ask();
+                  if (at) setPlace(at);
+                  else setErr(tr("Nepavyko nustatyti vietos. Bandykite lauke arba prie lango."));
+                }}
+              />
+              <Note icon={Info}>{tr("Prieš skelbdami paklauskite to žmogaus, ar jis sutinka.")}</Note>
+            </>
+          ) : loc.status === "ok" ? (
             <AreaMap center={loc.at} previewRadius={isTrip ? TRIP_RADIUS : radius} label={tr("Sritis, kurią pasieks prašymas")} />
           ) : (
             <LocationGate state={loc} onAsk={ask} why={tr("Prašymą parodysime tik žmonėms jūsų pasirinktu atstumu. Kiti matys tik apytikslę sritį, ne jūsų adresą.")} />
@@ -366,7 +386,7 @@ function NeedForm() {
             <label htmlFor="note" className="label text-[18px]">
               {tr("Pastaba padėjėjui")}{" "}<span className="font-normal text-muted">{tr("(nebūtina)")}</span>
             </label>
-            <input id="note" className="field text-[19px]" maxLength={300} placeholder={tr("Pvz., 2 aukštas, skambinkite į duris")} value={note} onChange={(e) => setNote(e.target.value)} />
+            <input id="note" className="field text-[19px]" maxLength={300} placeholder={forOther ? tr("Pvz., Beržų g. 5, vardas Ona") : tr("Pvz., 2 aukštas, skambinkite į duris")} value={note} onChange={(e) => setNote(e.target.value)} />
             <p className="hint mt-1.5 flex items-center gap-1.5">
               <Lock size={15} aria-hidden />{" "}{tr("Matys tik jūsų patvirtintas padėjėjas")}
             </p>

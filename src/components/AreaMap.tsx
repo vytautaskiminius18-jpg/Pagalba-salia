@@ -28,7 +28,7 @@ interface Props {
 // Map styles to try in order: the configured one (e.g. MapTiler), then OpenFreeMap (free, no key,
 // built for MapLibre). If every style fails to load, the schematic map is shown instead.
 const OPENFREEMAP = "https://tiles.openfreemap.org/styles/liberty";
-const STYLE_URLS = [process.env.NEXT_PUBLIC_MAP_STYLE_URL, OPENFREEMAP].filter(
+export const STYLE_URLS = [process.env.NEXT_PUBLIC_MAP_STYLE_URL, OPENFREEMAP].filter(
   (u, i, all): u is string => Boolean(u) && all.indexOf(u) === i,
 );
 
