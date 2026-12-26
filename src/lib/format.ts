@@ -1,4 +1,4 @@
-import { LOCALE, currentLang } from "./i18n";
+import { LOCALE, currentLang, type Lang } from "./i18n";
 
 const locale = () => LOCALE[currentLang()];
 const cyrillic = () => currentLang() === "ru" || currentLang() === "uk";
@@ -97,4 +97,23 @@ export function ymdPlus(n: number, from = new Date()): string {
 /** True when the request is far enough that the helper will need a car. */
 export function needsTransport(category: string, distanceM: number): boolean {
   return category === "ride" || distanceM > 3000;
+}
+
+const MEMBERS: Record<Lang, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> = {
+  lt: { one: "narys", few: "nariai", other: "narių" },
+  en: { one: "member", other: "members" },
+  pl: { one: "członek", few: "członkowie", other: "członków" },
+  lv: { one: "biedrs", other: "biedri", zero: "biedru" },
+  et: { one: "liige", other: "liiget" },
+  uk: { one: "учасник", few: "учасники", other: "учасників" },
+  ru: { one: "участник", few: "участника", other: "участников" },
+  de: { one: "Mitglied", other: "Mitglieder" },
+  fr: { one: "membre", other: "membres" },
+  es: { one: "miembro", other: "miembros" },
+};
+
+/** The word after a number of members: 1 narys, 7 nariai, 10 narių. */
+export function membersWord(n: number): string {
+  const words = MEMBERS[currentLang()];
+  return words[new Intl.PluralRules(locale()).select(n)] ?? words.other;
 }

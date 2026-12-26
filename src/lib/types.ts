@@ -139,6 +139,13 @@ export interface RequestAvatars {
   helper: string | null;
 }
 
+/** Members per town: totals only, never who. "mine" marks the town the user chose. */
+export interface TownCount {
+  town: string;
+  members: number;
+  mine: boolean;
+}
+
 export interface Api {
   mode: "live" | "demo";
   getUserId(): Promise<string | null>;
@@ -155,6 +162,11 @@ export interface Api {
   setAvatar(code: string | null, visible: boolean): Promise<void>;
   /** Avatars their owners chose to show, by request id. Never fails: no avatars means initials. */
   avatarsFor(requestIds: string[]): Promise<Record<string, RequestAvatars>>;
+
+  /** Members per town, biggest first. Null when unknown (then nothing is shown). */
+  communityTowns(): Promise<TownCount[] | null>;
+  /** A name from lib/towns.json, or null to remove it. */
+  setTown(town: string | null): Promise<void>;
 
   createRequest(input: NewRequestInput): Promise<string>;
   nearby(at: LatLng): Promise<NearbyRequest[]>;

@@ -2,7 +2,7 @@ import type { Category, NotificationPrefs, Radius, Urgency } from "./types";
 import { tr } from "@/lib/i18n";
 
 export const TERMS_VERSION = "2026-12-25";
-export const PRIVACY_VERSION = "2026-12-25";
+export const PRIVACY_VERSION = "2026-12-26";
 
 export const CATEGORIES: Record<Category, { label: string; hint: string }> = {
   shop: { label: "Parduotuvė", hint: "Nupirkti ir atnešti" },

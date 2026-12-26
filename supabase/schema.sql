@@ -50,6 +50,29 @@ create table avatars (
   updated_at timestamptz not null default now()
 );
 
+-- Towns a member can choose, and the choice. Shown to others only as totals per town (community_towns()).
+-- Keep the list equal to src/lib/towns.json.
+create table towns (name text primary key);
+insert into towns values
+  ('Akmenė'),('Alytus'),('Anykščiai'),('Ariogala'),('Baltoji Vokė'),('Birštonas'),('Biržai'),('Daugai'),
+  ('Druskininkai'),('Dūkštas'),('Dusetos'),('Eišiškės'),('Elektrėnai'),('Ežerėlis'),('Gargždai'),('Garliava'),
+  ('Gelgaudiškis'),('Grigiškės'),('Ignalina'),('Jieznas'),('Jonava'),('Joniškėlis'),('Joniškis'),('Jurbarkas'),
+  ('Kaišiadorys'),('Kalvarija'),('Kaunas'),('Kavarskas'),('Kazlų Rūda'),('Kėdainiai'),('Kelmė'),('Kybartai'),
+  ('Klaipėda'),('Kretinga'),('Kudirkos Naumiestis'),('Kupiškis'),('Kuršėnai'),('Lazdijai'),('Lentvaris'),('Linkuva'),
+  ('Marijampolė'),('Mažeikiai'),('Molėtai'),('Naujoji Akmenė'),('Nemenčinė'),('Neringa'),('Obeliai'),('Pabradė'),
+  ('Pagėgiai'),('Pakruojis'),('Palanga'),('Pandėlys'),('Panemunė'),('Panevėžys'),('Papilė'),('Pasvalys'),
+  ('Plungė'),('Priekulė'),('Prienai'),('Radviliškis'),('Ramygala'),('Raseiniai'),('Rietavas'),('Rokiškis'),
+  ('Rūdiškės'),('Salantai'),('Seda'),('Simnas'),('Skaudvilė'),('Skuodas'),('Smalininkai'),('Subačius'),
+  ('Šakiai'),('Šalčininkai'),('Šeduva'),('Šiauliai'),('Šilalė'),('Šilutė'),('Širvintos'),('Švenčionėliai'),
+  ('Švenčionys'),('Tauragė'),('Telšiai'),('Tytuvėnai'),('Trakai'),('Troškūnai'),('Ukmergė'),('Utena'),
+  ('Užventis'),('Vabalninkas'),('Varėna'),('Varniai'),('Veisiejai'),('Venta'),('Viekšniai'),('Vievis'),
+  ('Vilkaviškis'),('Vilkija'),('Vilnius'),('Virbalis'),('Visaginas'),('Zarasai'),('Žagarė'),('Žiežmariai');
+
+create table member_towns (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  town text not null references towns(name)
+);
+
 -- Private profile data (only the owner can read; nobody can write directly)
 create table profile_private (
   id uuid primary key references profiles(id) on delete cascade,
@@ -347,6 +370,8 @@ alter table profiles           enable row level security;
 alter table avatars            enable row level security;
 alter table profile_private    enable row level security;
 alter table consents           enable row level security;
+alter table towns              enable row level security;  -- no policies: definer functions only
+alter table member_towns       enable row level security;  -- no policies: definer functions only
 alter table requests           enable row level security;
 alter table request_private    enable row level security;
 alter table preset_messages    enable row level security;
@@ -852,6 +877,31 @@ begin
       and not _is_blocked(uid, r.author_id);
 end $$;
 
+-- Choose (or, with null, remove) the caller's town. Only names from the towns list are accepted.
+create or replace function set_town(p_town text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare uid uuid := auth.uid();
+begin
+  perform _active_profile();
+  perform _rate_limit('set_town', 20, interval '1 day');
+  if p_town is null then delete from member_towns where user_id = uid; return; end if;
+  if not exists (select 1 from towns where name = p_town) then raise exception 'bad_town'; end if;
+  insert into member_towns(user_id, town) values (uid, p_town)
+  on conflict (user_id) do update set town = excluded.town;
+end $$;
+
+-- How the community grows: members per town, biggest first. Totals only, never who.
+create or replace function community_towns() returns table (town text, members int, mine boolean)
+language plpgsql security definer set search_path = public, extensions as $$
+declare uid uuid := auth.uid();
+begin
+  perform _active_profile();
+  perform _rate_limit('community_towns', 120, interval '1 hour');
+  return query
+    select m.town, count(*)::int, bool_or(m.user_id = uid)
+    from member_towns m group by m.town order by count(*) desc, m.town;
+end $$;
+
 -- Export everything we hold about the caller, as JSON (right of access / portability).
 create or replace function export_my_data() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -867,6 +917,7 @@ begin
                   'guardian_confirmed', guardian_confirmed, 'guardian_confirmed_at', guardian_confirmed_at)
                 from profile_private where id = uid),
     'avatar', (select jsonb_build_object('code', code, 'visible', visible) from avatars where user_id = uid),
+    'town', (select town from member_towns where user_id = uid),
     'consents', (select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'version', version,
                   'accepted_at', accepted_at) order by accepted_at), '[]') from consents where user_id = uid),
     'my_requests', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'category', r.category,
@@ -958,7 +1009,7 @@ grant all on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
 revoke all on all tables in schema public from anon;
 revoke insert, update, delete, truncate on all tables in schema public from authenticated;
-revoke all on table guardian_tokens, rate_limits from authenticated;
+revoke all on table guardian_tokens, rate_limits, towns, member_towns from authenticated;
 grant insert on table messages to authenticated;  -- still constrained by the messages_send policy
 
 revoke execute on function
@@ -978,7 +1029,7 @@ revoke execute on function
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
   push_targets_for_request(uuid), push_targets_for_user(uuid,text), request_location(uuid),
   export_my_data(), delete_my_account(), purge_old_data(), tick_requests(),
-  set_avatar(text,boolean), request_avatars(uuid[])
+  set_avatar(text,boolean), request_avatars(uuid[]), set_town(text), community_towns()
 from public, anon, authenticated;
 
 grant execute on function
@@ -991,7 +1042,7 @@ grant execute on function
   block_user(uuid), unblock_user(uuid), report(text,uuid,uuid,bigint),
   save_push_subscription(text,text,text,double precision,double precision), delete_push_subscription(text),
   request_location(uuid), export_my_data(), delete_my_account(),
-  set_avatar(text,boolean), request_avatars(uuid[])
+  set_avatar(text,boolean), request_avatars(uuid[]), set_town(text), community_towns()
 to authenticated;
 
 grant execute on function issue_guardian_token(uuid), confirm_guardian(text,boolean,text), purge_old_data(),
