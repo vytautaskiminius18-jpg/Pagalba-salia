@@ -179,6 +179,8 @@ const dict: Record<string, string> = {
   "Trumpai, savais žodžiais.": "Briefly, in your own words.",
   "Žemėlapyje rodoma tik apytikslė vieta, ne jūsų namai.": "The map shows only an approximate place, not your home.",
   "Adresą pamato tik tas, kurį patvirtinate.": "Only the person you approve sees the address.",
+  "Braukite į šoną": "Swipe sideways",
+  "Ekranai": "Screens",
   "BENDRUOMENĖ PRASIDEDA NUO ŽMOGAUS": "COMMUNITY STARTS WITH ONE PERSON",
   "Pavojus gyvybei?": "Life in danger?",
   "Skambinkite 112": "Call 112",

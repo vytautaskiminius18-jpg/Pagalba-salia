@@ -3,9 +3,12 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { demoApi, renderWith } from "./helpers";
-import HomePage from "@/app/namai/page";
+import { AppShell } from "@/components/AppShell";
+import { Home } from "@/screens/Home";
 import { membersWord } from "@/lib/format";
 import towns from "@/lib/towns.json";
+
+const HomePage = () => <AppShell bare><Home /></AppShell>;
 
 it("home shows members per town and counts you in once you choose yours", async () => {
   renderWith(await demoApi({ name: "Rasa", birth: "1980-02-02" }), <HomePage />);
@@ -19,7 +22,7 @@ it("shows nothing while the totals are unknown", async () => {
   const api = await demoApi({ name: "Rasa", birth: "1980-02-02" });
   api.communityTowns = async () => null;
   renderWith(api, <HomePage />);
-  expect(await screen.findByText("Man reikia pagalbos")).toBeInTheDocument();
+  expect(await screen.findByText("Braukite į šoną")).toBeInTheDocument();
   expect(screen.queryByText("Mūsų bendruomenė auga")).not.toBeInTheDocument();
 });
 

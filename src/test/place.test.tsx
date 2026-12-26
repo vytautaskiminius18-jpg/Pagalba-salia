@@ -2,10 +2,12 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { HOME, demoApi, mockGeolocation, nav, renderWith, router } from "./helpers";
-import NeedPage from "@/app/reikia/page";
+import { AppShell } from "@/components/AppShell";
+import { NeedForm } from "@/screens/NeedForm";
 import geo from "@/lib/towns-geo.json";
 import towns from "@/lib/towns.json";
 
+const NeedPage = () => <AppShell bare><NeedForm /></AppShell>;
 const HOUSE = { lat: 56.151, lng: 22.801 };
 vi.mock("@/components/PinMap", () => ({
   PinMap: ({ onMove }: { onMove: (at: { lat: number; lng: number }, zoom: number) => void }) => (

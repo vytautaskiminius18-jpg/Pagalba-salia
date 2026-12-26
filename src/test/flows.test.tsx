@@ -3,9 +3,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { demoApi, mockGeolocation, nav, renderWith, router, yearsAgo } from "./helpers";
 import OnboardingPage from "@/app/pradzia/page";
-import NeedPage from "@/app/reikia/page";
-import HelpPage from "@/app/padeti/page";
+import { AppShell } from "@/components/AppShell";
+import { HelpList } from "@/screens/HelpList";
+import { NeedForm } from "@/screens/NeedForm";
 import { Chat } from "@/components/Chat";
+
+const NeedPage = () => <AppShell bare><NeedForm /></AppShell>;
+const HelpPage = () => <AppShell bare><HelpList /></AppShell>;
 
 beforeEach(() => {
   router.push.mockReset();

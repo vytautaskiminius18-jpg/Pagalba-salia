@@ -55,9 +55,10 @@ export function BackLink({ href, label = tr("Atgal") }: { href?: string; label?:
 
 /**
  * Frame of the signed-in screens. Requires a finished profile. Nothing is fixed at the top or bottom: a screen is one
- * scrolling page. `hero`: the screen starts with a <Hero>, which has its own way back; otherwise a back link is shown.
+ * scrolling page. `bare`: the content draws the whole window itself (the swiped screens); otherwise a back link is
+ * shown on top.
  */
-export function AppShell({ children, wide = false, hero = false, back }: { children: ReactNode; wide?: boolean; hero?: boolean; back?: { href?: string; label?: string } }) {
+export function AppShell({ children, wide = false, bare = false, back }: { children: ReactNode; wide?: boolean; bare?: boolean; back?: { href?: string; label?: string } }) {
   const { ready, userId, me } = useApp();
   const path = usePathname();
   const router = useRouter();
@@ -71,7 +72,7 @@ export function AppShell({ children, wide = false, hero = false, back }: { child
   const ok = ready && userId && me;
   const width = wide ? "max-w-5xl" : "max-w-2xl";
 
-  if (hero) return <main className={`mx-auto flex min-h-dvh w-full flex-col pb-14 md:pt-6 ${width}`}>{!ok ? <Spinner /> : children}</main>;
+  if (bare) return <main className="min-h-dvh">{!ok ? <Spinner /> : children}</main>;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="pt-[env(safe-area-inset-top)]">
