@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, EyeOff, Info, Lock, Mic, MicOff, Send, UsersRound } from "lucide-react";
+import { EyeOff, Info, Lock, Mic, MicOff } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
 import { LocationGate } from "@/components/LocationGate";
 import { PlacePicker } from "@/components/PlacePicker";
-import { CategoryIcon } from "@/components/icons";
+import { Hero } from "@/components/Hero";
 import { Note } from "@/components/ui";
 import { CATEGORIES, CATEGORY_ORDER, RADII, TRIP_RADIUS, URGENCY, URGENCY_ORDER, errorText } from "@/lib/constants";
 import { dayLabel, radiusLabel, ymdPlus } from "@/lib/format";
@@ -82,14 +82,15 @@ function NeedForm() {
     if (locationPreviouslyAllowed()) ask();
   }, [ask]);
   useEffect(() => () => rec.current?.stop(), []);
+  // "Pagalba mamai ar močiutei" on the home screen opens the form with "for another person" chosen.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("kam") === "kitam") setForOther(true);
+  }, []);
 
   if (me?.isMinor)
     return (
-      <div className="card text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
-          <UsersRound size={28} aria-hidden />
-        </span>
-        <p className="mt-4 text-[19px] font-bold">{tr("Jaunesni nei 18 metų prašymų skelbti negali.")}</p>
+      <div className="card m-4 text-center">
+        <p className="text-[19px] font-bold">{tr("Jaunesni nei 18 metų prašymų skelbti negali.")}</p>
         <p className="mt-2 text-muted">{tr("Jei jums ar šeimai reikia pagalbos, paprašykite tėvų ar globėjo. Jie gali paskelbti prašymą.")}</p>
         <Link href="/padeti" className="btn-primary mt-5">
           {tr("Noriu padėti kitiems")}
@@ -175,19 +176,24 @@ function NeedForm() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mb-1 text-right text-[17px] font-bold text-muted">
-        {tr("{num} iš {total}", { num, total })}
-      </p>
+      <Hero
+        img={forOther ? "/home/mama.jpg" : "/home/reikia.jpg"}
+        alt=""
+        pos={forOther ? "50% 60%" : "40% 65%"}
+        back={{ href: "/namai" }}
+        kicker={tr("{num} iš {total}", { num, total })}
+        title={step === "what" ? tr("Ko jums reikia?") : step === "trip" ? tr("Kur nuvežti?") : planned ? tr("Kurią dieną reikia?") : tr("Kada ir kaip toli?")}
+      />
+      <div className="flex flex-1 flex-col px-4">
 
       {step === "what" && (
         <div className="space-y-5">
-          <h1 className="text-[30px] leading-tight font-bold">{tr("Ko jums reikia?")}</h1>
-          <div role="group" aria-label={tr("Kam reikia pagalbos")} className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-ink">
+          <div role="group" aria-label={tr("Kam reikia pagalbos")} className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-poster-navy">
             {[
               [false, tr("Man")],
               [true, tr("Kitam žmogui")],
             ].map(([v, t]) => (
-              <button key={String(v)} type="button" aria-pressed={forOther === v} onClick={() => setForOther(v as boolean)} className={`min-h-13 text-[18px] font-bold ${forOther === v ? "bg-ink text-bg" : "bg-surface text-ink"}`}>
+              <button key={String(v)} type="button" aria-pressed={forOther === v} onClick={() => setForOther(v as boolean)} className={`min-h-13 text-[18px] font-bold ${forOther === v ? "bg-poster-navy text-white" : "bg-surface text-poster-navy"}`}>
                 {t as string}
               </button>
             ))}
@@ -203,11 +209,10 @@ function NeedForm() {
                   key={c}
                   aria-pressed={cat === c}
                   onClick={() => setCat(c)}
-                  className={`flex min-h-16 items-center gap-3 rounded-2xl px-4 text-left text-[19px] font-bold transition ${
+                  className={`flex min-h-16 items-center justify-center rounded-2xl px-4 text-center text-[19px] font-bold transition ${
                     cat === c ? "border-[3px] border-brand bg-brand-soft text-brand" : "border-2 border-line bg-surface hover:border-brand/50"
                   } ${i === CATEGORY_ORDER.length - 1 && CATEGORY_ORDER.length % 2 ? "col-span-2" : ""}`}
                 >
-                  <CategoryIcon c={c} size={26} />
                   {tr(CATEGORIES[c].label)}
                 </button>
               ))}
@@ -249,7 +254,6 @@ function NeedForm() {
 
       {step === "trip" && (
         <div className="space-y-5">
-          <h1 className="text-[30px] leading-tight font-bold">{tr("Kur nuvežti?")}</h1>
           <div className="grid grid-cols-[1.6fr_1fr] gap-3">
             <div>
               <label htmlFor="city" className="label text-[18px]">
@@ -290,7 +294,6 @@ function NeedForm() {
 
       {step === "when" && (
         <div className="space-y-6">
-          <h1 className="text-[30px] leading-tight font-bold">{planned ? tr("Kurią dieną reikia?") : tr("Kada ir kaip toli?")}</h1>
           <section className="space-y-2.5">
             <h2 className="text-[19px] font-bold">{tr("Kada reikia?")}</h2>
             <div className="grid grid-cols-3 gap-2">
@@ -298,7 +301,7 @@ function NeedForm() {
                 <Choice key={u} on={urg === u} onClick={() => setUrg(u)} className={u === "now" && urg === u ? "!border-urgent !bg-urgent-soft !text-urgent" : ""}>
                   {u === "planned" ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays size={19} aria-hidden /> {tr(URGENCY[u])}
+                      {tr(URGENCY[u])}
                     </span>
                   ) : (
                     tr(URGENCY[u])
@@ -402,18 +405,19 @@ function NeedForm() {
       <div className="mt-auto space-y-2 pt-6">
         {step === "when" ? (
           <button type="button" className="btn-primary btn-big w-full" disabled={busy} onClick={submit}>
-            <Send size={22} aria-hidden /> {busy ? tr("Skelbiame…") : planned && lead > 0 ? tr("Suplanuoti prašymą") : tr("Paskelbti prašymą")}
+            {busy ? tr("Skelbiame…") : planned && lead > 0 ? tr("Suplanuoti prašymą") : tr("Paskelbti prašymą")}
           </button>
         ) : (
           <button type="button" className="btn-primary btn-big w-full" onClick={next}>
-            {tr("Toliau")}{" "}<ChevronRight size={24} aria-hidden />
+            {tr("Toliau")}
           </button>
         )}
         {step !== "what" && (
           <button type="button" className="btn-ghost w-full text-[18px]" onClick={prev}>
-            <ChevronLeft size={20} aria-hidden />{" "}{tr("Ankstesnis žingsnis")}
+            {tr("Ankstesnis žingsnis")}
           </button>
         )}
+      </div>
       </div>
     </div>
   );
@@ -421,7 +425,7 @@ function NeedForm() {
 
 export default function NeedPage() {
   return (
-    <AppShell back={{ href: "/namai", label: tr("Pradžia") }}>
+    <AppShell hero>
       <NeedForm />
     </AppShell>
   );

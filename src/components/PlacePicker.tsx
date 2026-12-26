@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { LocateFixed, MapPin } from "lucide-react";
 import { AreaMap } from "@/components/AreaMap";
 import { PinMap } from "@/components/PinMap";
 import { tr } from "@/lib/i18n";
@@ -36,7 +35,7 @@ export function PlacePicker({ value, onChange, radius, onHere }: { value: LatLng
             onChange(null);
           }}
         >
-          <MapPin size={20} aria-hidden /> {tr("Keisti vietą")}
+            {tr("Keisti vietą")}
         </button>
       </div>
     );
@@ -80,7 +79,7 @@ export function PlacePicker({ value, onChange, radius, onHere }: { value: LatLng
             onFail={() => setFailed(true)}
           />
           <button type="button" className="btn-primary w-full text-[19px]" onClick={() => (near && at ? onChange(at) : setHint(true))}>
-            <MapPin size={22} aria-hidden /> {tr("Namas čia")}
+            {tr("Namas čia")}
           </button>
           {hint && (
             <p role="alert" className="text-[17px] font-bold text-danger">
@@ -95,7 +94,7 @@ export function PlacePicker({ value, onChange, radius, onHere }: { value: LatLng
         </p>
       )}
       <button type="button" className="btn-ghost w-full text-[18px]" onClick={onHere}>
-        <LocateFixed size={20} aria-hidden /> {tr("Esu pas tą žmogų dabar")}
+            {tr("Esu pas tą žmogų dabar")}
       </button>
     </section>
   );

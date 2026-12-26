@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { BellOff, CalendarClock, CheckCircle2, Clock, DoorOpen, Heart, Hourglass, Lock, Navigation, PartyPopper, SearchX, UsersRound, XCircle } from "lucide-react";
+import { BellOff, CalendarClock, CheckCircle2, Clock, DoorOpen, Heart, Hourglass, Lock, Navigation, PartyPopper, UsersRound, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
@@ -82,7 +82,7 @@ function Detail() {
   if (req === undefined) return <Spinner />;
   if (req === null)
     return (
-      <Empty icon={SearchX} title={tr("Prašymas nerastas")}>
+      <Empty title={tr("Prašymas nerastas")}>
         {tr("Gal jis jau atšauktas arba pagalbą perėmė kitas kaimynas.")}
         <div className="mt-5">
           <Link href="/namai" className="btn-secondary">

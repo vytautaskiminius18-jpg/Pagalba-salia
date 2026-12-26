@@ -68,6 +68,11 @@ keep them true to the code and bump the version. Still Lithuanian only: emails, 
 6. Report and block on every request and chat.
 Accessibility: base font 16px+, large touch targets, strong contrast, simple Lithuanian, dark mode.
 
+## Look (owner's decision, Dec 2026)
+Every screen is one scrolling page that starts with a big picture (`Hero`), with the title on a card over its edge. No fixed bars
+or menus at the top or bottom, no icon menus: big picture cards (`BigCard`) with a few large words instead. Bright poster colours,
+cream ground, no dark blocks. Pictures: `public/home/`.
+
 ## Notifications
 Web push to helpers in range when a request is created (use a Database Webhook + Edge Function that calls
 `nearby` logic server-side), to the author on accept and on new chat messages, and to the guardian by email

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronRight, Globe } from "lucide-react";
+import { Check } from "lucide-react";
 import { LANGS, currentLang, tr } from "@/lib/i18n";
 import { useApp } from "./AppProvider";
 import { Sheet } from "./Sheet";
@@ -18,15 +18,15 @@ export function LanguagePicker({ row = false }: { row?: boolean }) {
       {row ? (
         <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 w-full items-center justify-between gap-3 px-5 text-left text-[19px] font-bold hover:bg-surface-2">
           <span className="flex items-center gap-3">
-            <Globe size={22} className="shrink-0 text-brand" aria-hidden /> {label}
+            {label}
           </span>
           <span className="flex items-center gap-1 text-[17px] text-muted">
-            {LANGS.find((l) => l.code === now)?.name} <ChevronRight aria-hidden />
+            {LANGS.find((l) => l.code === now)?.name}
           </span>
         </button>
       ) : (
-        <button type="button" onClick={() => setOpen(true)} aria-label={label} className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl px-2 text-[16px] font-bold text-ink hover:bg-surface-2">
-          <Globe size={22} aria-hidden /> {now.toUpperCase()}
+        <button type="button" onClick={() => setOpen(true)} aria-label={label} className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-[17px] font-bold text-ink hover:bg-surface-2">
+          {now.toUpperCase()}
         </button>
       )}
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
