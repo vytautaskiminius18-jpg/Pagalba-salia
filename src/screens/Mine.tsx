@@ -8,6 +8,7 @@ import { useApp } from "@/components/AppProvider";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { SkillPicker } from "@/components/SkillPicker";
 import { ToStart } from "@/components/Pager";
+import { ShareApp } from "@/components/ShareApp";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, Spinner } from "@/components/ui";
 import { asDemo } from "@/lib/api";
@@ -171,6 +172,8 @@ export function Mine() {
           {tr("Įdiegti programėlę telefone")}
         </button>
       )}
+
+      <ShareApp />
 
       {/* Voluntary support for the app's upkeep: shown calmly here, never pushed elsewhere */}
       <Link href="/apie" className="card flex items-center gap-4 hover:bg-surface-2">
