@@ -86,7 +86,7 @@ export function MeadowScene({ className = "" }: { className?: string }) {
 /** The scene behind a whole page: hills at the bottom of the screen, the same sky continuing up to the header. */
 export function MeadowPage() {
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 flex flex-col justify-end overflow-hidden bg-[#5cb8ea] opacity-60" aria-hidden>
+    <div className="pointer-events-none absolute inset-0 -z-10 flex flex-col justify-end overflow-hidden bg-[#5cb8ea] opacity-60" aria-hidden>
       <MeadowScene className="h-[max(320px,59.4vw)] w-full shrink-0" />
     </div>
   );

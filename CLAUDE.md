@@ -71,7 +71,9 @@ Accessibility: base font 16px+, large touch targets, strong contrast, simple Lit
 ## Look (owner's decision, Dec 2026)
 Every screen is one scrolling page that starts with a big picture (`Hero`), with the title on a card over its edge. No fixed bars
 or menus at the top or bottom, no icon menus: big picture cards (`BigCard`) with a few large words instead. Bright poster colours,
-cream ground, no dark blocks. Pictures: `public/home/`.
+cream ground, no dark blocks. Pictures: `public/home/`. The signed-in app is swiped
+sideways from screen to screen (`Pager`, `src/screens/`): home, need, help, chats, account; each keeps its own address. The landing
+page has sideways picture cards (`Swipe`).
 
 ## Notifications
 Web push to helpers in range when a request is created (use a Database Webhook + Edge Function that calls

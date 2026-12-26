@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BigCard, Hero } from "@/components/Hero";
+import { Swipe } from "@/components/Swipe";
 import { Footer } from "@/components/Footer";
 import { useApp } from "@/components/AppProvider";
 import { tr } from "@/lib/i18n";
@@ -38,11 +39,13 @@ export default function Landing() {
           sub={tr("Nemokama, be reklamų, duomenys neparduodami")}
         />
 
-        <div className="flex flex-col gap-5 px-4">
-          <BigCard href={go("/reikia")} tone="teal" img="/home/reikia.jpg" pos="40% 70%" title={tr("Man reikia pagalbos")} sub={tr("Parašykite, ko reikia")} />
-          <BigCard href={go("/padeti")} tone="yellow" img="/home/padeti.jpg" pos="50% 85%" title={tr("Noriu padėti")} sub={tr("Pažiūrėkite, kam šalia reikia pagalbos")} />
-          <BigCard href={go("/reikia?kam=kitam")} tone="red" img="/home/mama.jpg" pos="50% 60%" title={tr("Pagalba mamai ar močiutei")} sub={tr("Paprašykite už tą, kas pats negali.")} />
+        <Swipe label={tr("Pagalba šalia")}>
+          <BigCard href={go("/reikia")} tone="teal" img="/home/reikia.jpg" pos="12% 50%" title={tr("Man reikia pagalbos")} sub={tr("Parašykite, ko reikia")} />
+          <BigCard href={go("/padeti")} tone="yellow" img="/home/padeti.jpg" pos="96% 50%" title={tr("Noriu padėti")} sub={tr("Pažiūrėkite, kam šalia reikia pagalbos")} />
+          <BigCard href={go("/reikia?kam=kitam")} tone="red" img="/home/mama.jpg" pos="88% 50%" title={tr("Pagalba mamai ar močiutei")} sub={tr("Paprašykite už tą, kas pats negali.")} />
+        </Swipe>
 
+        <div className="mt-2 flex flex-col gap-5 px-4">
           <p className="rounded-[30px] bg-surface p-5 text-center text-[18px]">
             {tr("Jau esate narys?")}{" "}
             <Link href={inApp ? "/namai" : "/prisijungti"} className="inline-flex min-h-11 items-center font-extrabold text-brand underline">

@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { demoApi, renderWith } from "./helpers";
-import MinePage from "@/app/mano/page";
+import { AppShell } from "@/components/AppShell";
+import { Mine } from "@/screens/Mine";
 import AvatarPage from "@/app/mano/avataras/page";
 import { AVATAR_PARTS, DEFAULT_AVATAR, avatarFromPhoto, decodeAvatar } from "@/lib/avatar";
 import { CATEGORIES, ERROR_TEXT, URGENCY } from "@/lib/constants";
@@ -15,7 +16,8 @@ afterEach(async () => {
   await loadLang("lt", true);
 });
 
-const files = execSync("find src/app src/components src/lib -name '*.ts*' -not -path '*/i18n/*'").toString().trim().split("\n");
+const MinePage = () => <AppShell bare><Mine /></AppShell>;
+const files = execSync("find src/app src/components src/lib src/screens -name '*.ts*' -not -path '*/i18n/*'").toString().trim().split("\n");
 const used = new Set<string>(files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\btr\(\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]) as string)));
 for (const s of [...Object.values(CATEGORIES).map((c) => c.label), ...Object.values(URGENCY), ...Object.values(ERROR_TEXT), ...AVATAR_PARTS.map((p) => p.label)]) used.add(s);
 const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
