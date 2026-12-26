@@ -2,7 +2,6 @@
 
 import type { Category } from "@/lib/types";
 import { CATEGORIES, CATEGORY_ORDER, KID_SAFE } from "@/lib/constants";
-import { CategoryIcon } from "./icons";
 import { tr } from "@/lib/i18n";
 
 export function SkillPicker({ value, onChange, minor }: { value: Category[]; onChange: (v: Category[]) => void; minor: boolean }) {
@@ -19,7 +18,7 @@ export function SkillPicker({ value, onChange, minor }: { value: Category[]; onC
             className="chip"
             onClick={() => onChange(on ? value.filter((x) => x !== c) : [...value, c])}
           >
-            <CategoryIcon c={c} size={18} /> {tr(CATEGORIES[c].label)}
+            {tr(CATEGORIES[c].label)}
           </button>
         );
       })}

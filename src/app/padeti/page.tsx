@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, DoorOpen, EyeOff, HandHeart, MailCheck, MapPin, Receipt, RefreshCw, Sprout, UsersRound } from "lucide-react";
+import { DoorOpen, EyeOff, Receipt, UsersRound } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
-import { VillageBanner } from "@/components/VillageBanner";
+import { Hero } from "@/components/Hero";
 import { LocationGate } from "@/components/LocationGate";
 import { ReportBlock } from "@/components/ReportBlock";
 import { Translate } from "@/components/Translate";
 import { Sheet } from "@/components/Sheet";
-import { Avatar, CategoryTag, Note, PageTitle, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
+import { Avatar, CategoryTag, Note, Spinner, TransportTag, UrgencyTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
 import { agoLabel, distanceLabel, firstName, needsTransport } from "@/lib/format";
 import { locationPreviouslyAllowed, useLocation } from "@/lib/useLocation";
@@ -81,11 +81,8 @@ function HelpList() {
   if (me?.isMinor && !me.guardianConfirmed)
     return (
       <>
-        <PageTitle>{tr("Padėti kaimynams")}</PageTitle>
-        <div className="card text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
-            <MailCheck size={28} aria-hidden />
-          </span>
+        <Hero img="/home/padeti.jpg" alt={tr("Kaimynas atvežė močiutei malkų")} pos="50% 40%" back={{ href: "/namai" }} title={tr("Padėti kaimynams")} />
+        <div className="card mx-4 text-center">
           <p className="mt-4 text-[18px] font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo")}</p>
           <p className="mt-2 text-muted">
             {tr("Išsiuntėme laišką į")}{" "}<b className="text-ink">{me.guardianEmail}</b>{tr(". Kai jie patvirtins, čia matysite, kam reikia pagalbos.")}
@@ -99,19 +96,15 @@ function HelpList() {
 
   return (
     <>
-      <VillageBanner className="mb-4" />
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[30px] leading-[1.1] font-black tracking-tight text-poster-navy md:text-[34px]">{tr("Padėti kaimynams")}</h1>
-          <p className="mt-1 text-[17px] font-bold text-poster-red">{tr("Kam šalia jūsų reikia rankos?")}</p>
-        </div>
-        {at && (
-          <button onClick={load} className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 hover:bg-line" aria-label={tr("Atnaujinti sąrašą")}>
-            <RefreshCw size={22} aria-hidden />
-          </button>
-        )}
-      </div>
-
+      <Hero
+        img="/home/padeti.jpg"
+        alt={tr("Kaimynas atvežė močiutei malkų")}
+        pos="50% 40%"
+        back={{ href: "/namai" }}
+        title={tr("Padėti kaimynams")}
+        sub={<span className="text-poster-red">{tr("Kam šalia jūsų reikia rankos?")}</span>}
+      />
+      <div className="px-4">
       {me?.isMinor && (
         <div className="mb-4">
           <Note icon={UsersRound} tone="brand">
@@ -124,7 +117,7 @@ function HelpList() {
         <LocationGate state={loc} onAsk={ask} why={tr("Parodysime žmones, kuriems reikia pagalbos netoliese. Jūsų vietos niekam nerodome ir neišsaugome.")} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-6">
             <div className="rounded-[27px] border-[3px] border-poster-yellow">
             <AreaMap
               center={at}
@@ -140,21 +133,19 @@ function HelpList() {
               label={tr("Žemėlapis su apytikslėmis prašymų vietomis")}
             />
             </div>
-            <p className="mt-2 flex items-center gap-2 text-[14px] text-muted">
-              <EyeOff size={15} aria-hidden />{" "}{tr("Ratai rodo apytikslę sritį (toliau – tik kaimą), ne tikslų adresą.")}
-            </p>
+            <p className="mt-2 text-[15px] text-muted">{tr("Ratai rodo apytikslę sritį (toliau – tik kaimą), ne tikslų adresą.")}</p>
+            <button type="button" onClick={load} className="btn-ghost mt-1 w-full underline">
+              {tr("Atnaujinti sąrašą")}
+            </button>
           </div>
 
           <div>
             {!sorted ? (
               <Spinner label={tr("Ieškome šalia…")} />
             ) : !sorted.length ? (
-              <div className="flex items-center gap-4 rounded-3xl bg-ok-soft p-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ok text-white">
-                  <Sprout size={26} aria-hidden />
-                </span>
+              <div className="rounded-[30px] bg-ok-soft p-5">
                 <div>
-                  <p className="text-[18px] leading-snug font-bold">{tr("Šiuo metu šalia niekam nereikia pagalbos")}</p>
+                  <p className="text-[21px] leading-snug font-black">{tr("Šiuo metu šalia niekam nereikia pagalbos")}</p>
                   <p className="mt-0.5 text-[15px] text-muted">{tr("Puiku! Užsukite vėliau arba įjunkite pranešimus: Mano → Pranešimai.")}</p>
                 </div>
               </div>
@@ -198,24 +189,22 @@ function HelpList() {
                             </div>
                             <div className="flex items-center gap-2 text-muted">
                               <span className="inline-flex items-center gap-1">
-                                <MapPin size={13} aria-hidden />
                                 {distanceLabel(r.approxDistance)}
                               </span>
                               <span className="inline-flex items-center gap-1">
-                                <Clock size={13} aria-hidden />
-                                {agoLabel(r.createdAt)}
+                                · {agoLabel(r.createdAt)}
                               </span>
                             </div>
                           </div>
                         </div>
                         <button
-                          className="btn-primary min-h-11 px-4 py-2 text-[16px]"
+                          className="btn-primary w-full text-[19px] font-bold"
                           onClick={(e) => {
                             e.stopPropagation();
                             setConfirm(r);
                           }}
                         >
-                          <HandHeart size={19} aria-hidden />{" "}{tr("Galiu padėti")}
+{tr("Galiu padėti")}
                         </button>
                       </div>
                     </article>
@@ -226,6 +215,8 @@ function HelpList() {
           </div>
         </div>
       )}
+
+      </div>
 
       <Sheet open={!!confirm} onClose={() => setConfirm(null)} title={confirm ? tr("Ar padėsite? Prašo: {authorName}", { authorName: firstName(confirm.authorName) }) : ""}>
         {confirm && (
@@ -251,7 +242,7 @@ function HelpList() {
               )}
             </ul>
             <button className="btn-primary mt-6 w-full" onClick={accept} disabled={busy}>
-              <HandHeart size={20} aria-hidden /> {busy ? tr("Palaukite…") : tr("Pasiūlyti pagalbą")}
+              {busy ? tr("Palaukite…") : tr("Pasiūlyti pagalbą")}
             </button>
             <button className="btn-ghost mt-2 w-full" onClick={() => setConfirm(null)}>
               {tr("Ne dabar")}
@@ -276,7 +267,7 @@ function Tip({ icon: Icon, children }: { icon: typeof DoorOpen; children: React.
 
 export default function HelpPage() {
   return (
-    <AppShell wide back={{ href: "/namai", label: tr("Pradžia") }}>
+    <AppShell wide hero>
       <HelpList />
     </AppShell>
   );

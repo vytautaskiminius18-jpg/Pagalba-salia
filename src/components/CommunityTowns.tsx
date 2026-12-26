@@ -42,8 +42,8 @@ export function CommunityTowns() {
   };
 
   return (
-    <section aria-labelledby="towns" className="rounded-3xl border-2 border-line bg-surface p-5">
-      <h2 id="towns" className="text-[21px] leading-tight font-black text-poster-navy">
+    <section aria-labelledby="towns" className="rounded-[30px] bg-surface p-5">
+      <h2 id="towns" className="text-[25px] leading-tight font-black tracking-tight text-poster-navy">
         {tr("Mūsų bendruomenė auga")}
       </h2>
       {shown.length > 0 && (

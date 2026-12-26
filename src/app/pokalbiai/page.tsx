@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Inbox } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { MeadowPage } from "@/components/MeadowScene";
 import { useApp } from "@/components/AppProvider";
@@ -21,16 +20,15 @@ function Row({ r }: { r: MyRequest }) {
         : agoLabel(r.createdAt);
   return (
     <li className="min-w-0">
-      <Link href={`/prasymas/${r.id}`} className="card flex items-center gap-4 p-4 transition hover:border-brand/50">
+      <Link href={`/prasymas/${r.id}`} className="card flex items-center gap-4 rounded-[30px] p-5 transition hover:border-brand/50">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-2">
             <StatusTag s={r.status} />
             <CategoryTag c={r.category} />
           </div>
-          <p className="mt-2 truncate text-[18px]">{r.body}</p>
+          <p className="mt-2 truncate text-[20px] font-bold">{r.body}</p>
           <p className="mt-0.5 text-[16px] text-muted">{who}</p>
         </div>
-        <ChevronRight className="shrink-0 text-muted" aria-hidden />
       </Link>
     </li>
   );
@@ -56,7 +54,7 @@ function Chats() {
       <PageTitle sub={<span className="text-ink">{tr("Jūsų prašymai ir tie, kuriems padedate.")}</span>}>{tr("Pokalbiai")}</PageTitle>
       {!active.length ? (
         <div className="card">
-          <Empty icon={Inbox} title={tr("Aktyvių pokalbių nėra")}>
+          <Empty title={tr("Aktyvių pokalbių nėra")}>
             {tr("Kai paprašysite pagalbos ar pasisiūlysite padėti, pokalbis atsiras čia.")}
           </Empty>
         </div>

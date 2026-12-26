@@ -1,11 +1,10 @@
 "use client";
-import { HelpingHeartArt } from "@/components/HelpingHeartArt";
+import { Hero } from "@/components/Hero";
 
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, MailCheck, ShieldCheck, UsersRound } from "lucide-react";
-import { TopBar } from "@/components/AppShell";
+import { ShieldCheck, UsersRound } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { SkillPicker } from "@/components/SkillPicker";
 import { Note, Spinner } from "@/components/ui";
@@ -72,11 +71,8 @@ function Onboarding() {
 
   if (waitingGuardian)
     return (
-      <div className="card mx-auto mt-8 max-w-md p-7 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-soft text-brand">
-          <MailCheck size={32} aria-hidden />
-        </span>
-        <h1 className="mt-5 text-[26px] font-bold">{tr("Beveik baigta!")}</h1>
+      <div className="card mx-4 mt-8 max-w-md sm:mx-auto p-7 text-center">
+        <h1 className="text-[26px] font-bold">{tr("Beveik baigta!")}</h1>
         <p className="mt-2 text-muted">
           {tr("Išsiuntėme laišką į")}{" "}<b className="text-ink">{guardian}</b>{tr(". Kai tėvai ar globėjas paspaus nuorodą laiške, galėsite padėti kaimynams.")}
         </p>
@@ -90,10 +86,17 @@ function Onboarding() {
     );
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-4 max-w-xl pb-16 md:mt-10" noValidate>
-      <HelpingHeartArt title={tr("Susipažinkime")} sub={tr("Tai užtruks mažiau nei minutę.")} />
-
-      <div className="card mt-6 space-y-6">
+    <form onSubmit={submit} className="mx-auto max-w-xl pb-14 md:pt-6" noValidate>
+      <Hero
+        img="/home/hero.jpg"
+        alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
+        pos="50% 45%"
+        lang
+        title={tr("Susipažinkime")}
+        sub={<span className="text-poster-red">{tr("Tai užtruks mažiau nei minutę.")}</span>}
+      />
+      <div className="px-4">
+      <div className="card space-y-6 rounded-[30px]">
         <div>
           <label htmlFor="name" className="label">
             {tr("Jūsų vardas")}
@@ -163,12 +166,13 @@ function Onboarding() {
           <button className="btn-primary mt-5 w-full" disabled={busy}>
             {busy ? tr("Saugome…") : (
               <>
-                <CheckCircle2 size={20} aria-hidden />{" "}{tr("Baigti")}
+                {tr("Baigti")}
               </>
             )}
           </button>
         </>
       )}
+      </div>
     </form>
   );
 }
@@ -176,8 +180,7 @@ function Onboarding() {
 export default function OnboardingPage() {
   return (
     <div className="min-h-dvh">
-      <TopBar />
-      <main className="px-4">
+      <main>
         <Suspense>
           <Onboarding />
         </Suspense>

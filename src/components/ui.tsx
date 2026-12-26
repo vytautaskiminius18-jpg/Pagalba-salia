@@ -1,13 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CalendarDays, CarFront, Loader2, type LucideIcon } from "lucide-react";
+import { Loader2, type LucideIcon } from "lucide-react";
 import { dayLabel } from "@/lib/format";
 import type { Category, Status, Urgency } from "@/lib/types";
 import { CATEGORIES, URGENCY } from "@/lib/constants";
 import { decodeAvatar } from "@/lib/avatar";
 import { AvatarArt } from "./AvatarArt";
-import { CategoryIcon } from "./icons";
 import { tr } from "@/lib/i18n";
 
 export function Spinner({ label = tr("Kraunama…") }: { label?: string }) {
@@ -21,8 +20,8 @@ export function Spinner({ label = tr("Kraunama…") }: { label?: string }) {
 export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-5">
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight md:text-[32px]">{children}</h1>
-      {sub && <p className="mt-1.5 text-[16px] text-muted">{sub}</p>}
+      <h1 className="text-[32px] leading-[1.12] font-black tracking-tight text-poster-navy md:text-[40px]">{children}</h1>
+      {sub && <p className="mt-1.5 text-[18px] text-muted">{sub}</p>}
     </div>
   );
 }
@@ -42,7 +41,7 @@ export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
   if (u === "planned")
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
-        <CalendarDays size={14} aria-hidden /> {date ? dayLabel(date) : tr(URGENCY[u])}
+        {date ? dayLabel(date) : tr(URGENCY[u])}
       </span>
     );
   return (
@@ -60,7 +59,7 @@ export function UrgencyTag({ u, date }: { u: Urgency; date?: string | null }) {
 export function CategoryTag({ c }: { c: Category }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-[13px] font-semibold text-muted">
-      <CategoryIcon c={c} size={14} /> {tr(CATEGORIES[c].label)}
+      {tr(CATEGORIES[c].label)}
     </span>
   );
 }
@@ -80,7 +79,7 @@ export function StatusTag({ s }: { s: Status }) {
 export function TransportTag() {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[14px] font-bold text-brand">
-      <CarFront size={14} aria-hidden />{" "}{tr("Reikės transporto")}
+      {tr("Reikės transporto")}
     </span>
   );
 }
@@ -110,13 +109,10 @@ export function Steps({ items }: { items: { label: ReactNode; state: "done" | "n
   );
 }
 
-export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-4 py-12 text-center">
-      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-brand-soft text-brand">
-        <Icon size={30} aria-hidden />
-      </div>
-      <p className="text-[19px] font-semibold">{title}</p>
+      <p className="text-[24px] leading-tight font-black text-poster-navy">{title}</p>
       {children && <div className="mt-2 max-w-sm text-muted">{children}</div>}
     </div>
   );

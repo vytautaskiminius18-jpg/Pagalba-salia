@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Download, HandHeart, Heart, LogOut, MailCheck, Pencil, Save, Smartphone, Trash2 } from "lucide-react";
+import { Heart, Pencil } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
 import { LanguagePicker } from "@/components/LanguagePicker";
@@ -80,7 +80,6 @@ function Mine() {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[24px] font-bold">{tr("Labas, {name}!", { name: vocative(me.name) })}</h1>
           <p className="flex items-center gap-1.5 text-muted">
-            <HandHeart size={17} className="shrink-0 text-brand" aria-hidden />
             {me.helpedCount ? tr("Padėjote {helpedCount} k.", { helpedCount: me.helpedCount }) : tr("Dar nepadėjote, bet tai greitai pasikeis")}
           </p>
         </div>
@@ -118,7 +117,6 @@ function Mine() {
       {me.isMinor && !me.guardianConfirmed && (
         <div className="card">
           <div className="flex gap-3">
-            <MailCheck className="mt-0.5 shrink-0 text-brand" aria-hidden />
             <div>
               <p className="font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo")}</p>
               <p className="mt-1 text-muted">{tr("Laiškas išsiųstas į {guardianEmail}. Paprašykite tėvų paspausti nuorodą laiške.", { guardianEmail: me.guardianEmail ?? "" })}</p>
@@ -149,7 +147,7 @@ function Mine() {
           <SkillPicker value={skills} onChange={setSkills} minor={me.isMinor} />
         </div>
         <button className="btn-primary" disabled={!dirty || busy} onClick={saveProfile}>
-          <Save size={19} aria-hidden />{" "}{tr("Išsaugoti")}
+          {tr("Išsaugoti")}
         </button>
       </section>
 
@@ -163,13 +161,13 @@ function Mine() {
           { href: "/privatumas", label: tr("Privatumas ir taisyklės") },
         ].map((l) => (
           <Link key={l.href} href={l.href} className="flex min-h-16 items-center justify-between px-5 text-[19px] font-bold border-t border-line hover:bg-surface-2">
-            {l.label} <ChevronRight className="text-muted" aria-hidden />
+            {l.label}
           </Link>
         ))}
       </nav>
       {install && (
         <button className="btn-secondary w-full" onClick={() => install.prompt().then(() => setInstall(null))}>
-          <Smartphone size={19} aria-hidden />{" "}{tr("Įdiegti programėlę telefone")}
+          {tr("Įdiegti programėlę telefone")}
         </button>
       )}
 
@@ -182,23 +180,22 @@ function Mine() {
           <span className="block text-[19px] font-bold">{tr("Parama programėlės kūrėjui")}</span>
           <span className="block text-[16px] text-muted">{tr("Prisidėkite prie išlaikymo ir tobulinimo")}</span>
         </span>
-        <ChevronRight className="shrink-0 text-muted" aria-hidden />
       </Link>
 
       {/* Data & account */}
       <section className="card space-y-2.5">
         <h2 className="mb-2 text-[22px] font-bold">{tr("Jūsų duomenys")}</h2>
-        <button className="btn-ghost w-full justify-start" onClick={download} disabled={busy}>
-          <Download size={19} aria-hidden />{" "}{tr("Atsisiųsti mano duomenis")}
+        <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={download} disabled={busy}>
+          {tr("Atsisiųsti mano duomenis")}
         </button>
-        <button className="btn-ghost w-full justify-start" onClick={() => api.signOut().then(() => router.replace("/"))}>
-          <LogOut size={19} aria-hidden />{" "}{tr("Atsijungti")}
+        <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={() => api.signOut().then(() => router.replace("/"))}>
+          {tr("Atsijungti")}
         </button>
-        <button className="btn-ghost w-full justify-start text-danger hover:text-danger" onClick={() => setSheet("delete")}>
-          <Trash2 size={19} aria-hidden />{" "}{tr("Ištrinti paskyrą")}
+        <button className="btn-ghost w-full justify-start !px-0 text-[19px] text-danger hover:text-danger" onClick={() => setSheet("delete")}>
+          {tr("Ištrinti paskyrą")}
         </button>
         {demo && (
-          <button className="btn-ghost w-full justify-start" onClick={() => { demo.demoReset(); router.replace("/"); }}>
+          <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={() => { demo.demoReset(); router.replace("/"); }}>
             {tr("Demo: pradėti iš naujo")}
           </button>
         )}
@@ -225,7 +222,7 @@ function Mine() {
             }, tr("Paskyra ištrinta."))
           }
         >
-          <Trash2 size={19} aria-hidden />{" "}{tr("Taip, ištrinti viską")}
+          {tr("Taip, ištrinti viską")}
         </button>
         <button className="btn-ghost mt-2 w-full" onClick={() => setSheet(null)}>
           {tr("Atšaukti")}

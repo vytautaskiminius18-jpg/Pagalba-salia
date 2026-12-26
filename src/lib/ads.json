@@ -16,5 +16,11 @@
     "title": "Močiutė telefono neturi. Kaimynas turi.",
     "description": "Paprašyk pagalbos už vienišą kaimyną: atvežti malkų, atnešti duonos ar vaistų. Nemokama programėlė „Pagalba šalia“.",
     "alt": "Žiema: prie namelio stovi močiutė su lazdele, kaimynė telefonu prašo jai malkų, o kaimynas jau atvežė pilną sunkvežimiuką"
+  },
+  {
+    "slug": "mama-lietuvoje",
+    "title": "Tu užsienyje, o mama Lietuvoje?",
+    "description": "Paprašyk, kad kaimynas užeitų pas mamą ar močiutę: atneštų duonos, vaistų ar malkų. Nemokama programėlė „Pagalba šalia“.",
+    "alt": "Moteris užsienio mieste telefonu prašo pagalbos mamai, o Lietuvoje kaimynas jau neša mamai pirkinius prie namų"
   }
 ]
