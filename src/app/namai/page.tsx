@@ -5,6 +5,7 @@ import Link from "next/link";
 import { HandHeart, Lock, MailCheck, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/components/AppProvider";
+import { CommunityTowns } from "@/components/CommunityTowns";
 import { Spinner, Steps } from "@/components/ui";
 import { errorText } from "@/lib/constants";
 import { agoLabel, firstName, vocative, whenLabel } from "@/lib/format";
@@ -187,6 +188,8 @@ function Home() {
           <Lock size={20} className="shrink-0 text-brand" aria-hidden />{" "}{tr("Adresą matys tik jūsų patvirtintas kaimynas.")}
         </p>
       )}
+
+      <CommunityTowns />
 
       {mine.length === 0 && (
         <p className="self-center rounded-full bg-poster-yellow px-4 py-2 text-[14px] font-black tracking-wide text-on-poster-yellow">

@@ -8,7 +8,7 @@ import { ageYears, metersBetween } from "../format";
 import { decodeAvatar } from "../avatar";
 import { DEFAULT_PREFS, KID_SAFE } from "../constants";
 
-interface DUser { id: string; email: string; name: string; birth: string; guardianEmail: string | null; guardianConfirmed: boolean; skills: Category[]; helped: number; terms: string | null; privacy: string | null; prefs?: NotificationPrefs; avatar?: string | null; avatarVisible?: boolean }
+interface DUser { id: string; email: string; name: string; birth: string; guardianEmail: string | null; guardianConfirmed: boolean; skills: Category[]; helped: number; terms: string | null; privacy: string | null; prefs?: NotificationPrefs; avatar?: string | null; avatarVisible?: boolean; town?: string | null }
 interface DRequest {
   id: string; authorId: string; helperId: string | null; declined: string[]; category: Category; urgency: MyRequest["urgency"]; body: string; radius: Radius;
   status: Status; exact: LatLng; approx: LatLng; place: string | null; note: string | null; dest: string | null; onBehalf: boolean; neededOn: string | null;
@@ -224,6 +224,19 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
       const s = load(), u = meUser();
       if (code && !decodeAvatar(code)) throw new Error("bad_avatar");
       Object.assign(u, { avatar: code, avatarVisible: visible });
+      save(s);
+    },
+    async communityTowns() {
+      const own = meUser().town;
+      const counts: Record<string, number> = { "Šiauliai": 65, "Naujoji Akmenė": 32, "Mažeikiai": 7, "Venta": 4, "Papilė": 1 };
+      if (own) counts[own] = (counts[own] ?? 0) + 1;
+      return Object.entries(counts)
+        .map(([town, members]) => ({ town, members, mine: town === own }))
+        .sort((a, b) => b.members - a.members || a.town.localeCompare(b.town, "lt"));
+    },
+    async setTown(town) {
+      const s = load();
+      Object.assign(meUser(), { town });
       save(s);
     },
     async avatarsFor(requestIds) {

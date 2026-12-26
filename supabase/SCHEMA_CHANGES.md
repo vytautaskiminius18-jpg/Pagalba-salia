@@ -144,3 +144,8 @@ revoke insert, update, delete, truncate on all tables in schema public from auth
 revoke all on table guardian_tokens, rate_limits from authenticated;
 grant insert on table messages to authenticated;
 ```
+
+## 2026-12-26: narių skaičius pagal miestą
+
+Naujos lentelės `towns`, `member_towns` ir funkcijos `set_town(miestas)`, `community_towns()`. Kiti mato tik bendrą
+skaičių pagal miestą, ne kas kur gyvena. Veikiančiame projekte vieną kartą įvykdykite `supabase/miestai.sql`.

@@ -319,10 +319,26 @@ select delete_my_account();
 reset role;
 select tests.ok(not exists (select 1 from profiles where id = '00000000-0000-0000-0000-00000000000b'), 'account deleted');
 select tests.ok((select helper_id is null and status = 'done' from requests where category = 'shop'), 'author keeps own request history after helper deleted');
+
+-- Members per town: totals only, names only from the list
+set role authenticated;
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.throws($$select set_town('Bjaurus tekstas')$$, 'bad_town', 'only listed towns are accepted');
+select set_town('Venta'); select set_town('Naujoji Akmenė');
+select tests.login('00000000-0000-0000-0000-00000000000c'); select set_town('Naujoji Akmenė');
+select tests.ok((select count(*) = 1 and max(members) = 2 and bool_and(mine) from community_towns()), 'members are counted once per town');
+select tests.ok(export_my_data() ->> 'town' = 'Naujoji Akmenė', 'export contains the own town');
+select tests.throws($$select * from member_towns$$, 'permission denied', 'nobody can read who chose which town');
+select set_town(null);
+select tests.ok((select max(members) = 1 and not bool_or(mine) from community_towns()), 'a town can be removed');
+select tests.login('00000000-0000-0000-0000-000000000010');
+select tests.throws($$select * from community_towns()$$, 'onboarding_required', 'town totals need a finished profile');
+reset role;
 -- anon cannot call anything
 set role anon;
 select tests.throws($$select * from nearby_requests(54.68, 25.28)$$, 'permission denied', 'anon cannot call nearby_requests');
 select tests.throws($$select * from request_avatars(array[gen_random_uuid()])$$, 'permission denied', 'anon cannot read avatars');
+select tests.throws($$select * from community_towns()$$, 'permission denied', 'anon cannot read town totals');
 select tests.throws($$select * from profiles$$, 'permission denied', 'anon cannot read profiles');
 reset role;
 set role service_role;
