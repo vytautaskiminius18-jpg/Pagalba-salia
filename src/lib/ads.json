@@ -4,5 +4,11 @@
     "title": "Pagalba gyvena už poros namų",
     "description": "Parašyk, ko reikia, ir kaimynai tai pamatys. Spausk ir atsidarys nemokama programėlė „Pagalba šalia“.",
     "alt": "Vyras su gipsu moja pro langą, o kaimynė su duonos krepšiu ir šuniuku eina jo link"
+  },
+  {
+    "slug": "mociutei-reikia-malku",
+    "title": "Močiutė telefono neturi. Kaimynas turi.",
+    "description": "Paprašyk pagalbos už vienišą kaimyną: atvežti malkų, atnešti duonos ar vaistų. Nemokama programėlė „Pagalba šalia“.",
+    "alt": "Žiema: prie namelio stovi močiutė su lazdele, kaimynė telefonu prašo jai malkų, o vyras jau veža pilną karutį"
   }
 ]
