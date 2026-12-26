@@ -10,5 +10,11 @@
     "title": "Močiutė telefono neturi. Kaimynas turi.",
     "description": "Paprašyk pagalbos už vienišą kaimyną: atvežti malkų, atnešti duonos ar vaistų. Nemokama programėlė „Pagalba šalia“.",
     "alt": "Žiema: prie namelio stovi močiutė su lazdele, kaimynė telefonu prašo jai malkų, o vyras jau veža pilną karutį"
+  },
+  {
+    "slug": "malku-sunkvezimis-mociutei",
+    "title": "Močiutė telefono neturi. Kaimynas turi.",
+    "description": "Paprašyk pagalbos už vienišą kaimyną: atvežti malkų, atnešti duonos ar vaistų. Nemokama programėlė „Pagalba šalia“.",
+    "alt": "Žiema: prie namelio stovi močiutė su lazdele, kaimynė telefonu prašo jai malkų, o kaimynas jau atvežė pilną sunkvežimiuką"
   }
 ]
