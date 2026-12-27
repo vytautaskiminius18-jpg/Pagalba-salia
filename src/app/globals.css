@@ -128,6 +128,8 @@ body {
   color: #fff;
 }
 .on-photo .sky { text-shadow: 0 1px 3px rgb(10 30 80 / 0.6), 0 2px 14px rgb(10 30 80 / 0.6); }
+/* Buttons do not inherit the shadow by themselves. */
+.on-photo button { text-shadow: inherit; }
 .on-photo .card {
   background: rgb(14 26 48 / 0.44);
   border-color: rgb(255 255 255 / 0.35);

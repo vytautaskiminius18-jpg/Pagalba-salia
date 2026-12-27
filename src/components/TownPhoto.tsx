@@ -27,6 +27,8 @@ export function TownBackground({ plain = false }: { plain?: boolean }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden bg-[#7fb0e6]" aria-hidden>
       <img key={img} src={img} alt="" className="anim-fade h-full w-full object-cover" style={{ objectPosition: p?.pos ?? "50% 38%" }} />
+      {/* A slightly deeper sky, so the white title reads on pale clouds too. */}
+      <div className="absolute inset-x-0 top-0 h-[38%] bg-linear-to-b from-[#12306b]/55 to-transparent" />
     </div>
   );
 }
