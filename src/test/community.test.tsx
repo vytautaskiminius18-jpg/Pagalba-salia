@@ -22,7 +22,7 @@ it("shows nothing while the totals are unknown", async () => {
   const api = await demoApi({ name: "Rasa", birth: "1980-02-02" });
   api.communityTowns = async () => null;
   renderWith(api, <HomePage />);
-  expect(await screen.findByText("Braukite į šoną")).toBeInTheDocument();
+  expect(await screen.findByText(/Pavojus gyvybei/)).toBeInTheDocument();
   expect(screen.queryByText("Mūsų bendruomenė auga")).not.toBeInTheDocument();
 });
 

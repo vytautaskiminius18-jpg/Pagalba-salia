@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, Pencil } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { SkillPicker } from "@/components/SkillPicker";
-import { ToStart } from "@/components/Pager";
+import { PhotoScreen, TownSelect } from "@/components/TownPhoto";
 import { ShareApp } from "@/components/ShareApp";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, Spinner } from "@/components/ui";
@@ -18,7 +17,7 @@ import type { Category } from "@/lib/types";
 import { tr } from "@/lib/i18n";
 
 export function Mine() {
-  const { api, me, refreshMe, toast } = useApp();
+  const { api, me, refreshMe, town, refreshTown, toast } = useApp();
   const router = useRouter();
   const [name, setName] = useState(me?.name ?? "");
   const [skills, setSkills] = useState<Category[]>(me?.skills ?? []);
@@ -37,7 +36,8 @@ export function Mine() {
 
   if (!me) return <Spinner />;
   const demo = asDemo(api);
-  const dirty = name.trim() !== me.name || skills.slice().sort().join() !== me.skills.slice().sort().join();
+  const nameDirty = name.trim() !== me.name;
+  const dirty = skills.slice().sort().join() !== me.skills.slice().sort().join();
   const docsOutdated = me.acceptedTerms !== TERMS_VERSION || me.acceptedPrivacy !== PRIVACY_VERSION;
 
   const run = async (fn: () => Promise<unknown>, ok?: string) => {
@@ -68,25 +68,20 @@ export function Mine() {
       URL.revokeObjectURL(url);
     });
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 pb-10">
-      <ToStart />
-      {/* Profile header */}
-      <section className="card flex items-center gap-4">
-        <Link href="/mano/avataras" aria-label={tr("Mano avataras")} className="relative shrink-0 rounded-full">
-          <Avatar name={me.name} size={72} code={me.avatar} />
-          <span className="absolute -right-1 -bottom-1 grid h-8 w-8 place-items-center rounded-full border-2 border-surface bg-brand text-on-brand">
-            <Pencil size={15} aria-hidden />
-          </span>
-        </Link>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[24px] font-bold">{tr("Labas, {name}!", { name: vocative(me.name) })}</h1>
-          <p className="flex items-center gap-1.5 text-muted">
-            {me.helpedCount ? tr("Padėjote {helpedCount} k.", { helpedCount: me.helpedCount }) : tr("Dar nepadėjote, bet tai greitai pasikeis")}
-          </p>
-        </div>
-      </section>
+  const row = "flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left text-[18px] font-bold";
 
+  return (
+    <PhotoScreen
+      kicker={[town, me.helpedCount > 0 && tr("Padėjote {helpedCount} k.", { helpedCount: me.helpedCount })].filter(Boolean).join(" · ")}
+      title={tr("Labas, {name}!", { name: vocative(me.name) })}
+      lead={
+        <Link href="/mano/avataras" aria-label={tr("Mano avataras")} className="shrink-0 rounded-full border-[3px] border-white">
+          <Avatar name={me.name} size={68} code={me.avatar} />
+        </Link>
+      }
+      full
+      first={
+        <>
       {docsOutdated && (
         <div className="card border-brand">
           <p className="font-semibold">{tr("Atnaujinome naudojimo sąlygas ir privatumo politiką.")}</p>
@@ -135,38 +130,78 @@ export function Mine() {
         </div>
       )}
 
-      {/* Profile */}
-      <section className="card space-y-5">
-        <h2 className="text-[22px] font-bold">{tr("Profilis")}</h2>
-        <div>
-          <label htmlFor="pname" className="label">
-            {tr("Vardas")}
+      <section className="card space-y-3">
+        <h2 className="text-[21px] font-black">{tr("Kuo galiu padėti")}</h2>
+        <SkillPicker value={skills} onChange={setSkills} minor={me.isMinor} />
+        {dirty && (
+          <button className="btn-yellow w-full" disabled={busy} onClick={saveProfile}>
+            {tr("Išsaugoti")}
+          </button>
+        )}
+      </section>
+        </>
+      }
+    >
+      {/* Settings: a view of their own, one swipe further down */}
+      <section aria-labelledby="settings" className="flex min-h-[calc(100dvh-3rem)] flex-col justify-between gap-6 pt-8">
+        <h2 id="settings" className="sky px-2.5 text-[33px] leading-[1.08] font-black tracking-tight">
+          {tr("Nustatymai")}
+        </h2>
+        <div className="card divide-y divide-line p-0">
+          <LanguagePicker row />
+          <label className={row}>
+            <span className="shrink-0">{tr("Mano miestas")}</span>
+            <TownSelect
+              id="mytown"
+              className="min-h-11 min-w-0 cursor-pointer bg-transparent text-right text-[16px] font-semibold"
+              value={town ?? ""}
+              disabled={busy}
+              onChange={(t) =>
+                run(async () => {
+                  await api.setTown(t);
+                  await refreshTown();
+                })
+              }
+            />
           </label>
-          <input id="pname" className="field" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+          {[
+            { href: "/mano/avataras", label: tr("Mano avataras") },
+            { href: "/mano/pranesimai", label: tr("Pranešimai") },
+            { href: "/saugumas", label: tr("Saugumo patarimai") },
+            { href: "/privatumas", label: tr("Privatumas ir taisyklės") },
+          ].map((l) => (
+            <Link key={l.href} href={l.href} className={row}>
+              {l.label}
+            </Link>
+          ))}
+          <button className={row} onClick={download} disabled={busy}>
+            {tr("Atsisiųsti mano duomenis")}
+          </button>
+          <button className={row} onClick={() => api.signOut().then(() => router.replace("/"))}>
+            {tr("Atsijungti")}
+          </button>
+          <button className={`${row} text-danger`} onClick={() => setSheet("delete")}>
+            {tr("Ištrinti paskyrą")}
+          </button>
+          {demo && (
+            <button className={row} onClick={() => { demo.demoReset(); router.replace("/"); }}>
+              {tr("Demo: pradėti iš naujo")}
+            </button>
+          )}
         </div>
-        <div>
-          <span className="label">{tr("Kuo galiu padėti")}</span>
-          <SkillPicker value={skills} onChange={setSkills} minor={me.isMinor} />
-        </div>
-        <button className="btn-primary" disabled={!dirty || busy} onClick={saveProfile}>
-          {tr("Išsaugoti")}
-        </button>
       </section>
 
-      {/* Settings */}
-      <nav aria-label={tr("Nustatymai")} className="overflow-hidden rounded-3xl border-2 border-line bg-surface">
-        <LanguagePicker row />
-        {[
-          { href: "/mano/avataras", label: tr("Mano avataras") },
-          { href: "/mano/pranesimai", label: tr("Pranešimai") },
-          { href: "/saugumas", label: tr("Saugumo patarimai") },
-          { href: "/privatumas", label: tr("Privatumas ir taisyklės") },
-        ].map((l) => (
-          <Link key={l.href} href={l.href} className="flex min-h-16 items-center justify-between px-5 text-[19px] font-bold border-t border-line hover:bg-surface-2">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
+      <section className="card">
+        <label htmlFor="pname" className="label">
+          {tr("Vardas")}
+        </label>
+        <input id="pname" className="field" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+        {nameDirty && (
+          <button className="btn-yellow mt-3 w-full" disabled={busy} onClick={saveProfile}>
+            {tr("Išsaugoti")}
+          </button>
+        )}
+      </section>
       {install && (
         <button className="btn-secondary w-full" onClick={() => install.prompt().then(() => setInstall(null))}>
           {tr("Įdiegti programėlę telefone")}
@@ -176,36 +211,14 @@ export function Mine() {
       <ShareApp />
 
       {/* Voluntary support for the app's upkeep: shown calmly here, never pushed elsewhere */}
-      <Link href="/apie" className="card flex items-center gap-4 hover:bg-surface-2">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-poster-yellow text-[#d93a2b]">
-          <Heart size={28} fill="currentColor" aria-hidden />
-        </span>
+      <Link href="/apie" className="card flex items-center gap-4">
         <span className="min-w-0 flex-1">
           <span className="block text-[19px] font-bold">{tr("Parama programėlės kūrėjui")}</span>
           <span className="block text-[16px] text-muted">{tr("Prisidėkite prie išlaikymo ir tobulinimo")}</span>
         </span>
       </Link>
 
-      {/* Data & account */}
-      <section className="card space-y-2.5">
-        <h2 className="mb-2 text-[22px] font-bold">{tr("Jūsų duomenys")}</h2>
-        <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={download} disabled={busy}>
-          {tr("Atsisiųsti mano duomenis")}
-        </button>
-        <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={() => api.signOut().then(() => router.replace("/"))}>
-          {tr("Atsijungti")}
-        </button>
-        <button className="btn-ghost w-full justify-start !px-0 text-[19px] text-danger hover:text-danger" onClick={() => setSheet("delete")}>
-          {tr("Ištrinti paskyrą")}
-        </button>
-        {demo && (
-          <button className="btn-ghost w-full justify-start !px-0 text-[19px]" onClick={() => { demo.demoReset(); router.replace("/"); }}>
-            {tr("Demo: pradėti iš naujo")}
-          </button>
-        )}
-      </section>
-
-      <div className="pt-4 text-center text-[16px] text-muted">
+      <div className="card py-3 text-center text-[16px]">
         <p>{tr("„Pagalba šalia“ nemokama ir be reklamų.")}</p>
         <Link href="/apie" className="inline-flex min-h-11 items-center underline">
           {tr("Apie programėlę ir paramą")}
@@ -232,6 +245,6 @@ export function Mine() {
           {tr("Atšaukti")}
         </button>
       </Sheet>
-    </div>
+    </PhotoScreen>
   );
 }

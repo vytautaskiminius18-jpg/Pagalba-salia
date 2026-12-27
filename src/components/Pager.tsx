@@ -63,7 +63,7 @@ export function Pager({ pages }: { pages: Page[] }) {
       <div className="flex h-dvh flex-col">
         <div ref={row} onScroll={onScroll} className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {pages.map((p, i) => (
-            <section key={p.path} data-screen aria-label={p.label} inert={i !== at} className="h-full w-full shrink-0 snap-start snap-always overflow-x-hidden overflow-y-auto">
+            <section key={p.path} data-screen aria-label={p.label} inert={i !== at} className="relative h-full w-full shrink-0 snap-start snap-always overflow-x-hidden overflow-y-auto">
               <ActiveCtx.Provider value={i === at}>{seen.has(i) && p.view}</ActiveCtx.Provider>
             </section>
           ))}
@@ -71,7 +71,7 @@ export function Pager({ pages }: { pages: Page[] }) {
         <nav aria-label={tr("Ekranai")} className="flex shrink-0 justify-center pb-[env(safe-area-inset-bottom)]">
           {pages.map((p, i) => (
             <button key={p.path} type="button" aria-label={p.label} aria-current={i === at ? "page" : undefined} onClick={() => slide(i)} className="grid h-9 min-w-10 place-items-center">
-              <span className={`h-3 rounded-full transition-all ${i === at ? "w-8 bg-poster-red" : "w-3 bg-[#b9ab95]"}`} />
+              <span className={`h-3 rounded-full transition-all ${i === at ? "w-8 bg-white" : "w-3 bg-white/75"} shadow-[0_1px_4px_rgba(0,0,0,0.55)]`} />
             </button>
           ))}
         </nav>
@@ -84,17 +84,4 @@ export function Pager({ pages }: { pages: Page[] }) {
 export function toTop(el: Element | null) {
   el?.closest("[data-screen]")?.scrollTo?.({ top: 0 });
   window.scrollTo({ top: 0 });
-}
-
-/** White "Pradžia" button of a screen without a picture on top. */
-export function ToStart() {
-  const pager = usePager();
-  if (!pager) return null;
-  return (
-    <div className="flex h-18 items-center">
-      <button type="button" onClick={() => pager.go("/namai")} className="inline-flex min-h-12 items-center rounded-full bg-surface px-5 text-[17px] font-bold text-ink shadow-md hover:bg-surface-2">
-        {tr("Pradžia")}
-      </button>
-    </div>
-  );
 }

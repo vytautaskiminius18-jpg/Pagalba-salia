@@ -16,11 +16,11 @@ export function LanguagePicker({ row = false }: { row?: boolean }) {
   return (
     <>
       {row ? (
-        <button type="button" onClick={() => setOpen(true)} className="flex min-h-16 w-full items-center justify-between gap-3 px-5 text-left text-[19px] font-bold hover:bg-surface-2">
+        <button type="button" onClick={() => setOpen(true)} className="flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left text-[18px] font-bold">
           <span className="flex items-center gap-3">
             {label}
           </span>
-          <span className="flex items-center gap-1 text-[17px] text-muted">
+          <span className="flex items-center gap-1 text-[16px]">
             {LANGS.find((l) => l.code === now)?.name}
           </span>
         </button>

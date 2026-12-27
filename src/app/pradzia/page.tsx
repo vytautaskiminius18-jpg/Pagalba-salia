@@ -1,11 +1,12 @@
 "use client";
-import { Hero } from "@/components/Hero";
 
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, UsersRound } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { PhotoScreen, TownBackground, TownSelect } from "@/components/TownPhoto";
 import { SkillPicker } from "@/components/SkillPicker";
 import { Note, Spinner } from "@/components/ui";
 import { KID_SAFE, PRIVACY_VERSION, TERMS_VERSION, errorText } from "@/lib/constants";
@@ -14,7 +15,7 @@ import type { Category } from "@/lib/types";
 import { tr } from "@/lib/i18n";
 
 function Onboarding() {
-  const { api, ready, userId, me, refreshMe } = useApp();
+  const { api, ready, userId, me, refreshMe, refreshTown } = useApp();
   const router = useRouter();
   const nextParam = useSearchParams().get("next");
   const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/namai";
@@ -23,6 +24,7 @@ function Onboarding() {
   const [birth, setBirth] = useState("");
   const [guardian, setGuardian] = useState("");
   const [skills, setSkills] = useState<Category[]>([]);
+  const [town, setTown] = useState("");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -57,6 +59,8 @@ function Onboarding() {
         termsVersion: TERMS_VERSION,
         privacyVersion: PRIVACY_VERSION,
       });
+      // The town only picks the picture and the count: a failure here must not stop the registration.
+      if (town) await api.setTown(town).then(refreshTown, () => undefined);
       if (minor) setWaitingGuardian(true);
       await refreshMe();
       if (!minor) router.replace(next);
@@ -71,8 +75,8 @@ function Onboarding() {
 
   if (waitingGuardian)
     return (
-      <div className="card mx-4 mt-8 max-w-md sm:mx-auto p-7 text-center">
-        <h1 className="text-[26px] font-bold">{tr("Beveik baigta!")}</h1>
+      <PhotoScreen title={tr("Beveik baigta!")}>
+      <div className="card text-center">
         <p className="mt-2 text-muted">
           {tr("Išsiuntėme laišką į")}{" "}<b className="text-ink">{guardian}</b>{tr(". Kai tėvai ar globėjas paspaus nuorodą laiške, galėsite padėti kaimynams.")}
         </p>
@@ -83,20 +87,13 @@ function Onboarding() {
           {tr("Gerai")}
         </button>
       </div>
+      </PhotoScreen>
     );
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-xl pb-14 md:pt-6" noValidate>
-      <Hero
-        img="/home/hero.jpg"
-        alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
-        pos="50% 45%"
-        lang
-        title={tr("Susipažinkime")}
-        sub={<span className="text-poster-red">{tr("Tai užtruks mažiau nei minutę.")}</span>}
-      />
-      <div className="px-4">
-      <div className="card space-y-6 rounded-[30px]">
+    <form onSubmit={submit} className="flex flex-1 flex-col" noValidate>
+      <PhotoScreen title={tr("Susipažinkime")} kicker={tr("Tai užtruks mažiau nei minutę.")} corner={<span className="rounded-full bg-surface"><LanguagePicker /></span>}>
+      <div className="card space-y-5">
         <div>
           <label htmlFor="name" className="label">
             {tr("Jūsų vardas")}
@@ -134,6 +131,14 @@ function Onboarding() {
           </div>
         )}
 
+        <div>
+          <label htmlFor="town" className="label">
+            {tr("Iš kur jūs?")}
+          </label>
+          <TownSelect id="town" value={town} onChange={setTown} />
+          <p className="hint mt-1.5">{tr("Kiti mato tik skaičių, ne jūsų vardą.")}</p>
+        </div>
+
         {!tooYoung && (
           <div>
             <span className="label">{tr("Kuo galite padėti? (nebūtina)")}</span>
@@ -145,7 +150,7 @@ function Onboarding() {
 
       {!tooYoung && (
         <>
-          <label className="card mt-4 flex cursor-pointer items-start gap-3.5">
+          <label className="card flex cursor-pointer items-start gap-3.5">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-[var(--brand)]" />
             <span>
               {tr("Sutinku su")}{" "}
@@ -159,11 +164,11 @@ function Onboarding() {
             </span>
           </label>
           {err && (
-            <p role="alert" className="mt-4 font-medium text-danger">
+            <p role="alert" className="card font-bold text-danger">
               {err}
             </p>
           )}
-          <button className="btn-primary mt-5 w-full" disabled={busy}>
+          <button className="btn-yellow btn-big w-full" disabled={busy}>
             {busy ? tr("Saugome…") : (
               <>
                 {tr("Baigti")}
@@ -172,7 +177,7 @@ function Onboarding() {
           </button>
         </>
       )}
-      </div>
+      </PhotoScreen>
     </form>
   );
 }
@@ -180,7 +185,8 @@ function Onboarding() {
 export default function OnboardingPage() {
   return (
     <div className="min-h-dvh">
-      <main>
+      <main className="flex min-h-dvh flex-col">
+        <TownBackground plain />
         <Suspense>
           <Onboarding />
         </Suspense>

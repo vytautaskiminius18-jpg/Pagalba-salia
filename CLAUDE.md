@@ -68,12 +68,17 @@ keep them true to the code and bump the version. Still Lithuanian only: emails, 
 6. Report and block on every request and chat.
 Accessibility: base font 16px+, large touch targets, strong contrast, simple Lithuanian, dark mode.
 
-## Look (owner's decision, Dec 2026)
-Every screen is one scrolling page that starts with a big picture (`Hero`), with the title on a card over its edge. No fixed bars
-or menus at the top or bottom, no icon menus: big picture cards (`BigCard`) with a few large words instead. Bright poster colours,
-cream ground, no dark blocks. Pictures: `public/home/`. The signed-in app is swiped
-sideways from screen to screen (`Pager`, `src/screens/`): home, need, help, chats, account; each keeps its own address. The landing
-page has sideways picture cards (`Swipe`).
+## Look (owner's decision, 27 Dec 2026)
+The background of every signed-in screen is a picture of the member's own town with its church (`TownBackground`,
+`src/lib/town-photos.json`, files in `public/miestai/`); two hands in the sun (`/home/hero.jpg`) until a town is chosen or has a
+picture. Text must not cover the town: the title is white in the sky, the rest sits in see-through dark panels at the bottom
+(`PhotoScreen`; class `on-photo` in `globals.css` recolours everything inside it, `.card` becomes the panel, `.map-plain` keeps maps in
+daylight colours). No "swipe" instruction, no icon menus, no bars; the two questions on the home screen are tappable. The app is swiped
+sideways from screen to screen (`Pager`, `src/screens/`), each keeps its own address. The landing page keeps the picture cards
+(`Hero`, `BigCard`, `Swipe`). Long reading pages stay plain. Sheets (dialogs) stay white.
+A new town picture: portrait, sunny, free sky in the top quarter, calm bottom; only a free licence or the owner's own picture. AI pictures
+have `"ai": true` (said under the picture), photos need `by`, `licence`, `source`. Modern churches: the architect also has rights
+(non-commercial use only).
 
 ## Notifications
 Web push to helpers in range when a request is created (use a Database Webhook + Edge Function that calls

@@ -26,8 +26,8 @@ it("a request for another person is posted at their marked home, not where the a
   renderWith(api, <NeedPage />);
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Kitam žmogui" }));
-  await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Mamai reikia malkų");
-  await user.click(screen.getByRole("button", { name: /Toliau/ }));
+  await user.click(screen.getByRole("button", { name: "Buitis" }));
+  await user.type(await screen.findByLabelText("Parašykite arba pasakykite"), "Mamai reikia malkų");
 
   await user.click(await screen.findByRole("button", { name: /Paskelbti prašymą/ }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Pažymėkite žemėlapyje");

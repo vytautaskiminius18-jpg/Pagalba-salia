@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { DoorOpen, EyeOff, Receipt, UsersRound } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
-import { Hero } from "@/components/Hero";
+import { PhotoScreen } from "@/components/TownPhoto";
 import { usePager } from "@/components/Pager";
 import { LocationGate } from "@/components/LocationGate";
 import { ReportBlock } from "@/components/ReportBlock";
@@ -81,9 +81,8 @@ export function HelpList() {
 
   if (me?.isMinor && !me.guardianConfirmed)
     return (
-      <>
-        <Hero img="/home/padeti.jpg" alt={tr("Kaimynas atvežė močiutei malkų")} pos="50% 40%" back={{ href: "/namai" }} title={tr("Padėti kaimynams")} />
-        <div className="card mx-4 text-center">
+      <PhotoScreen title={tr("Padėti kaimynams")}>
+        <div className="card text-center">
           <p className="mt-4 text-[18px] font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo")}</p>
           <p className="mt-2 text-muted">
             {tr("Išsiuntėme laišką į")}{" "}<b className="text-ink">{me.guardianEmail}</b>{tr(". Kai jie patvirtins, čia matysite, kam reikia pagalbos.")}
@@ -92,22 +91,14 @@ export function HelpList() {
             {tr("Siųsti laišką dar kartą")}
           </button>
         </div>
-      </>
+      </PhotoScreen>
     );
 
   return (
     <>
-      <Hero
-        img="/home/padeti.jpg"
-        alt={tr("Kaimynas atvežė močiutei malkų")}
-        pos="50% 40%"
-        back={{ href: "/namai" }}
-        title={tr("Padėti kaimynams")}
-        sub={<span className="text-poster-red">{tr("Kam šalia jūsų reikia rankos?")}</span>}
-      />
-      <div className="px-4">
+      <PhotoScreen title={tr("Padėti kaimynams")}>
       {me?.isMinor && (
-        <div className="mb-4">
+        <div className="card p-2">
           <Note icon={UsersRound} tone="brand">
             {tr("Rodome tik paprastus darbus: nupirkti ir atnešti. Prieš eidami visada pasakykite tėvams.")}
           </Note>
@@ -117,9 +108,9 @@ export function HelpList() {
       {!at ? (
         <LocationGate state={loc} onAsk={ask} why={tr("Parodysime žmones, kuriems reikia pagalbos netoliese. Jūsų vietos niekam nerodome ir neišsaugome.")} />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-          <div className="lg:sticky lg:top-6">
-            <div className="rounded-[27px] border-[3px] border-poster-yellow">
+        <div className="space-y-3">
+          <div className="card p-3.5">
+            <div>
             <AreaMap
               center={at}
               areas={(sorted ?? []).map((r) => ({
@@ -142,9 +133,11 @@ export function HelpList() {
 
           <div>
             {!sorted ? (
-              <Spinner label={tr("Ieškome šalia…")} />
+              <div className="card py-0">
+                <Spinner label={tr("Ieškome šalia…")} />
+              </div>
             ) : !sorted.length ? (
-              <div className="rounded-[30px] bg-ok-soft p-5">
+              <div className="card">
                 <div>
                   <p className="text-[21px] leading-snug font-black">{tr("Šiuo metu šalia niekam nereikia pagalbos")}</p>
                   <p className="mt-0.5 text-[15px] text-muted">{tr("Puiku! Užsukite vėliau arba įjunkite pranešimus: Mano → Pranešimai.")}</p>
@@ -159,7 +152,7 @@ export function HelpList() {
                         cards.current[r.id] = el;
                       }}
                       onClick={() => setSelected(r.id)}
-                      className={`card transition ${selected === r.id ? "border-brand ring-2 ring-brand/30" : ""}`}
+                      className={`card transition ${selected === r.id ? "border-brand ring-2 ring-[#ffe27a]/50" : ""}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap gap-2">
@@ -199,7 +192,7 @@ export function HelpList() {
                           </div>
                         </div>
                         <button
-                          className="btn-primary w-full text-[19px] font-bold"
+                          className="btn-yellow w-full text-[19px]"
                           onClick={(e) => {
                             e.stopPropagation();
                             setConfirm(r);
@@ -216,8 +209,7 @@ export function HelpList() {
           </div>
         </div>
       )}
-
-      </div>
+      </PhotoScreen>
 
       <Sheet open={!!confirm} onClose={() => setConfirm(null)} title={confirm ? tr("Ar padėsite? Prašo: {authorName}", { authorName: firstName(confirm.authorName) }) : ""}>
         {confirm && (

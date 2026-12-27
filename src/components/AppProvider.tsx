@@ -13,8 +13,29 @@ interface AppState {
   userId: string | null;
   me: Me | null;
   refreshMe: () => Promise<Me | null>;
+  /** The member's own town: its picture is the background. null: not chosen, undefined: not known yet. */
+  town: string | null | undefined;
+  refreshTown: () => Promise<void>;
   toast: (text: string, tone?: Toast["tone"]) => void;
   setLang: (lang: Lang) => Promise<void>;
+}
+
+/** Remembered on this device only, so the right picture is there at once on the next visit. */
+const TOWN_KEY = "ps-town";
+function rememberedTown(): string | undefined {
+  try {
+    return localStorage.getItem(TOWN_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+function rememberTown(town: string | null) {
+  try {
+    if (town) localStorage.setItem(TOWN_KEY, town);
+    else localStorage.removeItem(TOWN_KEY);
+  } catch {
+    /* private mode */
+  }
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -26,6 +47,7 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
   const [me, setMe] = useState<Me | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [lang, setLangState] = useState<Lang>("lt"); // the server always renders Lithuanian
+  const [town, setTown] = useState<string | null | undefined>(undefined);
   const seq = useRef(0);
 
   const refreshMe = useCallback(async () => {
@@ -56,6 +78,29 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
     };
   }, [api, refreshMe]);
 
+  const refreshTown = useCallback(async () => {
+    try {
+      const list = await api.communityTowns();
+      if (!list) return; // unknown
+      const mine = list.find((t) => t.mine)?.town ?? null;
+      setTown(mine);
+      rememberTown(mine);
+    } catch {
+      /* offline: keep the picture we have */
+    }
+  }, [api]);
+  const member = !!me;
+  useEffect(() => {
+    if (!ready) return;
+    if (member) {
+      setTown((t) => t ?? rememberedTown());
+      refreshTown();
+    } else {
+      setTown(undefined);
+      rememberTown(null);
+    }
+  }, [ready, member, refreshTown]);
+
   const toast = useCallback((text: string, tone: Toast["tone"] = "ok") => {
     const id = ++seq.current;
     setToasts((t) => [...t, { id, text, tone }]);
@@ -74,7 +119,7 @@ export function AppProvider({ children, api: injected }: { children: ReactNode; 
     [toast],
   );
 
-  const value = useMemo(() => ({ api, ready, userId, me, refreshMe, toast, setLang }), [api, ready, userId, me, refreshMe, toast, setLang]);
+  const value = useMemo(() => ({ api, ready, userId, me, refreshMe, town, refreshTown, toast, setLang }), [api, ready, userId, me, refreshMe, town, refreshTown, toast, setLang]);
 
   return (
     <Ctx.Provider value={value}>

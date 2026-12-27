@@ -27,7 +27,7 @@ export function LocationGate({ state, onAsk, why }: { state: LocState; onAsk: ()
           {state.message}
         </p>
       )}
-      <button className="btn-primary mt-5" onClick={onAsk} disabled={state.status === "asking"}>
+      <button className="btn-primary mt-4 w-full" onClick={onAsk} disabled={state.status === "asking"}>
         {state.status === "asking" ? (
           <>
             <Loader2 size={20} className="animate-spin" aria-hidden />{" "}{tr("Nustatome…")}

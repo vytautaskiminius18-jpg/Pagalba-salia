@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { LanguagePicker } from "./LanguagePicker";
 import { Logo } from "./Logo";
 import { useApp } from "./AppProvider";
+import { TownBackground } from "./TownPhoto";
 import { Spinner } from "./ui";
 import { tr } from "@/lib/i18n";
 
@@ -13,7 +14,7 @@ export function DemoBanner() {
   const { api } = useApp();
   if (api.mode !== "demo") return null;
   return (
-    <div className="bg-ink px-4 py-1.5 text-center text-[13px] font-medium text-bg">
+    <div className="bg-[#2b2622] px-4 py-1.5 text-center text-[13px] font-medium text-white">
       {tr("Demonstracinė versija: duomenys saugomi tik šiame įrenginyje. Prisijungimo kodas")}{" "}<b>123456</b>.
     </div>
   );
@@ -56,9 +57,9 @@ export function BackLink({ href, label = tr("Atgal") }: { href?: string; label?:
 /**
  * Frame of the signed-in screens. Requires a finished profile. Nothing is fixed at the top or bottom: a screen is one
  * scrolling page. `bare`: the content draws the whole window itself (the swiped screens); otherwise a back link is
- * shown on top.
+ * shown on top. `photo`: the member's town is the background.
  */
-export function AppShell({ children, wide = false, bare = false, back }: { children: ReactNode; wide?: boolean; bare?: boolean; back?: { href?: string; label?: string } }) {
+export function AppShell({ children, wide = false, bare = false, photo = false, back }: { children: ReactNode; wide?: boolean; bare?: boolean; photo?: boolean; back?: { href?: string; label?: string } }) {
   const { ready, userId, me } = useApp();
   const path = usePathname();
   const router = useRouter();
@@ -72,16 +73,23 @@ export function AppShell({ children, wide = false, bare = false, back }: { child
   const ok = ready && userId && me;
   const width = wide ? "max-w-5xl" : "max-w-2xl";
 
-  if (bare) return <main className="min-h-dvh">{!ok ? <Spinner /> : children}</main>;
+  if (bare)
+    return (
+      <main className="min-h-dvh">
+        <TownBackground />
+        {!ok ? <Spinner /> : children}
+      </main>
+    );
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={`flex min-h-dvh flex-col ${photo ? "on-photo" : ""}`}>
+      {photo && <TownBackground />}
       <header className="pt-[env(safe-area-inset-top)]">
         <DemoBanner />
         <div className={`mx-auto flex h-18 w-full items-center px-4 md:px-6 ${width}`}>
           <BackLink href={back?.href ?? "/namai"} label={back?.label ?? tr("Pradžia")} />
         </div>
       </header>
-      <main className={`mx-auto flex w-full flex-1 flex-col px-4 pb-14 md:px-6 ${width}`}>{!ok ? <Spinner /> : children}</main>
+      <main className={`mx-auto flex w-full flex-1 flex-col px-4 pb-14 md:px-6 ${width}`}>{!ok ? <Spinner /> : photo ? <div className="mt-auto">{children}</div> : children}</main>
     </div>
   );
 }

@@ -61,7 +61,7 @@ export function PinMap({ start, onMove, onFail }: { start: LatLng; onMove: (at: 
 
   return (
     <div className="relative">
-      <div ref={el} role="application" aria-label={tr("Žemėlapis vietai pažymėti")} className="h-[380px] w-full overflow-hidden rounded-3xl border border-line md:h-[440px]" />
+      <div ref={el} role="application" aria-label={tr("Žemėlapis vietai pažymėti")} className="map-plain h-[380px] w-full overflow-hidden rounded-3xl border border-line md:h-[440px]" />
       <svg width="44" height="56" viewBox="0 0 44 56" aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md">
         <path d="M22 54C10 38 3 30 3 20a19 19 0 0 1 38 0c0 10-7 18-19 34z" fill="#c41e1e" stroke="#fff" strokeWidth="3" />
         <path d="M13 21l9-8 9 8v9H13z" fill="#fff" />
