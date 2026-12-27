@@ -9,5 +9,26 @@
     "by": "Scotch Mist",
     "licence": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Saints_Peter_and_Paul_in_%C5%A0iauliai,_Lithuania_in_2018_(cropped).jpg"
+  },
+  "Telšiai": {
+    "img": "/miestai/telsiai.jpg",
+    "pos": "50% 50%",
+    "by": "Diliff",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Telšiai_Cathedral_Exterior,_Telšiai,_Lithuania_-_Diliff.jpg"
+  },
+  "Mažeikiai": {
+    "img": "/miestai/mazeikiai.jpg",
+    "pos": "50% 50%",
+    "by": "MichalPL",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:New_church_of_Saint_Francis_of_Assisi_in_Mažeikiai,_May_2019_(1).jpg"
+  },
+  "Vilnius": {
+    "img": "/miestai/vilnius.jpg",
+    "pos": "50% 50%",
+    "by": "Diliff",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vilnius_Cathedral_Exterior_2,_Vilnius,_Lithuania_-_Diliff.jpg"
   }
 }
