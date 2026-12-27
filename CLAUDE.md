@@ -81,8 +81,10 @@ have `"ai": true` (said under the picture), photos need `by`, `licence`, `source
 (non-commercial use only).
 
 ## Notifications
-Web push to helpers in range when a request is created (use a Database Webhook + Edge Function that calls
-`nearby` logic server-side), to the author on accept and on new chat messages, and to the guardian by email
+Wired by `supabase/pranesimai.sql`: triggers on `requests`, `messages`, `push_subscriptions` call the `notify` Edge Function (pg_net). Address,
+shared secret and VAPID keys live in `push_config` (service role only; the function makes the keys itself, the app asks `push_public_key()`).
+`PushInvite` on the home screen asks members to turn them on; a phone gets a first notification at once.
+Web push to helpers in range when a request is created (`push_targets_for_request`, same rules as `nearby_requests`), to the author on accept and on new chat messages, and to the guardian by email
 when a minor accepts a request (guardian_confirmed flow: email link sets `profile_private.guardian_confirmed`
 via an Edge Function with the service role).
 

@@ -7,7 +7,7 @@ import { useApp } from "@/components/AppProvider";
 import { Switch } from "@/components/Switch";
 import { Note, Spinner } from "@/components/ui";
 import { DEFAULT_PREFS, errorText } from "@/lib/constants";
-import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push";
+import { currentSubscription, disablePush, enablePush, pushResultText, pushSupported } from "@/lib/push";
 import { playChime, rememberPrefs } from "@/lib/sound";
 import type { NotificationPrefs } from "@/lib/types";
 import { tr } from "@/lib/i18n";
@@ -51,13 +51,9 @@ function Settings() {
         toast(tr("Pranešimai šiame telefone išjungti."));
         return;
       }
-      const area = await new Promise<{ lat: number; lng: number } | null>((res) =>
-        navigator.geolocation ? navigator.geolocation.getCurrentPosition((x) => res({ lat: x.coords.latitude, lng: x.coords.longitude }), () => res(null), { timeout: 15000 }) : res(null),
-      );
-      const ok = await enablePush(api, area);
-      setPush(ok);
-      if (ok) toast(tr("Pranešimai įjungti."));
-      else toast(tr("Pranešimai neleisti naršyklės nustatymuose."), "error");
+      const r = await enablePush(api);
+      setPush(r !== "denied");
+      toast(pushResultText(r), r === "ok" ? "ok" : "error");
     } catch (e) {
       toast(errorText(e), "error");
     } finally {
@@ -71,7 +67,7 @@ function Settings() {
     <div className="space-y-5">
       <h1 className="text-[30px] font-bold">{tr("Pranešimai")}</h1>
 
-      {pushSupported() ? (
+      {api.mode === "live" && pushSupported() ? (
         <section className={card}>
           <Switch on={!!push} disabled={busy || push === null} onChange={togglePush} label={tr("Pranešimai šiame telefone")} sub={tr("Kai kas nors atsiliepia ar parašo žinutę")} />
         </section>

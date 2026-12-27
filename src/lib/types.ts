@@ -195,6 +195,8 @@ export interface Api {
 
   getNotificationPrefs(): Promise<NotificationPrefs>;
   setNotificationPrefs(p: NotificationPrefs): Promise<void>;
+  /** Public key the phone needs to subscribe; null: the server is not set up. */
+  pushKey(): Promise<string | null>;
   savePush(sub: PushSubscriptionJSON, area: LatLng | null): Promise<void>;
   deletePush(endpoint: string): Promise<void>;
   exportData(): Promise<unknown>;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useApp } from "@/components/AppProvider";
 import { PhotoCredit, PhotoScreen } from "@/components/TownPhoto";
 import { usePager } from "@/components/Pager";
+import { PushInvite, usePushInvite } from "@/components/PushInvite";
 import { ShareApp } from "@/components/ShareApp";
 import { CommunityTowns } from "@/components/CommunityTowns";
 import { Spinner, Steps } from "@/components/ui";
@@ -74,6 +75,7 @@ function HelperCard({ r }: { r: MyRequest }) {
 export function Home() {
   const { api, me, town, toast } = useApp();
   const pager = usePager();
+  const [invite, setInvite] = usePushInvite();
   const [list, setList] = useState<MyRequest[] | null>(null);
 
   const load = useCallback(() => {
@@ -94,7 +96,7 @@ export function Home() {
 
   const big = "block min-h-11 text-left";
   // The two questions are the buttons; without a chosen town, the town is asked first, so its picture can appear.
-  const now = mine.length + helping.length > 0 || (me.isMinor && !me.guardianConfirmed) || town === null;
+  const now = mine.length + helping.length > 0 || (me.isMinor && !me.guardianConfirmed) || town === null || invite !== "hidden";
   return (
     <PhotoScreen
       full={!now}
@@ -121,6 +123,7 @@ export function Home() {
       {me.isMinor && !me.guardianConfirmed && (
         <p className="card text-[18px] font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo. Paprašykite jų pažiūrėti el. paštą.")}</p>
       )}
+      {town !== null && <PushInvite state={invite} onDone={() => setInvite("hidden")} />}
       <CommunityTowns />
       <ShareApp />
       <p className="card py-3 text-center text-[16px]">

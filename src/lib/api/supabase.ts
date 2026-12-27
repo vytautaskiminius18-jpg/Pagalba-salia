@@ -302,6 +302,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         }),
       );
     },
+    async pushKey() {
+      return (check(await sb.rpc("push_public_key")) as string | null) ?? null;
+    },
     async savePush(sub, area) {
       check(
         await sb.rpc("save_push_subscription", {
