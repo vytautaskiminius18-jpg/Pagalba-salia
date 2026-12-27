@@ -1,21 +1,248 @@
 {
-  "Naujoji Akmenė": {
-    "img": "/miestai/naujoji-akmene.jpg",
-    "ai": true
+  "Akmenė": {
+    "img": "/miestai/akmene.jpg",
+    "pos": "50% 50%",
+    "by": "Laima Gūtmane",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Akmene_church_-_panoramio.jpg"
   },
-  "Šiauliai": {
-    "img": "/miestai/siauliai.jpg",
-    "pos": "52% 50%",
-    "by": "Scotch Mist",
+  "Alytus": {
+    "img": "/miestai/alytus.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alytus_Angelu_Sargu_church.jpg"
+  },
+  "Anykščiai": {
+    "img": "/miestai/anyksciai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Anykščių_Šv._Mato_bažnyčia.JPG"
+  },
+  "Birštonas": {
+    "img": "/miestai/birstonas.jpg",
+    "pos": "50% 50%",
+    "by": "Martina",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Birštono_Šv._Antano_Paduviečio_bažnyčia4.JPG"
+  },
+  "Biržai": {
+    "img": "/miestai/birzai.jpg",
+    "pos": "50% 50%",
+    "by": "Zidikai1",
     "licence": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Saints_Peter_and_Paul_in_%C5%A0iauliai,_Lithuania_in_2018_(cropped).jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_Birzai_catholic_church.jpg"
   },
-  "Telšiai": {
-    "img": "/miestai/telsiai.jpg",
+  "Daugai": {
+    "img": "/miestai/daugai.jpg",
+    "pos": "50% 50%",
+    "by": "VietovesLt",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Daugai,_Lithuania_-_panoramio_(7).jpg"
+  },
+  "Druskininkai": {
+    "img": "/miestai/druskininkai.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Druskininkai_church.jpg"
+  },
+  "Dusetos": {
+    "img": "/miestai/dusetos.jpg",
+    "pos": "50% 50%",
+    "by": "VietovesLt",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dusetos,_Lithuania_-_panoramio_(58).jpg"
+  },
+  "Dūkštas": {
+    "img": "/miestai/dukstas.jpg",
+    "pos": "50% 50%",
+    "by": "VietovesLt",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dūkštas,_Lithuania_-_panoramio_(5).jpg"
+  },
+  "Eišiškės": {
+    "img": "/miestai/eisiskes.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eisiskes_church.jpg"
+  },
+  "Elektrėnai": {
+    "img": "/miestai/elektrenai.jpg",
+    "pos": "50% 50%",
+    "by": "Matasg",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_church_of_Elektrėnai001.jpg"
+  },
+  "Ežerėlis": {
+    "img": "/miestai/ezerelis.jpg",
+    "pos": "50% 50%",
+    "by": "CD",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ežerėlio_bažnyčia_2026.jpg"
+  },
+  "Gargždai": {
+    "img": "/miestai/gargzdai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020,_Gargždai,_bažnyčia.JPG"
+  },
+  "Garliava": {
+    "img": "/miestai/garliava.jpg",
+    "pos": "50% 50%",
+    "by": "Tocekas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Garliavos_Svc._Trejybes_baznycia.jpg"
+  },
+  "Gelgaudiškis": {
+    "img": "/miestai/gelgaudiskis.jpg",
+    "pos": "50% 50%",
+    "by": "Soolo",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gelgaudiskio_baznycia.jpg"
+  },
+  "Ignalina": {
+    "img": "/miestai/ignalina.jpg",
+    "pos": "50% 50%",
+    "by": "Wilimorus",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Ignalinos_Marijos_Gimimo.jpg"
+  },
+  "Jieznas": {
+    "img": "/miestai/jieznas.jpg",
+    "pos": "50% 50%",
+    "by": "Tocekas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jiezno_Sv._arkangelo_Mykolo_ir_Jono_Krikstytojo_baznycia.jpg"
+  },
+  "Jonava": {
+    "img": "/miestai/jonava.jpg",
+    "pos": "50% 50%",
+    "by": "Matasg",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_church_of_Jonava.jpg"
+  },
+  "Joniškis": {
+    "img": "/miestai/joniskis.jpg",
+    "pos": "50% 50%",
+    "by": "DykumuUgnis",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Joniskio_baznycia.JPG"
+  },
+  "Jurbarkas": {
+    "img": "/miestai/jurbarkas.jpg",
+    "pos": "50% 50%",
+    "by": "Thomas Pusch",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:La_katolika_kirko_de_Jurbarkas_(Georgenburg)_c.jpg"
+  },
+  "Kaišiadorys": {
+    "img": "/miestai/kaisiadorys.jpg",
+    "pos": "50% 50%",
+    "by": "Almantas Steckevičius",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Kaišiadorių_katedra.JPG"
+  },
+  "Kalvarija": {
+    "img": "/miestai/kalvarija.jpg",
+    "pos": "50% 50%",
+    "by": "Karcioji",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Kalvariju_baznycia.jpg"
+  },
+  "Kaunas": {
+    "img": "/miestai/kaunas.jpg",
     "pos": "50% 50%",
     "by": "Diliff",
     "licence": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Telšiai_Cathedral_Exterior,_Telšiai,_Lithuania_-_Diliff.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Church_of_St_Gertrude,_Kaunas_-_Diliff.jpg"
+  },
+  "Kelmė": {
+    "img": "/miestai/kelme.jpg",
+    "pos": "50% 50%",
+    "by": "Rimantas Lazdynas",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Kelme.JPG"
+  },
+  "Klaipėda": {
+    "img": "/miestai/klaipeda.jpg",
+    "pos": "50% 50%",
+    "by": "Belamas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Klaipėdos_Šv._Juozapo_Darbininko_bažnyčia_2.jpg"
+  },
+  "Kretinga": {
+    "img": "/miestai/kretinga.jpg",
+    "pos": "50% 50%",
+    "by": "Kvitas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kretingos_baznycia_isore.jpg"
+  },
+  "Kudirkos Naumiestis": {
+    "img": "/miestai/kudirkos-naumiestis.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:K._Naumiesčio_bažnyčia.JPG"
+  },
+  "Kupiškis": {
+    "img": "/miestai/kupiskis.jpg",
+    "pos": "50% 50%",
+    "by": "HimBoo",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Church_of_the_Ascension_of_Christ_in_Kupiškis_from_north-west_side_-_2012.jpg"
+  },
+  "Kuršėnai": {
+    "img": "/miestai/kursenai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kuršėnai,_bažnyčia_1.JPG"
+  },
+  "Kybartai": {
+    "img": "/miestai/kybartai.jpg",
+    "pos": "50% 50%",
+    "by": "Hugo.arg",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kybartai5.JPG"
+  },
+  "Kėdainiai": {
+    "img": "/miestai/kedainiai.jpg",
+    "pos": "50% 50%",
+    "by": "Algirdas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Church_of_St._George_in_Kėdainiai,_Lithuania_in_2007.jpg"
+  },
+  "Lazdijai": {
+    "img": "/miestai/lazdijai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lazdijai,_bažnyčia.JPG"
+  },
+  "Lentvaris": {
+    "img": "/miestai/lentvaris.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lentvaris_church_4.jpg"
+  },
+  "Linkuva": {
+    "img": "/miestai/linkuva.jpg",
+    "pos": "50% 50%",
+    "by": "AdisX",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Linkuvos_baznycia.jpg"
+  },
+  "Marijampolė": {
+    "img": "/miestai/marijampole.jpg",
+    "pos": "50% 50%",
+    "by": "Arz",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Marijampoles_Šv._Vincento_Pauliečio_bažnyčia.png"
   },
   "Mažeikiai": {
     "img": "/miestai/mazeikiai.jpg",
@@ -24,11 +251,365 @@
     "licence": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:New_church_of_Saint_Francis_of_Assisi_in_Mažeikiai,_May_2019_(1).jpg"
   },
+  "Molėtai": {
+    "img": "/miestai/moletai.jpg",
+    "pos": "50% 50%",
+    "by": "VietovesLt",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Molėtai,_Lithuania_-_panoramio.jpg"
+  },
+  "Naujoji Akmenė": {
+    "img": "/miestai/naujoji-akmene.jpg",
+    "ai": true
+  },
+  "Nemenčinė": {
+    "img": "/miestai/nemencine.jpg",
+    "pos": "50% 50%",
+    "by": "Juliux",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nemencine_church.jpg"
+  },
+  "Neringa": {
+    "img": "/miestai/neringa.jpg",
+    "pos": "50% 50%",
+    "by": "Alma Pater",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Catholic_Church_in_Nida3.JPG"
+  },
+  "Obeliai": {
+    "img": "/miestai/obeliai.jpg",
+    "pos": "50% 50%",
+    "by": "Aleksandrs Timofejev",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Костёл_(2)_-_panoramio.jpg"
+  },
+  "Pabradė": {
+    "img": "/miestai/pabrade.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pabrade_church.jpg"
+  },
+  "Pagėgiai": {
+    "img": "/miestai/pagegiai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pagėgiai,_katalikų_bažnyčia_2.JPG"
+  },
+  "Pakruojis": {
+    "img": "/miestai/pakruojis.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pakruojis,_bažnyčia.JPG"
+  },
+  "Palanga": {
+    "img": "/miestai/palanga.jpg",
+    "pos": "50% 50%",
+    "by": "Wikimedia Commons",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:PalangaChurch02.jpg"
+  },
+  "Pandėlys": {
+    "img": "/miestai/pandelys.jpg",
+    "pos": "50% 50%",
+    "by": "VietovesLt",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pandėlys,_Lithuania_-_panoramio_(20).jpg"
+  },
+  "Panevėžys": {
+    "img": "/miestai/panevezys.jpg",
+    "pos": "50% 50%",
+    "by": "CD",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Church_of_St._Peter_and_St._Paul_in_Panevėžys,_Lithuania_in_2024.jpg"
+  },
+  "Papilė": {
+    "img": "/miestai/papile.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Papilė,_bažnyčia.JPG"
+  },
+  "Pasvalys": {
+    "img": "/miestai/pasvalys.jpg",
+    "pos": "50% 50%",
+    "by": "Gailė Paštukaitė",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pasvalys_Church.jpg"
+  },
+  "Plungė": {
+    "img": "/miestai/plunge.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Façade_of_the_Church_of_St._John_the_Baptist_in_Plungė,_Lithuania_in_2018.jpg"
+  },
+  "Priekulė": {
+    "img": "/miestai/priekule.jpg",
+    "pos": "50% 50%",
+    "by": "Alvals",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Priekule_church.JPG"
+  },
+  "Prienai": {
+    "img": "/miestai/prienai.jpg",
+    "pos": "50% 50%",
+    "by": "Pamishelisz",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Prienų_Kristaus_Apsireiškimo_bažnyčia.jpg"
+  },
+  "Radviliškis": {
+    "img": "/miestai/radviliskis.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Radviliškis,_katalikų_bažnyčia.JPG"
+  },
+  "Ramygala": {
+    "img": "/miestai/ramygala.jpg",
+    "pos": "50% 50%",
+    "by": "Zuikis Puikis",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Ramygalos_baznycia_4.jpg"
+  },
+  "Raseiniai": {
+    "img": "/miestai/raseiniai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Raseiniai,_bažnyčia_2.JPG"
+  },
+  "Rietavas": {
+    "img": "/miestai/rietavas.jpg",
+    "pos": "50% 50%",
+    "by": "Thetopcop",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rietavo_Sv.ark.Mykolo_baznycia.JPG"
+  },
+  "Rokiškis": {
+    "img": "/miestai/rokiskis.jpg",
+    "pos": "50% 50%",
+    "by": "Renata3",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rokiskis_church_-_full_frontal.JPG"
+  },
+  "Rūdiškės": {
+    "img": "/miestai/rudiskes.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rudiskes_church.jpg"
+  },
+  "Salantai": {
+    "img": "/miestai/salantai.jpg",
+    "pos": "50% 50%",
+    "by": "Mindaugas Macaitis",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Salantu_baznycia_2013.jpg"
+  },
+  "Seda": {
+    "img": "/miestai/seda.jpg",
+    "pos": "50% 50%",
+    "by": "Ramujana",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sedos_baznycia.JPG"
+  },
+  "Skaudvilė": {
+    "img": "/miestai/skaudvile.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2022,_Skaudvilės_bažnyčia.JPG"
+  },
+  "Subačius": {
+    "img": "/miestai/subacius.jpg",
+    "pos": "50% 50%",
+    "by": "Šarūnas Šimkus",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Subačiaus_bažnyčia.JPG"
+  },
+  "Tauragė": {
+    "img": "/miestai/taurage.jpg",
+    "pos": "50% 50%",
+    "by": "Andrjusgeo",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TauragėsKatBažnyčia.JPG"
+  },
+  "Telšiai": {
+    "img": "/miestai/telsiai.jpg",
+    "pos": "50% 50%",
+    "by": "Diliff",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Telšiai_Cathedral_Exterior,_Telšiai,_Lithuania_-_Diliff.jpg"
+  },
+  "Troškūnai": {
+    "img": "/miestai/troskunai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Troškūnų_bažnyčia_(2).JPG"
+  },
+  "Tytuvėnai": {
+    "img": "/miestai/tytuvenai.jpg",
+    "pos": "50% 50%",
+    "by": "Mindaugas Macaitis",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tytuvenu_baznycia_2013_priekis.jpg"
+  },
+  "Ukmergė": {
+    "img": "/miestai/ukmerge.jpg",
+    "pos": "50% 50%",
+    "by": "Tocekas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ukmerges_Sv._apastalu_Petro_ir_Povilo_baznycia.jpg"
+  },
+  "Utena": {
+    "img": "/miestai/utena.jpg",
+    "pos": "50% 50%",
+    "by": "CD",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Church_of_the_Ascension_of_Christ_in_Utena,_Lithuania_in_2024.jpg"
+  },
+  "Užventis": {
+    "img": "/miestai/uzventis.jpg",
+    "pos": "50% 50%",
+    "by": "SUJIRENas",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Uzvencio_baznycia.jpg"
+  },
+  "Vabalninkas": {
+    "img": "/miestai/vabalninkas.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vabalninkas,_bažnyčia.JPG"
+  },
+  "Varniai": {
+    "img": "/miestai/varniai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Varniai,_šv._Aleksandro_bažnyčia.JPG"
+  },
+  "Veisiejai": {
+    "img": "/miestai/veisiejai.jpg",
+    "pos": "50% 50%",
+    "by": "Lilly M",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kosciol_w_Wiejsiejach_Litwa_03.jpg"
+  },
+  "Venta": {
+    "img": "/miestai/venta.jpg",
+    "pos": "50% 50%",
+    "by": "Mind lt",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ventos_Švč._Mergelės_Marijos_Nekaltojo_Prasidėjimo_bažnyčia_2013-08-11.jpg"
+  },
+  "Viekšniai": {
+    "img": "/miestai/vieksniai.jpg",
+    "pos": "50% 50%",
+    "by": "Algirdas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vieksniu_baznycia.JPG"
+  },
+  "Vilkaviškis": {
+    "img": "/miestai/vilkaviskis.jpg",
+    "pos": "50% 50%",
+    "by": "Marek Sutkowski",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vilkaviškio_Švč._Mergelės_Marijos_Apsilankymo_katedra_-_vaizdas.jpg"
+  },
+  "Vilkija": {
+    "img": "/miestai/vilkija.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vilkijos_bažnyčia.JPG"
+  },
   "Vilnius": {
     "img": "/miestai/vilnius.jpg",
     "pos": "50% 50%",
     "by": "Diliff",
     "licence": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Vilnius_Cathedral_Exterior_2,_Vilnius,_Lithuania_-_Diliff.jpg"
+  },
+  "Visaginas": {
+    "img": "/miestai/visaginas.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Visagino_bažnyčia.JPG"
+  },
+  "Zarasai": {
+    "img": "/miestai/zarasai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Zarasai,_bažnyčia.JPG"
+  },
+  "Šalčininkai": {
+    "img": "/miestai/salcininkai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bažnyčia,_Šalčininkai.JPG"
+  },
+  "Šeduva": {
+    "img": "/miestai/seduva.jpg",
+    "pos": "50% 50%",
+    "by": "Kvitas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BZN_Seduva_church_front_1.JPG"
+  },
+  "Šiauliai": {
+    "img": "/miestai/siauliai.jpg",
+    "pos": "52% 50%",
+    "by": "Scotch Mist",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Saints_Peter_and_Paul_in_%C5%A0iauliai,_Lithuania_in_2018_(cropped).jpg"
+  },
+  "Šilalė": {
+    "img": "/miestai/silale.jpg",
+    "pos": "50% 50%",
+    "by": "Mark Twizell",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Silale_Church_of_St_Francis_of_Assisi.jpeg"
+  },
+  "Šilutė": {
+    "img": "/miestai/silute.jpg",
+    "pos": "50% 50%",
+    "by": "Petriukas",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Šilutės_Šv._Kryžiaus_bažnyčia_(2020).jpg"
+  },
+  "Širvintos": {
+    "img": "/miestai/sirvintos.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Širvintų_bažnyčia_.JPG"
+  },
+  "Švenčionys": {
+    "img": "/miestai/svencionys.jpg",
+    "pos": "50% 50%",
+    "by": "Juste",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Svencionys_church_1.jpg"
+  },
+  "Žagarė": {
+    "img": "/miestai/zagare.jpg",
+    "pos": "50% 50%",
+    "by": "Algirdas",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Naujosios_Zagares_baznycia.2009-06-11.jpg"
+  },
+  "Žiežmariai": {
+    "img": "/miestai/ziezmariai.jpg",
+    "pos": "50% 50%",
+    "by": "Vilensija",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Žiežmariai,_bažnyčia.JPG"
   }
 }
