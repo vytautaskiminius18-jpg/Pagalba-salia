@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Hero } from "@/components/Hero";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { PhotoScreen, TownBackground } from "@/components/TownPhoto";
 import { useApp } from "@/components/AppProvider";
 import { errorText } from "@/lib/constants";
 import { tr } from "@/lib/i18n";
@@ -55,11 +56,11 @@ function LoginForm() {
   };
 
   return (
-    <div className="card mx-4 rounded-[30px] p-6 md:p-8">
+    <div className="card">
       {step === "email" ? (
         <form onSubmit={send} noValidate>
           <p className="text-muted">{tr("Įrašykite el. paštą, atsiųsime 6 skaitmenų kodą. Slaptažodžio nereikia.")}</p>
-          <label htmlFor="email" className="label mt-6">
+          <label htmlFor="email" className="label mt-4">
             {tr("El. paštas")}
           </label>
           <input
@@ -78,7 +79,7 @@ function LoginForm() {
               {err}
             </p>
           )}
-          <button className="btn-primary mt-5 w-full" disabled={busy || !email.includes("@")}>
+          <button className="btn-yellow mt-5 w-full" disabled={busy || !email.includes("@")}>
             {busy ? tr("Siunčiame…") : tr("Gauti kodą")}
           </button>
           <p className="mt-5 flex items-start gap-2 text-[14px] text-muted">
@@ -87,14 +88,14 @@ function LoginForm() {
         </form>
       ) : (
         <form onSubmit={verify}>
-          <button type="button" onClick={() => setStep("email")} className="-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-muted hover:text-ink">
+          <button type="button" onClick={() => setStep("email")} className="-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 font-bold">
             {tr("Atgal")}
           </button>
           <h2 className="mt-3 text-[26px] font-black tracking-tight text-poster-navy">{tr("Įveskite kodą")}</h2>
           <p className="mt-1.5 text-muted">
             {tr("Išsiuntėme kodą į")}{" "}<b className="text-ink">{email}</b>{tr(". Jei nematote, pažiūrėkite į „Šlamšto“ aplanką.")}
           </p>
-          <label htmlFor="code" className="label mt-6">
+          <label htmlFor="code" className="label mt-4">
             {tr("6 skaitmenų kodas")}
           </label>
           <input
@@ -113,7 +114,7 @@ function LoginForm() {
               {err}
             </p>
           )}
-          <button className="btn-primary mt-5 w-full" disabled={busy || code.length < 6}>
+          <button className="btn-yellow mt-5 w-full" disabled={busy || code.length < 6}>
             {busy ? tr("Tikriname…") : tr("Prisijungti")}
           </button>
           <button type="button" onClick={() => send()} className="btn-ghost mt-2 w-full" disabled={busy}>
@@ -127,24 +128,18 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto min-h-dvh max-w-xl pb-14 md:pt-6">
-      <Hero
-        img="/home/hero.jpg"
-        alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
-        pos="50% 45%"
-        back={{ href: "/" }}
-        lang
-        title={tr("Prisijunkite")}
-        sub={<span className="text-poster-red">{tr("Kaimynai jau laukia šalia")}</span>}
-      />
-      <Suspense>
-        <LoginForm />
-      </Suspense>
-      <p className="mt-6 text-center">
-        <Link href="/saugumas" className="inline-flex min-h-11 items-center text-[16px] font-semibold text-brand underline">
-          {tr("Saugumo patarimai")}
-        </Link>
-      </p>
+    <main className="flex min-h-dvh flex-col">
+      <TownBackground plain />
+      <PhotoScreen title={tr("Prisijunkite")} kicker={tr("Pagalba šalia")} corner={<span className="rounded-full bg-surface"><LanguagePicker /></span>}>
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+        <p className="text-center">
+          <Link href="/saugumas" className="btn-ghost min-h-11 py-2 underline">
+            {tr("Saugumo patarimai")}
+          </Link>
+        </p>
+      </PhotoScreen>
     </main>
   );
 }

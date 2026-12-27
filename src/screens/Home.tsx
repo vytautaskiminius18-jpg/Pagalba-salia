@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/AppProvider";
-import { Hero } from "@/components/Hero";
+import { PhotoCredit, PhotoScreen } from "@/components/TownPhoto";
 import { usePager } from "@/components/Pager";
 import { ShareApp } from "@/components/ShareApp";
 import { CommunityTowns } from "@/components/CommunityTowns";
@@ -40,7 +40,7 @@ function StatusCard({ r }: { r: MyRequest }) {
             ? tr("Pokalbis su {helper}", { helper })
             : tr("Žiūrėti prašymą");
   return (
-    <section className="flex flex-1 flex-col rounded-[32px] border-[3px] border-brand bg-surface p-6">
+    <section className="card flex flex-col">
       <p className="text-[16px] font-bold text-brand">{r.onBehalf ? tr("Jūsų prašymas (už kitą žmogų)") : tr("Jūsų prašymas")}</p>
       <p className="mt-1 text-[24px] leading-snug font-extrabold">{r.body}</p>
       <div className="mt-4 mb-5">
@@ -62,7 +62,7 @@ function HelperCard({ r }: { r: MyRequest }) {
         ? tr("Galite eiti padėti")
         : tr("Laukiama, ar pagalba gauta");
   return (
-    <Link href={`/prasymas/${r.id}`} className="block flex-1 rounded-[32px] border-[3px] border-ok bg-surface p-5 hover:bg-ok-soft">
+    <Link href={`/prasymas/${r.id}`} className="card block">
       <span className="min-w-0">
         <span className="block text-[19px] font-bold">{tr("Jūs padedate: {who}", { who })}</span>
         <span className="block truncate text-[16px] text-muted">{line}</span>
@@ -72,7 +72,7 @@ function HelperCard({ r }: { r: MyRequest }) {
 }
 
 export function Home() {
-  const { api, me, toast } = useApp();
+  const { api, me, town, toast } = useApp();
   const pager = usePager();
   const [list, setList] = useState<MyRequest[] | null>(null);
 
@@ -92,46 +92,46 @@ export function Home() {
   const mine = list.filter((r) => r.role === "author" && ACTIVE.includes(r.status));
   const helping = list.filter((r) => r.role === "helper" && ["offered", "accepted", "delivered"].includes(r.status));
 
+  const big = "block min-h-11 text-left";
+  // The two questions are the buttons; without a chosen town, the town is asked first, so its picture can appear.
+  const now = mine.length + helping.length > 0 || (me.isMinor && !me.guardianConfirmed) || town === null;
   return (
-    <div className="mx-auto max-w-2xl pb-6 md:pt-6">
-      <Hero
-        img="/home/hero.jpg"
-        alt={tr("Dvi rankos tiesiasi viena į kitą saulėtame kaime")}
-        pos="50% 45%"
-        tall
-        kicker={tr("Laba diena, {name}!", { name: vocative(me.name) })}
-        title={
-          <>
+    <PhotoScreen
+      full={!now}
+      kicker={tr("Laba diena, {name}!", { name: vocative(me.name) })}
+      title={
+        <>
+          <button type="button" className={big} onClick={() => pager?.go("/padeti")}>
             {tr("Ar gali padėti?")}
-            {!me.isMinor && <span className="block text-[25px] text-poster-red md:text-[34px]">{tr("O gal pagalbos reikia tau?")}</span>}
-          </>
-        }
-      />
-      <div className="flex flex-col gap-4 px-4">
-        {mine.map((r) => (
-          <StatusCard key={r.id} r={r} />
-        ))}
-        {helping.map((r) => (
-          <HelperCard key={r.id} r={r} />
-        ))}
-        {me.isMinor && !me.guardianConfirmed && (
-          <p className="rounded-[30px] border-2 border-wait-line bg-wait p-5 text-[18px] font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo. Paprašykite jų pažiūrėti el. paštą.")}</p>
-        )}
-        <button type="button" onClick={() => pager?.go(me.isMinor ? "/padeti" : "/reikia")} className="flex min-h-20 items-center justify-between gap-4 rounded-[30px] bg-poster-yellow px-6 py-4 text-left text-[23px] leading-tight font-black text-on-poster-yellow">
-          {tr("Braukite į šoną")}
-          <svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
-            <path d="M3 12h38M31 3l10 9-10 9" />
-          </svg>
-        </button>
-        <CommunityTowns />
-        <ShareApp />
-        <p className="text-center text-[16px] text-muted">
-          {tr("Pavojus gyvybei?")}{" "}
-          <a href="tel:112" className="font-bold text-danger underline">
-            {tr("Skambinkite 112")}
-          </a>
-        </p>
+          </button>
+          {!me.isMinor && (
+            <button type="button" className={`${big} text-[25px]`} onClick={() => pager?.go("/reikia")}>
+              {tr("O gal pagalbos reikia tau?")}
+            </button>
+          )}
+        </>
+      }
+    >
+      {mine.map((r) => (
+        <StatusCard key={r.id} r={r} />
+      ))}
+      {helping.map((r) => (
+        <HelperCard key={r.id} r={r} />
+      ))}
+      {me.isMinor && !me.guardianConfirmed && (
+        <p className="card text-[18px] font-semibold">{tr("Laukiame tėvų ar globėjo sutikimo. Paprašykite jų pažiūrėti el. paštą.")}</p>
+      )}
+      <CommunityTowns />
+      <ShareApp />
+      <p className="card py-3 text-center text-[16px]">
+        {tr("Pavojus gyvybei?")}{" "}
+        <a href="tel:112" className="font-bold text-danger underline">
+          {tr("Skambinkite 112")}
+        </a>
+      </p>
+      <div className="card py-2 empty:hidden">
+        <PhotoCredit />
       </div>
-    </div>
+    </PhotoScreen>
   );
 }

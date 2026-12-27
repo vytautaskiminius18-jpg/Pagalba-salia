@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { MeadowPage } from "@/components/MeadowScene";
-import { ToStart, useActive } from "@/components/Pager";
+import { useActive } from "@/components/Pager";
+import { PhotoScreen } from "@/components/TownPhoto";
 import { useApp } from "@/components/AppProvider";
-import { CategoryTag, Empty, PageTitle, Spinner, StatusTag } from "@/components/ui";
+import { CategoryTag, Spinner, StatusTag } from "@/components/ui";
 import { errorText } from "@/lib/constants";
 import { agoLabel, firstName } from "@/lib/format";
 import type { MyRequest } from "@/lib/types";
@@ -20,7 +20,7 @@ function Row({ r }: { r: MyRequest }) {
         : agoLabel(r.createdAt);
   return (
     <li className="min-w-0">
-      <Link href={`/prasymas/${r.id}`} className="card flex items-center gap-4 rounded-[30px] p-5 transition hover:border-brand/50">
+      <Link href={`/prasymas/${r.id}`} className="card flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-2">
             <StatusTag s={r.status} />
@@ -52,16 +52,11 @@ export function Chats() {
   const active = list.filter((r) => !["done", "cancelled"].includes(r.status));
   const past = list.filter((r) => ["done", "cancelled"].includes(r.status));
   return (
-    <div className="relative isolate min-h-full overflow-hidden">
-      <MeadowPage />
-      <div className="mx-auto max-w-2xl px-4 pb-72">
-      <ToStart />
-      <PageTitle sub={<span className="text-ink">{tr("Jūsų prašymai ir tie, kuriems padedate.")}</span>}>{tr("Pokalbiai")}</PageTitle>
+    <PhotoScreen title={tr("Pokalbiai")}>
       {!active.length ? (
-        <div className="card">
-          <Empty title={tr("Aktyvių pokalbių nėra")}>
-            {tr("Kai paprašysite pagalbos ar pasisiūlysite padėti, pokalbis atsiras čia.")}
-          </Empty>
+        <div className="card text-center">
+          <p className="text-[22px] leading-tight font-black">{tr("Aktyvių pokalbių nėra")}</p>
+          <p className="mt-1.5 font-semibold">{tr("Kai paprašysite pagalbos ar pasisiūlysite padėti, pokalbis atsiras čia.")}</p>
         </div>
       ) : (
         <ul className="grid gap-3">
@@ -71,8 +66,8 @@ export function Chats() {
         </ul>
       )}
       {past.length > 0 && (
-        <details className="mt-5">
-          <summary className="w-fit cursor-pointer rounded-full bg-surface px-4 py-2 text-[18px] font-bold text-ink shadow-sm">{tr("Ankstesni ({n})", { n: past.length })}</summary>
+        <details>
+          <summary className="card w-fit cursor-pointer px-5 py-2.5 text-[18px] font-bold">{tr("Ankstesni ({n})", { n: past.length })}</summary>
           <ul className="mt-3 grid gap-3">
             {past.map((r) => (
               <Row key={r.id} r={r} />
@@ -80,7 +75,6 @@ export function Chats() {
           </ul>
         </details>
       )}
-      </div>
-    </div>
+    </PhotoScreen>
   );
 }

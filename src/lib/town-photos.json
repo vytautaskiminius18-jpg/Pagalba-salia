@@ -1,0 +1,13 @@
+{
+  "Naujoji Akmenė": {
+    "img": "/miestai/naujoji-akmene.jpg",
+    "ai": true
+  },
+  "Šiauliai": {
+    "img": "/miestai/siauliai.jpg",
+    "pos": "52% 50%",
+    "by": "Scotch Mist",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Saints_Peter_and_Paul_in_%C5%A0iauliai,_Lithuania_in_2018_(cropped).jpg"
+  }
+}

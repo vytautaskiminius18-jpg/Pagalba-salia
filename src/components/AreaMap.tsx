@@ -83,7 +83,7 @@ function SchematicMap({ center, areas = [], selected, onSelect, previewRadius, e
   };
   const rings = previewRadius ? [] : exact ? [] : range > 2200 ? [2000, 5000, 10000].filter((m) => m < range) : [500, 1000, 2000];
   return (
-    <svg viewBox="0 0 320 320" className="block h-auto w-full rounded-3xl border border-line bg-surface-2" role="img" aria-label={label ?? tr("Schematinis žemėlapis")}>
+    <svg viewBox="0 0 320 320" className="map-plain block h-auto w-full rounded-3xl border border-line bg-surface-2" role="img" aria-label={label ?? tr("Schematinis žemėlapis")}>
       <defs>
         <pattern id="blocks" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
           <rect width="40" height="40" fill="var(--surface-2)" />
@@ -269,5 +269,5 @@ function LibreMap({ center, areas = [], selected, onSelect, previewRadius, exact
 
   useEffect(sync, [center.lat, center.lng, areas, selected, previewRadius, exact, showMe]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={el} role="img" aria-label={label ?? tr("Žemėlapis")} className="h-[340px] w-full overflow-hidden rounded-3xl border border-line md:h-[420px]" />;
+  return <div ref={el} role="img" aria-label={label ?? tr("Žemėlapis")} className="map-plain h-[300px] w-full overflow-hidden rounded-3xl border border-line md:h-[420px]" />;
 }

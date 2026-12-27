@@ -109,3 +109,51 @@ body {
 }
 @keyframes water { to { transform: translateY(25px); } }
 @keyframes mist { from { opacity: 0.65; } to { opacity: 1; } }
+
+/* Screens over the town picture: white words and see-through dark panels, so the town shows through. */
+.on-photo {
+  --surface: rgb(255 255 255 / 0.16);
+  --surface-2: rgb(255 255 255 / 0.18);
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.93);
+  --line: rgb(255 255 255 / 0.26);
+  --brand-soft: rgb(255 255 255 / 0.2);
+  --ok-soft: rgb(255 255 255 / 0.2);
+  --urgent-soft: #a8400f;
+  --urgent: #ffe3d3;
+  --wait: rgb(84 58 0 / 0.66);
+  --danger: #ffd3cb;
+  --poster-navy: #fff;
+  --poster-red: #ffe27a;
+  color: #fff;
+}
+.on-photo .sky { text-shadow: 0 1px 3px rgb(10 30 80 / 0.6), 0 2px 14px rgb(10 30 80 / 0.6); }
+.on-photo .card {
+  background: rgb(14 26 48 / 0.44);
+  border-color: rgb(255 255 255 / 0.35);
+  border-radius: 26px;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.on-photo .card .card { background: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Maps keep their own daylight colours. */
+.on-photo .map-plain {
+  --surface: #ffffff; --surface-2: #f3ece0; --ink: #2b2622; --muted: #62594f; --line: #e3d9c8; --brand-soft: #e2efec; --urgent: #a8400f; --urgent-soft: #fde7da;
+  color: #2b2622; text-shadow: none;
+}
+.on-photo .text-brand { color: #ffe27a; }
+.on-photo .text-ok { color: #c4f2ba; }
+.on-photo .border-brand { border-color: #ffe27a; }
+.on-photo .btn-ghost { background: rgb(14 26 48 / 0.34); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.on-photo .field { background: rgb(255 255 255 / 0.95); color: #2b2622; text-shadow: none; }
+.on-photo .field::placeholder { color: #6b6157; }
+.on-photo option { background: #fff; color: #2b2622; }
+.on-photo :is(.btn-primary, .btn-ok, .btn-yellow, .opt, .chip) { text-shadow: none; }
+.on-photo .chip:not([aria-pressed="true"]) { background: #fff; color: #2b2622; border-color: #fff; }
+@utility btn-yellow { @apply btn bg-poster-yellow font-extrabold text-on-poster-yellow; }
+/* One of a few big choices: white, the chosen one green. */
+@utility opt {
+  @apply flex min-h-13 items-center justify-center rounded-2xl bg-white px-3 text-center text-[18px] font-bold text-[#2b2622];
+  &[aria-pressed="true"] { @apply bg-brand text-on-brand; }
+}

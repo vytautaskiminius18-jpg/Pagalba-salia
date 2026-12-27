@@ -61,9 +61,10 @@ describe("Man reikia", () => {
     renderWith(api, <NeedPage />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /Automobilis/ }));
-    await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Nusėdo akumuliatorius, reikia kabelių");
-    await user.click(screen.getByRole("button", { name: /Toliau/ }));
     expect(await screen.findByText("2 iš 2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Paskelbti prašymą/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("bent kelis žodžius");
+    await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Nusėdo akumuliatorius, reikia kabelių");
     await user.click(screen.getByRole("button", { name: "2 km" }));
     await screen.findByRole("img", { name: /Sritis, kurią pasieks/ });
     await user.click(screen.getByRole("button", { name: /Paskelbti prašymą/ }));
@@ -78,13 +79,12 @@ describe("Man reikia", () => {
     renderWith(api, <NeedPage />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /Nuvežti/ }));
-    await user.type(screen.getByLabelText("Parašykite arba pasakykite"), "Reikia nuvežti ir parvežti");
-    await user.click(screen.getByRole("button", { name: /Toliau/ }));
     await user.click(await screen.findByRole("button", { name: /Toliau/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("į kurį miestą");
     await user.type(screen.getByLabelText("Miestas"), "Šiauliai");
     await user.click(screen.getByLabelText("Reikės ir parvežti atgal"));
     await user.click(screen.getByRole("button", { name: /Toliau/ }));
+    await user.type(await screen.findByLabelText("Parašykite arba pasakykite"), "Reikia nuvežti ir parvežti");
     await user.click(await screen.findByRole("button", { name: /Suplanuoti prašymą/ }));
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     const [r] = await api.myRequests();

@@ -194,9 +194,9 @@ function Detail() {
       )}
 
       {isAuthor && st === "offered" && (
-        <section className="space-y-4">
+        <section className="card space-y-4">
           <h2 className="text-[26px] font-bold">{tr("{helper} siūlosi padėti", { helper })}</h2>
-          <div className="flex items-center gap-4 rounded-3xl border-2 border-line bg-surface p-4">
+          <div className="flex items-center gap-4">
             <Avatar name={req.helperName ?? "K"} size={64} code={avatars?.helper} />
             <div>
               <p className="text-[20px] font-bold">{helper}</p>
@@ -267,7 +267,7 @@ function Detail() {
       )}
 
       {isHelper && (st === "accepted" || st === "delivered") && (
-        <section className="space-y-3 rounded-3xl bg-brand-soft p-5">
+        <section className="card space-y-3">
           <h2 className="text-[22px] font-bold">{st === "accepted" ? tr("{author} patvirtino jūsų pagalbą", { author }) : tr("Ačiū! Laukiame, kol {author} patvirtins", { author })}</h2>
           {req.exact && (
             <>
@@ -279,7 +279,7 @@ function Detail() {
                   {tr("Kelionės tikslas:")}{" "}<b>{req.destAddress}</b>
                 </p>
               )}
-              <a href={navUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full bg-surface">
+              <a href={navUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full">
                 <Navigation size={20} aria-hidden />{" "}{tr("Rodyti kelią")}
               </a>
             </>
@@ -297,7 +297,7 @@ function Detail() {
       {canChat && <Chat requestId={req.id} messages={msgs} canWrite freeText={freeText} otherName={otherName} otherAvatar={isAuthor ? avatars?.helper : avatars?.author} />}
 
       {isAuthor && st === "offered" && (
-        <section className="space-y-2.5">
+        <section className="card space-y-2.5">
           <p className="flex items-start gap-2.5 text-[17px] text-muted">
             <Lock size={20} className="mt-0.5 shrink-0" aria-hidden />{" "}{tr("Patvirtinus {helper} pamatys jūsų adresą. Jei abejojate – nepatvirtinkite.", { helper })}
           </p>
@@ -399,7 +399,7 @@ function Detail() {
 
 export default function RequestPage() {
   return (
-    <AppShell back={{ href: "/namai", label: tr("Pradžia") }}>
+    <AppShell photo back={{ href: "/namai", label: tr("Pradžia") }}>
       <Detail />
     </AppShell>
   );

@@ -5,7 +5,6 @@ import { Lock, Send } from "lucide-react";
 import type { ChatMessage } from "@/lib/types";
 import { timeLabel } from "@/lib/format";
 import { useApp } from "./AppProvider";
-import { MeadowScene } from "./MeadowScene";
 import { Avatar } from "./ui";
 import { errorText } from "@/lib/constants";
 import { tr } from "@/lib/i18n";
@@ -46,25 +45,20 @@ export function Chat({ requestId, messages, canWrite, freeText, otherName, other
         <Avatar name={otherName} size={40} code={otherAvatar} />
         <h2 className="text-[18px] font-bold">{tr("Pokalbis")}{" "}<span className="font-normal text-muted">· {otherName}</span></h2>
       </div>
-      <div className="relative">
-      <div className="absolute inset-0 overflow-hidden" aria-hidden>
-        <MeadowScene className="h-full w-full opacity-60" />
-      </div>
-      <div className="relative max-h-[380px] min-h-64 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
-        {!messages.length && <p className="mx-auto w-fit rounded-2xl bg-surface px-4 py-3 text-center text-ink shadow-sm">{tr("Žinučių dar nėra. Parašykite, kada ateisite.")}</p>}
+      <div className="max-h-[380px] min-h-40 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
+        {!messages.length && <p className="mx-auto w-fit px-4 py-3 text-center font-semibold">{tr("Žinučių dar nėra. Parašykite, kada ateisite.")}</p>}
         {messages.map((m) => {
           const mine = m.senderId === me?.id;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 ${mine ? "rounded-br-lg bg-brand shadow-sm text-on-brand" : "rounded-bl-lg bg-surface shadow-sm"}`}>
+              <div className={`max-w-[80%] rounded-3xl px-4 py-2.5 [text-shadow:none] ${mine ? "rounded-br-lg bg-brand shadow-sm text-on-brand" : "rounded-bl-lg bg-white text-[#2b2622] shadow-sm"}`}>
                 <p className="text-[16px] break-words whitespace-pre-wrap">{m.kind === "preset" ? tr(m.body) : m.body}</p>
-                <p className={`mt-0.5 text-right text-[12px] ${mine ? "text-on-brand/75" : "text-muted"}`}>{timeLabel(m.createdAt)}</p>
+                <p className={`mt-0.5 text-right text-[12px] ${mine ? "text-on-brand/85" : "text-[#62594f]"}`}>{timeLabel(m.createdAt)}</p>
               </div>
             </div>
           );
         })}
         <div ref={end} />
-      </div>
       </div>
       {canWrite && (
         <div className="border-t border-line px-4 py-4">
@@ -81,7 +75,7 @@ export function Chat({ requestId, messages, canWrite, freeText, otherName, other
                 {tr("Žinutė")}
               </label>
               <input id="msg" className="field" maxLength={500} placeholder={tr("Parašykite žinutę…")} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
-              <button className="btn-primary aspect-square shrink-0 px-0" aria-label={tr("Siųsti")} disabled={busy || !text.trim()}>
+              <button className="btn-yellow aspect-square shrink-0 px-0" aria-label={tr("Siųsti")} disabled={busy || !text.trim()}>
                 <Send size={20} aria-hidden />
               </button>
             </form>

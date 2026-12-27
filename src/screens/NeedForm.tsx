@@ -8,7 +8,7 @@ import { useApp } from "@/components/AppProvider";
 import { AreaMap } from "@/components/AreaMap";
 import { LocationGate } from "@/components/LocationGate";
 import { PlacePicker } from "@/components/PlacePicker";
-import { Hero } from "@/components/Hero";
+import { PhotoScreen } from "@/components/TownPhoto";
 import { toTop } from "@/components/Pager";
 import { Note } from "@/components/ui";
 import { CATEGORIES, CATEGORY_ORDER, RADII, TRIP_RADIUS, URGENCY, URGENCY_ORDER, errorText } from "@/lib/constants";
@@ -39,12 +39,7 @@ function speechCtor(): (new () => Recognition) | null {
 
 function Choice({ on, onClick, children, className = "" }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`min-h-14 rounded-2xl text-[18px] font-bold transition ${on ? "border-[3px] border-brand bg-brand-soft text-brand" : "border-2 border-line bg-surface hover:border-brand/50"} ${className}`}
-    >
+    <button type="button" aria-pressed={on} onClick={onClick} className={`opt ${className}`}>
       {children}
     </button>
   );
@@ -57,7 +52,7 @@ export function NeedForm() {
   const [step, setStep] = useState<Step>("what");
   const [forOther, setForOther] = useState(false);
   const [place, setPlace] = useState<LatLng | null>(null); // the other person's home, marked on the map
-  const [cat, setCat] = useState<Category>("shop");
+  const [cat, setCat] = useState<Category | null>(null);
   const [body, setBody] = useState("");
   const [city, setCity] = useState("");
   const [time, setTime] = useState("");
@@ -90,13 +85,15 @@ export function NeedForm() {
 
   if (me?.isMinor)
     return (
-      <div className="card m-4 text-center">
+      <PhotoScreen title={tr("Ko jums reikia?")}>
+      <div className="card text-center">
         <p className="text-[19px] font-bold">{tr("Jaunesni nei 18 metų prašymų skelbti negali.")}</p>
         <p className="mt-2 text-muted">{tr("Jei jums ar šeimai reikia pagalbos, paprašykite tėvų ar globėjo. Jie gali paskelbti prašymą.")}</p>
         <Link href="/padeti" className="btn-primary mt-5">
           {tr("Noriu padėti kitiems")}
         </Link>
       </div>
+      </PhotoScreen>
     );
 
   const dictate = () => {
@@ -127,15 +124,20 @@ export function NeedForm() {
 
   const next = () => {
     setErr("");
-    if (step === "what") {
-      if (body.trim().length < 5) return setErr(tr("Parašykite bent kelis žodžius, ko reikia."));
-      setStep(isTrip ? "trip" : "when");
-      if (isTrip) setUrg("planned");
-    } else if (step === "trip") {
+    if (step === "trip") {
       if (city.trim().length < 2) return setErr(tr("Įrašykite, į kurį miestą reikia nuvežti."));
       if (time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) return setErr(tr("Patikrinkite laiką (pvz., 10:00)."));
       setStep("when");
     }
+    toTop(top.current);
+  };
+  /** One tap on what is needed leads on. */
+  const choose = (c: Category) => {
+    setErr("");
+    setCat(c);
+    setStep(c === "ride" ? "trip" : "when");
+    if (c === "ride") setUrg("planned");
+    else if (cat === "ride") setUrg("today");
     toTop(top.current);
   };
   const prev = () => {
@@ -146,6 +148,7 @@ export function NeedForm() {
 
   const submit = async () => {
     setErr("");
+    if (body.trim().length < 5) return setErr(tr("Parašykite bent kelis žodžius, ko reikia."));
     if (urg === "planned" && (!date || date < ymdPlus(0) || date > ymdPlus(90))) return setErr(tr("Pasirinkite datą nuo šiandien iki 3 mėnesių."));
     if (forOther && !place) return setErr(tr("Pažymėkite žemėlapyje, kur to žmogaus namai."));
     const at = forOther ? place : loc.status === "ok" ? loc.at : await ask();
@@ -153,7 +156,7 @@ export function NeedForm() {
     setBusy(true);
     try {
       const id = await api.createRequest({
-        category: cat,
+        category: cat ?? "other",
         urgency: urg,
         body: body.trim(),
         radius: isTrip ? TRIP_RADIUS : radius,
@@ -176,85 +179,44 @@ export function NeedForm() {
   const publishDay = planned ? (lead === 0 ? null : ymdPlus(-lead, new Date(date + "T12:00:00"))) : null;
 
   return (
-    <div ref={top} className="flex flex-1 flex-col">
-      <Hero
-        img={forOther ? "/home/mama.jpg" : "/home/reikia.jpg"}
-        alt=""
-        pos={forOther ? "50% 60%" : "40% 65%"}
-        back={{ href: "/namai" }}
-        kicker={tr("{num} iš {total}", { num, total })}
+    <div ref={top} className="flex min-h-full flex-col">
+      <PhotoScreen
+        kicker={step === "what" ? undefined : tr("{num} iš {total}", { num, total })}
         title={step === "what" ? tr("Ko jums reikia?") : step === "trip" ? tr("Kur nuvežti?") : planned ? tr("Kurią dieną reikia?") : tr("Kada ir kaip toli?")}
-      />
-      <div className="flex flex-1 flex-col px-4">
-
+      >
       {step === "what" && (
-        <div className="space-y-5">
-          <div role="group" aria-label={tr("Kam reikia pagalbos")} className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-poster-navy">
+        <div className="card space-y-2 p-3.5">
+          <div role="group" aria-label={tr("Kam reikia pagalbos")} className="mb-3 grid grid-cols-2 gap-2">
             {[
               [false, tr("Man")],
               [true, tr("Kitam žmogui")],
             ].map(([v, t]) => (
-              <button key={String(v)} type="button" aria-pressed={forOther === v} onClick={() => setForOther(v as boolean)} className={`min-h-13 text-[18px] font-bold ${forOther === v ? "bg-poster-navy text-white" : "bg-surface text-poster-navy"}`}>
+              <button key={String(v)} type="button" aria-pressed={forOther === v} onClick={() => setForOther(v as boolean)} className={`min-h-11 rounded-full border-2 text-[17px] font-bold ${forOther === v ? "border-white" : "border-transparent"}`}>
                 {t as string}
               </button>
             ))}
           </div>
-          {forOther && <Note icon={Info}>{tr("Parašykite, kam reikia pagalbos (pvz., „mano močiutei“). Adresas – to žmogaus.")}</Note>}
-
           <fieldset>
             <legend className="sr-only">{tr("Kas nutiko?")}</legend>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {CATEGORY_ORDER.map((c, i) => (
                 <button
                   type="button"
                   key={c}
                   aria-pressed={cat === c}
-                  onClick={() => setCat(c)}
-                  className={`flex min-h-16 items-center justify-center rounded-2xl px-4 text-center text-[19px] font-bold transition ${
-                    cat === c ? "border-[3px] border-brand bg-brand-soft text-brand" : "border-2 border-line bg-surface hover:border-brand/50"
-                  } ${i === CATEGORY_ORDER.length - 1 && CATEGORY_ORDER.length % 2 ? "col-span-2" : ""}`}
+                  onClick={() => choose(c)}
+                  className={`opt ${i === CATEGORY_ORDER.length - 1 && CATEGORY_ORDER.length % 2 ? "col-span-2" : ""}`}
                 >
                   {tr(CATEGORIES[c].label)}
                 </button>
               ))}
             </div>
           </fieldset>
-
-          <div>
-            <label htmlFor="body" className="label text-[18px]">
-              {tr("Parašykite arba pasakykite")}
-            </label>
-            <div className="relative">
-              <textarea
-                id="body"
-                className={`field min-h-32 resize-y text-[19px] ${canDictate ? "pr-20" : ""}`}
-                maxLength={500}
-                placeholder={tr(PLACEHOLDER[cat])}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-              />
-              {canDictate && (
-                <button
-                  type="button"
-                  onClick={dictate}
-                  aria-label={listening ? tr("Baigti diktuoti") : tr("Pasakyti balsu")}
-                  aria-pressed={listening}
-                  className={`absolute top-2.5 right-2.5 grid h-14 w-14 place-items-center rounded-full text-on-brand ${listening ? "animate-pulse bg-urgent" : "bg-brand"}`}
-                >
-                  {listening ? <MicOff size={26} aria-hidden /> : <Mic size={26} aria-hidden />}
-                </button>
-              )}
-            </div>
-            <p className="hint mt-1.5 flex justify-between gap-3">
-              <span>{listening ? tr("Klausomės… Kalbėkite.") : tr("Nerašykite čia adreso ir telefono: šį tekstą mato visi netoliese.")}</span>
-              <span className="shrink-0">{body.length}/500</span>
-            </p>
-          </div>
         </div>
       )}
 
       {step === "trip" && (
-        <div className="space-y-5">
+        <div className="card space-y-5">
           <div className="grid grid-cols-[1.6fr_1fr] gap-3">
             <div>
               <label htmlFor="city" className="label text-[18px]">
@@ -285,7 +247,7 @@ export function NeedForm() {
               <Lock size={15} aria-hidden />{" "}{tr("Matys tik jūsų patvirtintas vairuotojas")}
             </p>
           </div>
-          <label className="flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-[19px] font-bold">
+          <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-[19px] font-bold">
             <input type="checkbox" checked={back} onChange={(e) => setBack(e.target.checked)} className="h-6 w-6 accent-[var(--brand)]" />
             {tr("Reikės ir parvežti atgal")}
           </label>
@@ -294,12 +256,44 @@ export function NeedForm() {
       )}
 
       {step === "when" && (
-        <div className="space-y-6">
+        <div className="card space-y-5">
+          <div>
+            <label htmlFor="body" className="label text-[18px]">
+              {tr("Parašykite arba pasakykite")}
+            </label>
+            <div className="relative">
+              <textarea
+                id="body"
+                className={`field min-h-32 resize-y text-[19px] ${canDictate ? "pr-20" : ""}`}
+                maxLength={500}
+                placeholder={tr(PLACEHOLDER[cat ?? "other"])}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+              {canDictate && (
+                <button
+                  type="button"
+                  onClick={dictate}
+                  aria-label={listening ? tr("Baigti diktuoti") : tr("Pasakyti balsu")}
+                  aria-pressed={listening}
+                  className={`absolute top-2.5 right-2.5 grid h-14 w-14 place-items-center rounded-full text-on-brand ${listening ? "animate-pulse bg-urgent" : "bg-brand"}`}
+                >
+                  {listening ? <MicOff size={26} aria-hidden /> : <Mic size={26} aria-hidden />}
+                </button>
+              )}
+            </div>
+            <p className="hint mt-1.5 flex justify-between gap-3">
+              <span>{listening ? tr("Klausomės… Kalbėkite.") : tr("Nerašykite čia adreso ir telefono: šį tekstą mato visi netoliese.")}</span>
+              <span className="shrink-0">{body.length}/500</span>
+            </p>
+          </div>
+          {forOther && <Note icon={Info}>{tr("Parašykite, kam reikia pagalbos (pvz., „mano močiutei“). Adresas – to žmogaus.")}</Note>}
+
           <section className="space-y-2.5">
             <h2 className="text-[19px] font-bold">{tr("Kada reikia?")}</h2>
             <div className="grid grid-cols-3 gap-2">
               {URGENCY_ORDER.map((u) => (
-                <Choice key={u} on={urg === u} onClick={() => setUrg(u)} className={u === "now" && urg === u ? "!border-urgent !bg-urgent-soft !text-urgent" : ""}>
+                <Choice key={u} on={urg === u} onClick={() => setUrg(u)}>
                   {u === "planned" ? (
                     <span className="inline-flex items-center gap-1.5">
                       {tr(URGENCY[u])}
@@ -399,27 +393,27 @@ export function NeedForm() {
       )}
 
       {err && (
-        <p role="alert" className="mt-4 text-[17px] font-bold text-danger">
+        <p role="alert" className="card text-[17px] font-bold text-danger">
           {err}
         </p>
       )}
-      <div className="mt-auto space-y-2 pt-6">
-        {step === "when" ? (
-          <button type="button" className="btn-primary btn-big w-full" disabled={busy} onClick={submit}>
-            {busy ? tr("Skelbiame…") : planned && lead > 0 ? tr("Suplanuoti prašymą") : tr("Paskelbti prašymą")}
-          </button>
-        ) : (
-          <button type="button" className="btn-primary btn-big w-full" onClick={next}>
-            {tr("Toliau")}
-          </button>
-        )}
-        {step !== "what" && (
+      {step !== "what" && (
+        <div className="space-y-2">
+          {step === "when" ? (
+            <button type="button" className="btn-yellow btn-big w-full" disabled={busy} onClick={submit}>
+              {busy ? tr("Skelbiame…") : planned && lead > 0 ? tr("Suplanuoti prašymą") : tr("Paskelbti prašymą")}
+            </button>
+          ) : (
+            <button type="button" className="btn-yellow btn-big w-full" onClick={next}>
+              {tr("Toliau")}
+            </button>
+          )}
           <button type="button" className="btn-ghost w-full text-[18px]" onClick={prev}>
             {tr("Ankstesnis žingsnis")}
           </button>
-        )}
-      </div>
-      </div>
+        </div>
+      )}
+      </PhotoScreen>
     </div>
   );
 }

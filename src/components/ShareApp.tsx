@@ -27,9 +27,8 @@ export function ShareApp() {
   };
 
   return (
-    <button type="button" onClick={share} className="block w-full rounded-[30px] bg-brand px-6 pt-5 pb-6 text-left text-on-brand hover:bg-brand-strong">
-      <span className="block text-[27px] leading-[1.1] font-black tracking-tight">{tr("Pasidalinti su draugu")}</span>
-      <span className="mt-1.5 block text-[18px] leading-snug font-semibold">{tr("Kuo daugiau mūsų, tuo greičiau ateina pagalba.")}</span>
+    <button type="button" onClick={share} className="btn-yellow w-full text-[20px]">
+      {tr("Pasidalinti su draugu")}
     </button>
   );
 }
