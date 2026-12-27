@@ -43,7 +43,6 @@ Nukopijuokite `.env.example` į `.env.local` ir užpildykite:
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 1 žingsnio 6 punktas |
 | `NEXT_PUBLIC_MAP_STYLE_URL` | Nemokama paskyra [MapTiler](https://cloud.maptiler.com) → Maps → pvz. „Streets“ → nukopijuokite *style.json* nuorodą. Jei paliksite tuščią, rodomas supaprastintas žemėlapis. |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Terminale: `npx web-push generate-vapid-keys` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Jūsų kontaktinis el. paštas (rodomas puslapio apačioje) |
 
 ### 3. Edge Functions (tėvų sutikimo laiškai ir pranešimai telefone)
@@ -59,10 +58,10 @@ npx supabase functions deploy guardian
 npx supabase functions deploy notify --no-verify-jwt
 ```
 
-Tada **Database → Webhooks → Create a new hook** (tris kartus arba vieną su abiem lentelėmis):
-- lentelė `requests`, įvykiai **Insert** ir **Update**; lentelė `messages`, įvykis **Insert**;
-- tipas **Supabase Edge Functions**, funkcija `notify`;
-- HTTP Headers: `x-webhook-secret` = ta pati reikšmė kaip `WEBHOOK_SECRET`.
+Tada pranešimai įjungiami duomenų bazėje (raktų ranka vesti nereikia):
+1. SQL Editor: visas `supabase/pranesimai.sql` (naujoje bazėje jis jau yra `schema.sql` viduje);
+2. `update push_config set function_url = 'https://<projektas>.supabase.co/functions/v1/notify';`
+3. `select push_setup();` – funkcija pati sukuria raktų porą.
 
 ### 4. Įkelti į internetą (Vercel)
 
@@ -77,7 +76,7 @@ Tada **Database → Webhooks → Create a new hook** (tris kartus arba vieną su
 ```bash
 npm test             # 20 sąsajos ir taisyklių testų (be interneto, demo režimu)
 npm run lint         # TypeScript patikra
-TEST_DB_URL=postgres://... npm run test:sql   # 107 duomenų bazės saugumo testų
+TEST_DB_URL=postgres://... npm run test:sql   # 129 duomenų bazės saugumo testų
 ```
 
 `test:sql` leiskite **tik bandomojoje** duomenų bazėje (pvz. atskirame Supabase projekte), kurioje jau

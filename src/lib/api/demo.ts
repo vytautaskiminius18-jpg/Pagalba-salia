@@ -451,6 +451,9 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
       u.prefs = { ...p };
       save(s);
     },
+    async pushKey() {
+      return null;
+    },
     async savePush() {},
     async deletePush() {},
     async exportData() {

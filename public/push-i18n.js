@@ -5,6 +5,8 @@
  */
 self.PS_PUSH = {
  "en": {
+  "Pranešimai veikia": "Notifications work",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "We will let you know when a neighbour nearby needs help.",
   "Skubu: kaimynui šalia reikia pagalbos": "Urgent: a neighbour nearby needs help",
   "kaimynui šalia reikia pagalbos": "A neighbour nearby needs help",
   "{a} siūlosi padėti": "{a} offers to help",
@@ -46,6 +48,8 @@ self.PS_PUSH = {
   "Kita": "Other"
  },
  "ru": {
+  "Pranešimai veikia": "Уведомления работают",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Сообщим, когда соседу рядом понадобится помощь.",
   "Skubu: kaimynui šalia reikia pagalbos": "Срочно: соседу рядом нужна помощь",
   "kaimynui šalia reikia pagalbos": "Соседу рядом нужна помощь",
   "{a} siūlosi padėti": "{a} предлагает помощь",
@@ -87,6 +91,8 @@ self.PS_PUSH = {
   "Kita": "Другое"
  },
  "uk": {
+  "Pranešimai veikia": "Сповіщення працюють",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Повідомимо, коли сусідові поруч знадобиться допомога.",
   "Skubu: kaimynui šalia reikia pagalbos": "Терміново: сусідові поруч потрібна допомога",
   "kaimynui šalia reikia pagalbos": "Сусідові поруч потрібна допомога",
   "{a} siūlosi padėti": "{a} пропонує допомогу",
@@ -128,6 +134,8 @@ self.PS_PUSH = {
   "Kita": "Інше"
  },
  "pl": {
+  "Pranešimai veikia": "Powiadomienia działają",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Damy znać, gdy sąsiad w pobliżu będzie potrzebował pomocy.",
   "Skubu: kaimynui šalia reikia pagalbos": "Pilne: sąsiad w pobliżu potrzebuje pomocy",
   "kaimynui šalia reikia pagalbos": "Sąsiad w pobliżu potrzebuje pomocy",
   "{a} siūlosi padėti": "{a} proponuje pomoc",
@@ -169,6 +177,8 @@ self.PS_PUSH = {
   "Kita": "Inne"
  },
  "lv": {
+  "Pranešimai veikia": "Paziņojumi darbojas",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Paziņosim, kad tuvumā kaimiņam būs vajadzīga palīdzība.",
   "Skubu: kaimynui šalia reikia pagalbos": "Steidzami: kaimiņam tuvumā vajadzīga palīdzība",
   "kaimynui šalia reikia pagalbos": "Kaimiņam tuvumā vajadzīga palīdzība",
   "{a} siūlosi padėti": "{a} piedāvā palīdzību",
@@ -210,6 +220,8 @@ self.PS_PUSH = {
   "Kita": "Cits"
  },
  "et": {
+  "Pranešimai veikia": "Teavitused töötavad",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Anname teada, kui lähedal vajab naaber abi.",
   "Skubu: kaimynui šalia reikia pagalbos": "Kiire: naaber läheduses vajab abi",
   "kaimynui šalia reikia pagalbos": "Naaber läheduses vajab abi",
   "{a} siūlosi padėti": "{a} pakub abi",
@@ -251,6 +263,8 @@ self.PS_PUSH = {
   "Kita": "Muu"
  },
  "es": {
+  "Pranešimai veikia": "Las notificaciones funcionan",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Le avisaremos cuando un vecino cercano necesite ayuda.",
   "Skubu: kaimynui šalia reikia pagalbos": "Urgente: un vecino cercano necesita ayuda",
   "kaimynui šalia reikia pagalbos": "Un vecino cercano necesita ayuda",
   "{a} siūlosi padėti": "{a} ofrece ayuda",
@@ -292,6 +306,8 @@ self.PS_PUSH = {
   "Kita": "Otro"
  },
  "de": {
+  "Pranešimai veikia": "Benachrichtigungen funktionieren",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Wir melden uns, wenn ein Nachbar in der Nähe Hilfe braucht.",
   "Skubu: kaimynui šalia reikia pagalbos": "Dringend: Ein Nachbar in der Nähe braucht Hilfe",
   "kaimynui šalia reikia pagalbos": "Ein Nachbar in der Nähe braucht Hilfe",
   "{a} siūlosi padėti": "{a} bietet Hilfe an",
@@ -333,6 +349,8 @@ self.PS_PUSH = {
   "Kita": "Sonstiges"
  },
  "fr": {
+  "Pranešimai veikia": "Les notifications fonctionnent",
+  "Pranešime, kai kaimynui šalia reikės pagalbos.": "Nous vous préviendrons quand un voisin proche aura besoin d’aide.",
   "Skubu: kaimynui šalia reikia pagalbos": "Urgent : un voisin à proximité a besoin d’aide",
   "kaimynui šalia reikia pagalbos": "Un voisin à proximité a besoin d’aide",
   "{a} siūlosi padėti": "{a} propose son aide",

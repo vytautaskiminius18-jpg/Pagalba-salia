@@ -334,12 +334,39 @@ select tests.ok((select max(members) = 1 and not bool_or(mine) from community_to
 select tests.login('00000000-0000-0000-0000-000000000010');
 select tests.throws($$select * from community_towns()$$, 'onboarding_required', 'town totals need a finished profile');
 reset role;
+-- Phone notifications: the database hands changes to the notify function (net.http_post is a stand-in here)
+set role authenticated;
+select tests.login('00000000-0000-0000-0000-00000000000c');
+select tests.throws($$select * from push_config$$, 'permission denied', 'members cannot read the notification keys');
+select tests.throws($$select push_setup()$$, 'permission denied', 'members cannot call push_setup');
+select tests.throws($$select _notify_send('{}')$$, 'permission denied', 'members cannot send to the notify function');
+select tests.ok(push_public_key() is null, 'the public key can be asked for');
+select save_push_subscription('https://fcm.googleapis.com/t1', 'k', 'a', 54.68, 25.28);
+reset role;
+select tests.ok((select count(*) = 0 from net.sent), 'nothing is sent until the function address is set');
+update push_config set function_url = 'https://x.supabase.co/functions/v1/notify';
+delete from push_subscriptions where endpoint = 'https://fcm.googleapis.com/t1';
+delete from rate_limits;
+set role authenticated;
+select save_push_subscription('https://fcm.googleapis.com/t1', 'k', 'a', 54.68, 25.28);
+reset role;
+select tests.ok((select count(*) = 1 and bool_and(body->>'table' = 'push_subscriptions' and body->'record' = jsonb_build_object('id', body#>'{record,id}')
+  and headers->>'x-webhook-secret' = (select webhook_secret from push_config)) from net.sent), 'a new phone is announced, without its keys');
+delete from net.sent;
+update requests set status = status where id = (select id from requests limit 1);
+select tests.ok((select count(*) = 1 and bool_and(body->>'type' = 'UPDATE' and body->>'table' = 'requests' and body ? 'old_record') from net.sent), 'a changed request is announced');
+delete from net.sent;
+create or replace function net.http_post(url text, body jsonb, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+  returns bigint language plpgsql as $$ begin raise exception 'net is down'; end $$;
+update requests set status = status where id = (select id from requests limit 1);
+select tests.ok(true, 'a failed notification never stops the change itself');
 -- anon cannot call anything
 set role anon;
 select tests.throws($$select * from nearby_requests(54.68, 25.28)$$, 'permission denied', 'anon cannot call nearby_requests');
 select tests.throws($$select * from request_avatars(array[gen_random_uuid()])$$, 'permission denied', 'anon cannot read avatars');
 select tests.throws($$select * from community_towns()$$, 'permission denied', 'anon cannot read town totals');
 select tests.throws($$select * from profiles$$, 'permission denied', 'anon cannot read profiles');
+select tests.throws($$select push_public_key()$$, 'permission denied', 'anon cannot ask for the push key');
 reset role;
 set role service_role;
 select purge_old_data();

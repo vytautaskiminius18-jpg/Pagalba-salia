@@ -1,6 +1,6 @@
-// Database Webhook target (tables: requests INSERT/UPDATE, messages INSERT).
+// Called by database triggers (supabase/pranesimai.sql): requests INSERT/UPDATE, messages INSERT, push_subscriptions INSERT.
 // Sends web push notifications and the guardian email when a minor offers to help.
-// Protect with header  x-webhook-secret: <WEBHOOK_SECRET>  (set it in the webhook config).
+// The shared secret and the VAPID key pair live in the push_config table (service role only); the pair is made here once.
 //
 // Flow (schema rev. 3): open -> offered -> accepted -> delivered -> done. Timers in tick_requests()
 // (offer timeout, "did the helper come?", auto-close, planned publication) change rows, and those
@@ -8,33 +8,52 @@
 import webpush from "npm:web-push@3.6.7";
 import { SITE_URL, admin, emailLayout, json, sendEmail } from "../_shared/util.ts";
 
-webpush.setVapidDetails(
-  Deno.env.get("VAPID_SUBJECT") ?? "mailto:info@example.com",
-  Deno.env.get("NEXT_PUBLIC_VAPID_PUBLIC_KEY") ?? Deno.env.get("VAPID_PUBLIC_KEY")!,
-  Deno.env.get("VAPID_PRIVATE_KEY")!,
-);
-
 const CATEGORY: Record<string, string> = {
   shop: "Parduotuvė", pharmacy: "Vaistinė", ride: "Nuvežti", carry: "Panešti", car: "Automobilis", fix: "Buitis", other: "Kita",
 };
 type Sub = { endpoint: string; p256dh: string; auth: string; sound?: boolean; vibrate?: boolean };
-type Payload = { type: "INSERT" | "UPDATE" | "DELETE"; table: string; record: Record<string, unknown>; old_record: Record<string, unknown> | null };
+type Payload = { type: "INSERT" | "UPDATE" | "SETUP"; table: string; record: Record<string, unknown>; old_record: Record<string, unknown> | null };
 type Msg = { title: string; body: string; url: string; tag?: string; urgent?: boolean; own?: boolean };
 
 const db = admin();
+
+type Config = { webhook_secret: string; vapid_public: string | null; vapid_private: string | null };
+async function config(): Promise<Config | null> {
+  const { data } = await db.from("push_config").select("webhook_secret, vapid_public, vapid_private").eq("id", true).maybeSingle();
+  return data as Config | null;
+}
+/** Makes the key pair once. A second caller at the same moment changes nothing and reads the first one's keys. */
+async function withKeys(c: Config): Promise<{ publicKey: string; privateKey: string }> {
+  if (!c.vapid_public || !c.vapid_private) {
+    const k = webpush.generateVAPIDKeys();
+    const { error } = await db.from("push_config").update({ vapid_public: k.publicKey, vapid_private: k.privateKey }).eq("id", true).is("vapid_public", null);
+    if (error) throw error;
+    c = (await config())!;
+  }
+  return { publicKey: c.vapid_public!, privateKey: c.vapid_private! };
+}
+let vapid = { subject: "", publicKey: "", privateKey: "" };
+
+/** Only the phone makers' own push services: a member must not be able to point the server at another address. */
+const PUSH_HOSTS = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 
 async function push(subs: Sub[], msg: Msg) {
   await Promise.all(
     subs.map(async (s) => {
       try {
+        if (!PUSH_HOSTS.test(new URL(s.endpoint).hostname)) return;
         const payload = { ...msg, sound: s.sound !== false, vibrate: s.vibrate !== false };
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), {
+        const d = webpush.generateRequestDetails({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), {
           TTL: msg.urgent ? 3600 : 6 * 3600,
           urgency: msg.urgent || msg.own ? "high" : "normal",
+          vapidDetails: vapid,
         });
+        const res = await fetch(d.endpoint, { method: d.method, headers: d.headers as Record<string, string>, body: d.body, redirect: "error", signal: AbortSignal.timeout(10000) });
+        await res.body?.cancel();
+        if (res.status === 404 || res.status === 410) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+        else if (!res.ok) console.error("push refused", new URL(s.endpoint).host, res.status);
       } catch (e) {
-        const code = (e as { statusCode?: number }).statusCode;
-        if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+        console.error("push failed", (e as Error).message);
       }
     }),
   );
@@ -71,8 +90,10 @@ async function notifyNearby(r: Record<string, unknown>) {
 }
 
 Deno.serve(async (req) => {
-  const secret = Deno.env.get("WEBHOOK_SECRET");
-  if (!secret || req.headers.get("x-webhook-secret") !== secret) return json({ error: "forbidden" }, 403);
+  const given = req.headers.get("x-webhook-secret");
+  const c = given ? await config() : null;
+  if (!c || given !== c.webhook_secret) return json({ error: "forbidden" }, 403);
+  vapid = { subject: SITE_URL || "https://pagalba-salia-k1w2.vercel.app", ...(await withKeys(c)) };
   const p = (await req.json()) as Payload;
   const r = p.record;
 
@@ -133,6 +154,11 @@ Deno.serve(async (req) => {
     } else if (after === "done" && before !== "done") {
       await push(await subsOf(r.helper_id), { title: r.thanks_note ? "Jums padėkojo!" : "Pagalba baigta", body: String(r.thanks_note ?? "Ačiū, kad padėjote."), url, own: true });
     }
+  }
+
+  if (p.table === "push_subscriptions" && p.type === "INSERT") {
+    const { data: sub } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").eq("id", r.id).maybeSingle();
+    if (sub) await push([sub as Sub], { title: "Pranešimai veikia", body: "Pranešime, kai kaimynui šalia reikės pagalbos.", url: "/namai", tag: "welcome" });
   }
 
   if (p.table === "messages" && p.type === "INSERT") {

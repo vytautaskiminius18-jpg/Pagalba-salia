@@ -1,3 +1,11 @@
+# 5 versija: pranešimai į telefoną
+
+Veikiančioje bazėje: `supabase/pranesimai.sql`, tada `notify` funkcija, `push_config.function_url` ir `select push_setup();`. Esami duomenys nekeičiami.
+
+- Lentelė `push_config` (tik service role): funkcijos adresas, bendras slaptažodis, pranešimų raktai.
+- Trigeriai ant `requests`, `messages`, `push_subscriptions` perduoda pakeitimą funkcijai `notify`; nepavykęs pranešimas niekada nesustabdo paties pakeitimo.
+- `push_public_key()`: viešoji rakto dalis telefonui (ne paslaptis).
+
 # 4 versija: avatarai
 
 Veikiančioje bazėje vieną kartą paleiskite `supabase/avatarai.sql` (Supabase > SQL Editor). Esami duomenys nekeičiami.
