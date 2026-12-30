@@ -229,6 +229,9 @@ export function createDemoApi(storage: Storage | null = typeof window !== "undef
     async countVisit() {
       /* the demo counts nothing */
     },
+    async visitTotals() {
+      return [];
+    },
     async communityTowns() {
       const own = meUser().town;
       const counts: Record<string, number> = { "Šiauliai": 65, "Naujoji Akmenė": 32, "Mažeikiai": 7, "Venta": 4, "Papilė": 1 };

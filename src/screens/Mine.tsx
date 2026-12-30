@@ -8,6 +8,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { SkillPicker } from "@/components/SkillPicker";
 import { PhotoScreen, TownSelect } from "@/components/TownPhoto";
 import { ShareApp } from "@/components/ShareApp";
+import { VisitTotals } from "@/components/VisitTotals";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, Spinner } from "@/components/ui";
 import { asDemo } from "@/lib/api";
@@ -207,6 +208,8 @@ export function Mine() {
           {tr("Įdiegti programėlę telefone")}
         </button>
       )}
+
+      <VisitTotals />
 
       <ShareApp />
 

@@ -1136,10 +1136,27 @@ begin
   on conflict (day, step, source) do update set n = v.n + 1 where v.n < 20000;
 end $$;
 
+-- Who may see the totals: only the app's owner. One row, added by hand in the SQL Editor (see SCHEMA_CHANGES.md).
+create table if not exists app_owner (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table app_owner enable row level security;  -- no policies: definer functions only
+
+-- The last 7 days for the owner; everyone else gets nothing, so the app shows them nothing.
+create or replace function visit_totals() returns table (day date, step text, source text, n int)
+language sql stable security definer set search_path = public, extensions as $$
+  select v.day, v.step, v.source, v.n from visit_stats v
+  where exists (select 1 from app_owner o where o.user_id = auth.uid())
+    and v.day > (now() at time zone 'Europe/Vilnius')::date - 7
+  order by v.day desc, v.n desc
+$$;
+
 revoke all on table visit_stats from public, anon, authenticated;
 grant all on table visit_stats to service_role;
 revoke execute on function count_visit(text, text) from public, anon, authenticated;
 grant execute on function count_visit(text, text) to anon, authenticated;
+revoke all on table app_owner from public, anon, authenticated;
+grant all on table app_owner to service_role;
+revoke execute on function visit_totals() from public, anon, authenticated;
+grant execute on function visit_totals() to authenticated;
 
 -- Realtime (respects RLS)
 alter publication supabase_realtime add table requests, messages;

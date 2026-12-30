@@ -328,6 +328,12 @@ reset role;
 select tests.ok((select count(*) = 1 and max(n) = 2 from visit_stats), 'visits are added up, wrong input is ignored');
 set role authenticated;
 select tests.throws($$select * from visit_stats$$, 'permission denied', 'members cannot read the totals');
+select tests.throws($$insert into app_owner values ('00000000-0000-0000-0000-00000000000b')$$, 'permission denied', 'nobody can make themselves the owner');
+reset role; insert into app_owner values ('00000000-0000-0000-0000-00000000000a'); set role authenticated;
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select tests.ok((select count(*) = 0 from visit_totals()), 'a member gets no visit totals');
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select tests.ok((select max(n) = 2 from visit_totals()), 'the owner gets the visit totals');
 
 -- Members per town: totals only, names only from the list
 set role authenticated;

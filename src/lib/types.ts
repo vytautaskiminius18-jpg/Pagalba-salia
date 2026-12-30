@@ -148,6 +148,13 @@ export interface TownCount {
 
 export type VisitStep = "open" | "login" | "code" | "joined";
 
+export interface VisitTotal {
+  day: string;
+  step: VisitStep;
+  source: string;
+  n: number;
+}
+
 export interface Api {
   mode: "live" | "demo";
   getUserId(): Promise<string | null>;
@@ -169,6 +176,8 @@ export interface Api {
   communityTowns(): Promise<TownCount[] | null>;
   /** Adds one to an anonymous daily total; see lib/visits.ts. */
   countVisit(step: VisitStep, source: string): Promise<void>;
+  /** The last 7 days, for the app's owner only; empty for everyone else. */
+  visitTotals(): Promise<VisitTotal[]>;
   /** A name from lib/towns.json, or null to remove it. */
   setTown(town: string | null): Promise<void>;
 

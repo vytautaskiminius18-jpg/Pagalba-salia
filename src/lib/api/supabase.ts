@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Api, ChatMessage, Me, MyRequest, NearbyRequest, RequestDetail, TownCount, Trip } from "../types";
+import type { Api, ChatMessage, Me, MyRequest, NearbyRequest, RequestDetail, TownCount, Trip, VisitTotal } from "../types";
 import { ageYears } from "../format";
 import { DEFAULT_PREFS } from "../constants";
 import { tr } from "../i18n";
@@ -138,6 +138,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
     async countVisit(step, source) {
       check(await sb.rpc("count_visit", { p_step: step, p_source: source }));
+    },
+    async visitTotals() {
+      return (check(await sb.rpc("visit_totals")) ?? []) as VisitTotal[];
     },
     async communityTowns() {
       // Missing until supabase/miestai.sql has been run: then the home screen simply shows nothing.

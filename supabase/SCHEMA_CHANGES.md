@@ -161,3 +161,5 @@ skaičių pagal miestą, ne kas kur gyvena. Veikiančiame projekte vieną kartą
 ## Apsilankymų skaičiavimas (2026-12-30)
 Anoniminiai dienos skaičiai `visit_stats` (atidarė, nuėjo jungtis, paprašė kodo, prisijungė; iš kurios reklamos). `count_visit` yra vienintelė
 funkcija, kurią gali kviesti neprisijungęs lankytojas: ji tik prideda vienetą. Veikiančiame projekte vieną kartą įvykdykite `supabase/lankomumas.sql`.
+Skaičius mato tik savininkas (`app_owner`, skiltis „Mano“). Savininkas pridedamas ranka:
+`insert into app_owner select id from auth.users where email = 'SAVININKO EL. PAŠTAS';`
