@@ -38,5 +38,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AdPage({ params }: Props) {
   const ad = find((await params).slug);
   if (!ad) redirect("/");
-  return <OpenApp image={`/reklama/${ad.slug}.jpg`} alt={ad.alt} />;
+  return <OpenApp slug={ad.slug} image={`/reklama/${ad.slug}.jpg`} alt={ad.alt} />;
 }

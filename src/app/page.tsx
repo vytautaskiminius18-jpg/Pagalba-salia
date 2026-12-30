@@ -8,9 +8,10 @@ import { Swipe } from "@/components/Swipe";
 import { Footer } from "@/components/Footer";
 import { useApp } from "@/components/AppProvider";
 import { tr } from "@/lib/i18n";
+import { countVisit, readAdSource } from "@/lib/visits";
 
 export default function Landing() {
-  const { ready, userId, me } = useApp();
+  const { api, ready, userId, me } = useApp();
   const router = useRouter();
   const inApp = Boolean(userId && me);
 
@@ -19,6 +20,12 @@ export default function Landing() {
   useEffect(() => {
     if (ready && userId) router.replace(me ? "/namai" : "/pradzia");
   }, [ready, userId, me, router]);
+  // Members are not counted, only people who are still deciding.
+  useEffect(() => {
+    if (!ready || userId) return;
+    readAdSource();
+    countVisit(api, "open");
+  }, [api, ready, userId]);
   const go = (to: string) => (inApp ? to : `/prisijungti?next=${encodeURIComponent(to)}`);
 
   return (

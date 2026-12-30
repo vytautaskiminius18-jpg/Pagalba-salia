@@ -136,6 +136,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     async setAvatar(code, visible) {
       check(await sb.rpc("set_avatar", { p_code: code, p_visible: visible }));
     },
+    async countVisit(step, source) {
+      check(await sb.rpc("count_visit", { p_step: step, p_source: source }));
+    },
     async communityTowns() {
       // Missing until supabase/miestai.sql has been run: then the home screen simply shows nothing.
       const { data, error } = await sb.rpc("community_towns");

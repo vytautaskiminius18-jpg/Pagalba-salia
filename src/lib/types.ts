@@ -146,6 +146,8 @@ export interface TownCount {
   mine: boolean;
 }
 
+export type VisitStep = "open" | "login" | "code" | "joined";
+
 export interface Api {
   mode: "live" | "demo";
   getUserId(): Promise<string | null>;
@@ -165,6 +167,8 @@ export interface Api {
 
   /** Members per town, biggest first. Null when unknown (then nothing is shown). */
   communityTowns(): Promise<TownCount[] | null>;
+  /** Adds one to an anonymous daily total; see lib/visits.ts. */
+  countVisit(step: VisitStep, source: string): Promise<void>;
   /** A name from lib/towns.json, or null to remove it. */
   setTown(town: string | null): Promise<void>;
 

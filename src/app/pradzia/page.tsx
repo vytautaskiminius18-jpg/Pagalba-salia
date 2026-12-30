@@ -13,6 +13,7 @@ import { KID_SAFE, PRIVACY_VERSION, TERMS_VERSION, errorText } from "@/lib/const
 import { ageYears } from "@/lib/format";
 import type { Category } from "@/lib/types";
 import { tr } from "@/lib/i18n";
+import { countVisit } from "@/lib/visits";
 
 function Onboarding() {
   const { api, ready, userId, me, refreshMe, refreshTown } = useApp();
@@ -59,6 +60,7 @@ function Onboarding() {
         termsVersion: TERMS_VERSION,
         privacyVersion: PRIVACY_VERSION,
       });
+      countVisit(api, "joined");
       // The town only picks the picture and the count: a failure here must not stop the registration.
       if (town) await api.setTown(town).then(refreshTown, () => undefined);
       if (minor) setWaitingGuardian(true);

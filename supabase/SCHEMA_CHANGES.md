@@ -157,3 +157,7 @@ grant insert on table messages to authenticated;
 
 Naujos lentelės `towns`, `member_towns` ir funkcijos `set_town(miestas)`, `community_towns()`. Kiti mato tik bendrą
 skaičių pagal miestą, ne kas kur gyvena. Veikiančiame projekte vieną kartą įvykdykite `supabase/miestai.sql`.
+
+## Apsilankymų skaičiavimas (2026-12-30)
+Anoniminiai dienos skaičiai `visit_stats` (atidarė, nuėjo jungtis, paprašė kodo, prisijungė; iš kurios reklamos). `count_visit` yra vienintelė
+funkcija, kurią gali kviesti neprisijungęs lankytojas: ji tik prideda vienetą. Veikiančiame projekte vieną kartą įvykdykite `supabase/lankomumas.sql`.

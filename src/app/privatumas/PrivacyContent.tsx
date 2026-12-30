@@ -53,6 +53,7 @@ function Lt() {
           ["Skundai ir blokavimai", "Saugumui. Kitiems naudotojams skundas nerodomas.", "Teisėtas interesas ir teisinė prievolė (Skaitmeninių paslaugų aktas)"],
           ["Sutikimų su dokumentais istorija", "Įrodyti, su kuria versija sutikote.", "Teisinė prievolė"],
           ["Veiksmų skaičius per trumpą laiką", "Apsaugoti nuo piktnaudžiavimo.", "Teisėtas interesas"],
+          ["Apsilankymų skaičius", "Sužinoti, kiek žmonių per dieną atidaro programėlę, iš kurios mūsų reklamos atėjo ir ar prisijungė. Saugome tik bendrus skaičius, ne kas lankėsi.", "Teisėtas interesas"],
         ]}
       />
       <p>
@@ -159,6 +160,7 @@ function En() {
           ["Reports and blocks", "Safety. A report is not shown to other users.", "Legitimate interest and legal obligation (Digital Services Act)"],
           ["Record of documents you accepted", "Showing which version you agreed to.", "Legal obligation"],
           ["Number of actions in a short time", "Preventing abuse.", "Legitimate interest"],
+          ["Number of visits", "To know how many people open the app each day, which of our ads they came from and whether they signed up. We store only totals, not who visited.", "Legitimate interest"],
         ]}
       />
       <p>

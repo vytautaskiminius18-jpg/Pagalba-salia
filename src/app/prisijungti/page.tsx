@@ -8,6 +8,7 @@ import { PhotoScreen, TownBackground } from "@/components/TownPhoto";
 import { useApp } from "@/components/AppProvider";
 import { errorText } from "@/lib/constants";
 import { tr } from "@/lib/i18n";
+import { countVisit } from "@/lib/visits";
 
 function safeNext(n: string | null) {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/namai";
@@ -26,6 +27,9 @@ function LoginForm() {
   useEffect(() => {
     if (ready && userId) router.replace(me ? next : `/pradzia?next=${encodeURIComponent(next)}`);
   }, [ready, userId, me, next, router]);
+  useEffect(() => {
+    if (ready && !userId) countVisit(api, "login");
+  }, [api, ready, userId]);
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -33,6 +37,7 @@ function LoginForm() {
     setBusy(true);
     try {
       await api.sendCode(email.trim());
+      countVisit(api, "code");
       setStep("code");
     } catch (x) {
       setErr(/email/i.test(String(x)) ? tr("Patikrinkite el. pašto adresą.") : errorText(x));

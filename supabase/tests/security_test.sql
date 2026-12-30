@@ -320,6 +320,15 @@ reset role;
 select tests.ok(not exists (select 1 from profiles where id = '00000000-0000-0000-0000-00000000000b'), 'account deleted');
 select tests.ok((select helper_id is null and status = 'done' from requests where category = 'shop'), 'author keeps own request history after helper deleted');
 
+-- Anonymous visit totals: visitors can only add one, never read
+reset role; set role anon;
+select count_visit('open', 'reklama-1'); select count_visit('open', 'reklama-1'); select count_visit('hack', 'x'); select count_visit('open', 'Bjaurus <tekstas>');
+select tests.throws($$select * from visit_stats$$, 'permission denied', 'visitors cannot read the totals');
+reset role;
+select tests.ok((select count(*) = 1 and max(n) = 2 from visit_stats), 'visits are added up, wrong input is ignored');
+set role authenticated;
+select tests.throws($$select * from visit_stats$$, 'permission denied', 'members cannot read the totals');
+
 -- Members per town: totals only, names only from the list
 set role authenticated;
 select tests.login('00000000-0000-0000-0000-00000000000a');
