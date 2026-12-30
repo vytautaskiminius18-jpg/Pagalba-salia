@@ -28,3 +28,14 @@ it("ignores a strange source and survives a failing server", async () => {
   await Promise.resolve();
   expect(api.countVisit).toHaveBeenCalledWith("open", "tiesiai");
 });
+
+it("does not count robots, but counts Facebook's in-app browser", () => {
+  const api = fake();
+  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 HeadlessChrome/140 vercel-screenshot/1.0");
+  countVisit(api, "open");
+  expect(api.countVisit).not.toHaveBeenCalled();
+  ua.mockReturnValue("Mozilla/5.0 (Linux; Android 15; wv) Chrome/140 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/500.0;]");
+  countVisit(api, "open");
+  expect(api.countVisit).toHaveBeenCalledTimes(1);
+  ua.mockRestore();
+});

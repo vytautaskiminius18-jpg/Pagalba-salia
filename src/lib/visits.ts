@@ -16,8 +16,11 @@ export function readAdSource() {
   window.history.replaceState(window.history.state, "", window.location.pathname);
 }
 
+/** Robots (link previews, Vercel's screenshot after each release) are not visitors. */
+const isRobot = () => navigator.webdriver === true || /bot|crawl|spider|headless|vercel|lighthouse|facebookexternalhit/i.test(navigator.userAgent);
+
 export function countVisit(api: Api, step: VisitStep) {
-  if (counted.has(step)) return;
+  if (counted.has(step) || isRobot()) return;
   counted.add(step);
   api.countVisit(step, source).catch(() => undefined); // counting must never disturb the app
 }
